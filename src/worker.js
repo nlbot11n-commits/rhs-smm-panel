@@ -811,6 +811,411 @@ export default {
 
     /*
      * =========================================
+     * ADMIN CUSTOMER MANAGEMENT - LIST
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/customers" &&
+      method === "GET"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            id,
+            name,
+            email,
+            balance,
+            status,
+            created_at
+          FROM users
+          ORDER BY created_at DESC
+        `)
+          .all();
+
+      return json({
+        customers:
+          rows.results || []
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN CUSTOMER BLOCK / UNBLOCK
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/customers/status" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const customerId =
+        String(
+          b.id || ""
+        ).trim();
+
+      const status =
+        String(
+          b.status || ""
+        ).trim().toLowerCase();
+
+      if (!customerId) {
+        return json(
+          {
+            error:
+              "Customer ID is required."
+          },
+          400
+        );
+      }
+
+      if (
+        ![
+          "active",
+          "blocked"
+        ].includes(
+          status
+        )
+      ) {
+        return json(
+          {
+            error:
+              "Invalid customer status."
+          },
+          400
+        );
+      }
+
+      const customer =
+        await env.DB.prepare(
+          "SELECT id,status FROM users WHERE id=?"
+        )
+          .bind(
+            customerId
+          )
+          .first();
+
+      if (!customer) {
+        return json(
+          {
+            error:
+              "Customer not found."
+          },
+          404
+        );
+      }
+
+      await env.DB.prepare(
+        "UPDATE users SET status=? WHERE id=?"
+      )
+        .bind(
+          status,
+          customerId
+        )
+        .run();
+
+      return json({
+        ok: true,
+        customer_id:
+          customerId,
+        status
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN CUSTOMER ADD / REDUCE FUNDS
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/customers/funds" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const customerId =
+        String(
+          b.id || ""
+        ).trim();
+
+      const action =
+        String(
+          b.action || ""
+        ).trim().toLowerCase();
+
+      const amount =
+        Number(
+          b.amount
+        );
+
+      if (!customerId) {
+        return json(
+          {
+            error:
+              "Customer ID is required."
+          },
+          400
+        );
+      }
+
+      if (
+        ![
+          "add",
+          "reduce"
+        ].includes(
+          action
+        )
+      ) {
+        return json(
+          {
+            error:
+              "Action must be add or reduce."
+          },
+          400
+        );
+      }
+
+      if (
+        !Number.isFinite(amount) ||
+        amount <= 0
+      ) {
+        return json(
+          {
+            error:
+              "Amount must be greater than 0."
+          },
+          400
+        );
+      }
+
+      const customer =
+        await env.DB.prepare(
+          "SELECT id,name,balance,status FROM users WHERE id=?"
+        )
+          .bind(
+            customerId
+          )
+          .first();
+
+      if (!customer) {
+        return json(
+          {
+            error:
+              "Customer not found."
+          },
+          404
+        );
+      }
+
+      const currentBalance =
+        Number(
+          customer.balance || 0
+        );
+
+      if (
+        action === "reduce" &&
+        currentBalance < amount
+      ) {
+        return json(
+          {
+            error:
+              `Customer balance is only ৳${currentBalance.toFixed(2)}.`
+          },
+          400
+        );
+      }
+
+      let result;
+
+      if (action === "add") {
+        result =
+          await env.DB.prepare(
+            "UPDATE users SET balance=balance+? WHERE id=?"
+          )
+            .bind(
+              amount,
+              customerId
+            )
+            .run();
+      } else {
+        result =
+          await env.DB.prepare(
+            "UPDATE users SET balance=balance-? WHERE id=? AND balance>=?"
+          )
+            .bind(
+              amount,
+              customerId,
+              amount
+            )
+            .run();
+      }
+
+      if (
+        !result ||
+        !result.meta ||
+        Number(result.meta.changes || 0) !== 1
+      ) {
+        return json(
+          {
+            error:
+              "Could not update customer balance."
+          },
+          409
+        );
+      }
+
+      const updated =
+        await env.DB.prepare(
+          "SELECT id,name,email,balance,status FROM users WHERE id=?"
+        )
+          .bind(
+            customerId
+          )
+          .first();
+
+      return json({
+        ok: true,
+        action,
+        amount,
+        customer:
+          updated
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN CUSTOMER PASSWORD RESET
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/customers/password" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const customerId =
+        String(
+          b.id || ""
+        ).trim();
+
+      const newPassword =
+        String(
+          b.password || ""
+        );
+
+      if (!customerId) {
+        return json(
+          {
+            error:
+              "Customer ID is required."
+          },
+          400
+        );
+      }
+
+      if (
+        newPassword.length < 6
+      ) {
+        return json(
+          {
+            error:
+              "New password must be at least 6 characters."
+          },
+          400
+        );
+      }
+
+      const customer =
+        await env.DB.prepare(
+          "SELECT id FROM users WHERE id=?"
+        )
+          .bind(
+            customerId
+          )
+          .first();
+
+      if (!customer) {
+        return json(
+          {
+            error:
+              "Customer not found."
+          },
+          404
+        );
+      }
+
+      const newHash =
+        await hashPassword(
+          newPassword
+        );
+
+      await env.DB.prepare(
+        "UPDATE users SET password_hash=? WHERE id=?"
+      )
+        .bind(
+          newHash,
+          customerId
+        )
+        .run();
+
+      return json({
+        ok: true,
+        customer_id:
+          customerId,
+        message:
+          "Customer password updated successfully."
+      });
+    }
+
+    /*
+     * =========================================
      * ADMIN SERVICE MANAGEMENT - LIST
      * =========================================
      */
@@ -1222,11 +1627,6 @@ export default {
           404
         );
       }
-
-      /*
-       * Do not permanently delete.
-       * Existing orders can still reference this service.
-       */
 
       await env.DB.prepare(
         "UPDATE services SET active=0 WHERE id=?"
