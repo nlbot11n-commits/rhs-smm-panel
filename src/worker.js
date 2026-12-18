@@ -60,6 +60,7 @@ export default {
     const path = url.pathname;
     const method = request.method;
 
+
     /*
      * HEALTH
      */
@@ -74,7 +75,10 @@ export default {
     /*
      * CUSTOMER REGISTRATION
      */
-    if (path === "/api/auth/register" && method === "POST") {
+    if (
+      path === "/api/auth/register" &&
+      method === "POST"
+    ) {
       const b = await readBody(request);
 
       if (
@@ -96,23 +100,29 @@ export default {
         .trim()
         .toLowerCase();
 
-      const exists = await env.DB.prepare(
-        "SELECT id FROM users WHERE email=?"
-      )
-        .bind(email)
-        .first();
+      const exists =
+        await env.DB.prepare(
+          "SELECT id FROM users WHERE email=?"
+        )
+          .bind(email)
+          .first();
 
       if (exists) {
         return json(
           {
-            error: "Email already registered."
+            error:
+              "Email already registered."
           },
           409
         );
       }
 
       const id = uid("usr");
-      const hash = await hashPassword(b.password);
+
+      const hash =
+        await hashPassword(
+          b.password
+        );
 
       await env.DB.prepare(
         "INSERT INTO users(id,name,email,password_hash) VALUES(?,?,?,?)"
@@ -143,29 +153,42 @@ export default {
     /*
      * CUSTOMER LOGIN
      */
-    if (path === "/api/auth/login" && method === "POST") {
-      const b = await readBody(request);
+    if (
+      path === "/api/auth/login" &&
+      method === "POST"
+    ) {
+      const b =
+        await readBody(request);
 
-      const email = String(
-        b.email || ""
-      )
-        .trim()
-        .toLowerCase();
+      const email =
+        String(
+          b.email || ""
+        )
+          .trim()
+          .toLowerCase();
 
-      const hash = await hashPassword(
-        String(b.password || "")
-      );
+      const hash =
+        await hashPassword(
+          String(
+            b.password || ""
+          )
+        );
 
-      const user = await env.DB.prepare(
-        "SELECT id,name,email,balance,status FROM users WHERE email=? AND password_hash=? AND status='active'"
-      )
-        .bind(email, hash)
-        .first();
+      const user =
+        await env.DB.prepare(
+          "SELECT id,name,email,balance,status FROM users WHERE email=? AND password_hash=? AND status='active'"
+        )
+          .bind(
+            email,
+            hash
+          )
+          .first();
 
       if (!user) {
         return json(
           {
-            error: "Invalid email or password."
+            error:
+              "Invalid email or password."
           },
           401
         );
@@ -181,34 +204,44 @@ export default {
     /*
      * SERVICES
      */
-    if (path === "/api/services" && method === "GET") {
-      const rows = await env.DB.prepare(
-        "SELECT id,category,name,description,price_per_1000,min_qty,max_qty FROM services WHERE active=1 ORDER BY category,name"
-      ).all();
+    if (
+      path === "/api/services" &&
+      method === "GET"
+    ) {
+      const rows =
+        await env.DB.prepare(
+          "SELECT id,category,name,description,price_per_1000,min_qty,max_qty FROM services WHERE active=1 ORDER BY category,name"
+        ).all();
 
       return json({
-        services: rows.results || []
+        services:
+          rows.results || []
       });
     }
 
 
     /*
-     * CUSTOMER AUTH CHECK
+     * CUSTOMER
      */
-    const user = await getUser(
-      request,
-      env
-    );
+    const user =
+      await getUser(
+        request,
+        env
+      );
 
 
     /*
      * CUSTOMER PROFILE
      */
-    if (path === "/api/me" && method === "GET") {
+    if (
+      path === "/api/me" &&
+      method === "GET"
+    ) {
       if (!user) {
         return json(
           {
-            error: "Login required."
+            error:
+              "Login required."
           },
           401
         );
@@ -221,37 +254,44 @@ export default {
 
 
     /*
-     * CUSTOMER ORDERS - LIST
+     * CUSTOMER ORDERS - GET
      */
-    if (path === "/api/orders" && method === "GET") {
+    if (
+      path === "/api/orders" &&
+      method === "GET"
+    ) {
       if (!user) {
         return json(
           {
-            error: "Login required."
+            error:
+              "Login required."
           },
           401
         );
       }
 
-      const rows = await env.DB.prepare(`
-        SELECT
-          o.id,
-          o.link,
-          o.quantity,
-          o.charge,
-          o.status,
-          o.created_at,
-          s.name AS service_name
-        FROM orders o
-        JOIN services s ON s.id=o.service_id
-        WHERE o.user_id=?
-        ORDER BY o.created_at DESC
-      `)
-        .bind(user.id)
-        .all();
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            o.id,
+            o.link,
+            o.quantity,
+            o.charge,
+            o.status,
+            o.created_at,
+            s.name AS service_name
+          FROM orders o
+          JOIN services s
+            ON s.id=o.service_id
+          WHERE o.user_id=?
+          ORDER BY o.created_at DESC
+        `)
+          .bind(user.id)
+          .all();
 
       return json({
-        orders: rows.results || []
+        orders:
+          rows.results || []
       });
     }
 
@@ -259,32 +299,42 @@ export default {
     /*
      * CUSTOMER CREATE ORDER
      */
-    if (path === "/api/orders" && method === "POST") {
+    if (
+      path === "/api/orders" &&
+      method === "POST"
+    ) {
       if (!user) {
         return json(
           {
-            error: "Login required."
+            error:
+              "Login required."
           },
           401
         );
       }
 
-      const b = await readBody(request);
+      const b =
+        await readBody(request);
 
-      const service = await env.DB.prepare(
-        "SELECT * FROM services WHERE id=? AND active=1"
-      )
-        .bind(b.service_id)
-        .first();
+      const service =
+        await env.DB.prepare(
+          "SELECT * FROM services WHERE id=? AND active=1"
+        )
+          .bind(
+            b.service_id
+          )
+          .first();
 
-      const quantity = Number(
-        b.quantity
-      );
+      const quantity =
+        Number(
+          b.quantity
+        );
 
       if (!service) {
         return json(
           {
-            error: "Service not found."
+            error:
+              "Service not found."
           },
           404
         );
@@ -292,25 +342,31 @@ export default {
 
       if (
         !b.link ||
-        !Number.isInteger(quantity) ||
-        quantity < service.min_qty ||
-        quantity > service.max_qty
+        !Number.isInteger(
+          quantity
+        ) ||
+        quantity <
+          service.min_qty ||
+        quantity >
+          service.max_qty
       ) {
         return json(
           {
-            error: `Quantity must be between ${service.min_qty} and ${service.max_qty}.`
+            error:
+              `Quantity must be between ${service.min_qty} and ${service.max_qty}.`
           },
           400
         );
       }
 
-      const charge = Number(
-        (
-          quantity *
-          service.price_per_1000 /
-          1000
-        ).toFixed(2)
-      );
+      const charge =
+        Number(
+          (
+            quantity *
+            service.price_per_1000 /
+            1000
+          ).toFixed(2)
+        );
 
       if (
         Number(user.balance) <
@@ -318,15 +374,17 @@ export default {
       ) {
         return json(
           {
-            error: "Insufficient balance."
+            error:
+              "Insufficient balance."
           },
           400
         );
       }
 
-      const orderId = uid("ord");
+      const orderId =
+        uid("ord");
 
-      const batch = [
+      await env.DB.batch([
         env.DB.prepare(
           "UPDATE users SET balance=balance-? WHERE id=?"
         )
@@ -342,18 +400,19 @@ export default {
             orderId,
             user.id,
             service.id,
-            String(b.link).trim(),
+            String(
+              b.link
+            ).trim(),
             quantity,
             charge
           )
-      ];
-
-      await env.DB.batch(batch);
+      ]);
 
       return json(
         {
           ok: true,
-          order_id: orderId,
+          order_id:
+            orderId,
           charge
         },
         201
@@ -364,27 +423,38 @@ export default {
     /*
      * CUSTOMER DEPOSIT
      */
-    if (path === "/api/deposits" && method === "POST") {
+    if (
+      path === "/api/deposits" &&
+      method === "POST"
+    ) {
       if (!user) {
         return json(
           {
-            error: "Login required."
+            error:
+              "Login required."
           },
           401
         );
       }
 
-      const b = await readBody(request);
+      const b =
+        await readBody(request);
 
-      const amount = Number(
-        b.amount
-      );
+      const amount =
+        Number(
+          b.amount
+        );
 
       if (
-        !["bKash", "Nagad"].includes(
+        ![
+          "bKash",
+          "Nagad"
+        ].includes(
           b.method
         ) ||
-        !Number.isFinite(amount) ||
+        !Number.isFinite(
+          amount
+        ) ||
         amount <= 0 ||
         !b.transaction_id
       ) {
@@ -397,7 +467,8 @@ export default {
         );
       }
 
-      const id = uid("dep");
+      const id =
+        uid("dep");
 
       await env.DB.prepare(
         "INSERT INTO deposits(id,user_id,method,amount,transaction_id) VALUES(?,?,?,?,?)"
@@ -416,7 +487,8 @@ export default {
       return json(
         {
           ok: true,
-          deposit_id: id
+          deposit_id:
+            id
         },
         201
       );
@@ -424,19 +496,24 @@ export default {
 
 
     /*
-     * CUSTOMER SUPPORT TICKET
+     * CUSTOMER CREATE SUPPORT TICKET
      */
-    if (path === "/api/tickets" && method === "POST") {
+    if (
+      path === "/api/tickets" &&
+      method === "POST"
+    ) {
       if (!user) {
         return json(
           {
-            error: "Login required."
+            error:
+              "Login required."
           },
           401
         );
       }
 
-      const b = await readBody(request);
+      const b =
+        await readBody(request);
 
       if (
         !b.subject ||
@@ -451,10 +528,11 @@ export default {
         );
       }
 
-      const id = uid("tic");
+      const id =
+        uid("tic");
 
       await env.DB.prepare(
-        "INSERT INTO tickets(id,user_id,subject,message) VALUES(?,?,?,?)"
+        "INSERT INTO tickets(id,user_id,subject,message,status,admin_reply) VALUES(?,?,?,?,?,?)"
       )
         .bind(
           id,
@@ -464,14 +542,17 @@ export default {
           ).trim(),
           String(
             b.message
-          ).trim()
+          ).trim(),
+          "open",
+          ""
         )
         .run();
 
       return json(
         {
           ok: true,
-          ticket_id: id
+          ticket_id:
+            id
         },
         201
       );
@@ -479,12 +560,55 @@ export default {
 
 
     /*
+     * CUSTOMER VIEW TICKETS
+     */
+    if (
+      path === "/api/tickets" &&
+      method === "GET"
+    ) {
+      if (!user) {
+        return json(
+          {
+            error:
+              "Login required."
+          },
+          401
+        );
+      }
+
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            id,
+            subject,
+            message,
+            status,
+            admin_reply,
+            created_at
+          FROM tickets
+          WHERE user_id=?
+          ORDER BY created_at DESC
+        `)
+          .bind(
+            user.id
+          )
+          .all();
+
+      return json({
+        tickets:
+          rows.results || []
+      });
+    }
+
+
+    /*
      * ADMIN AUTH
      */
-    const admin = await getAdmin(
-      request,
-      env
-    );
+    const admin =
+      await getAdmin(
+        request,
+        env
+      );
 
 
     /*
@@ -494,13 +618,15 @@ export default {
       path === "/api/admin/login" &&
       method === "POST"
     ) {
-      const b = await readBody(request);
+      const b =
+        await readBody(request);
 
-      const email = String(
-        b.email || ""
-      )
-        .trim()
-        .toLowerCase();
+      const email =
+        String(
+          b.email || ""
+        )
+          .trim()
+          .toLowerCase();
 
       const hash =
         await hashPassword(
@@ -509,14 +635,15 @@ export default {
           )
         );
 
-      const a = await env.DB.prepare(
-        "SELECT id,email FROM admin_users WHERE email=? AND password_hash=?"
-      )
-        .bind(
-          email,
-          hash
+      const a =
+        await env.DB.prepare(
+          "SELECT id,email FROM admin_users WHERE email=? AND password_hash=?"
         )
-        .first();
+          .bind(
+            email,
+            hash
+          )
+          .first();
 
       if (!a) {
         return json(
@@ -558,35 +685,42 @@ export default {
         pending,
         deposits,
         tickets
-      ] = await Promise.all([
-        env.DB.prepare(
-          "SELECT COUNT(*) c FROM users"
-        ).first(),
+      ] =
+        await Promise.all([
+          env.DB.prepare(
+            "SELECT COUNT(*) c FROM users"
+          ).first(),
 
-        env.DB.prepare(
-          "SELECT COUNT(*) c FROM orders"
-        ).first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) c FROM orders"
+          ).first(),
 
-        env.DB.prepare(
-          "SELECT COUNT(*) c FROM orders WHERE status='pending'"
-        ).first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) c FROM orders WHERE status='pending'"
+          ).first(),
 
-        env.DB.prepare(
-          "SELECT COUNT(*) c FROM deposits WHERE status='pending'"
-        ).first(),
+          env.DB.prepare(
+            "SELECT COUNT(*) c FROM deposits WHERE status='pending'"
+          ).first(),
 
-        env.DB.prepare(
-          "SELECT COUNT(*) c FROM tickets WHERE status='open'"
-        ).first()
-      ]);
+          env.DB.prepare(
+            "SELECT COUNT(*) c FROM tickets WHERE status='open'"
+          ).first()
+        ]);
 
       return json({
-        users: users?.c || 0,
-        orders: orders?.c || 0,
+        users:
+          users?.c || 0,
+
+        orders:
+          orders?.c || 0,
+
         pending_orders:
           pending?.c || 0,
+
         pending_deposits:
           deposits?.c || 0,
+
         open_tickets:
           tickets?.c || 0
       });
@@ -610,17 +744,21 @@ export default {
         );
       }
 
-      const rows = await env.DB.prepare(`
-        SELECT
-          o.*,
-          u.name AS customer,
-          u.email,
-          s.name AS service_name
-        FROM orders o
-        JOIN users u ON u.id=o.user_id
-        JOIN services s ON s.id=o.service_id
-        ORDER BY o.created_at DESC
-      `).all();
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            o.*,
+            u.name AS customer,
+            u.email,
+            s.name AS service_name
+          FROM orders o
+          JOIN users u
+            ON u.id=o.user_id
+          JOIN services s
+            ON s.id=o.service_id
+          ORDER BY o.created_at DESC
+        `)
+          .all();
 
       return json({
         orders:
@@ -646,15 +784,18 @@ export default {
         );
       }
 
-      const rows = await env.DB.prepare(`
-        SELECT
-          d.*,
-          u.name AS customer,
-          u.email
-        FROM deposits d
-        JOIN users u ON u.id=d.user_id
-        ORDER BY d.created_at DESC
-      `).all();
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            d.*,
+            u.name AS customer,
+            u.email
+          FROM deposits d
+          JOIN users u
+            ON u.id=d.user_id
+          ORDER BY d.created_at DESC
+        `)
+          .all();
 
       return json({
         deposits:
@@ -680,23 +821,97 @@ export default {
         );
       }
 
-      const rows = await env.DB.prepare(`
-        SELECT
-          t.id,
-          t.subject,
-          t.message,
-          t.status,
-          t.created_at,
-          u.name AS customer,
-          u.email
-        FROM tickets t
-        JOIN users u ON u.id=t.user_id
-        ORDER BY t.created_at DESC
-      `).all();
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            t.id,
+            t.subject,
+            t.message,
+            t.admin_reply,
+            t.status,
+            t.created_at,
+            u.name AS customer,
+            u.email
+          FROM tickets t
+          JOIN users u
+            ON u.id=t.user_id
+          ORDER BY t.created_at DESC
+        `)
+          .all();
 
       return json({
         tickets:
           rows.results || []
+      });
+    }
+
+
+    /*
+     * ADMIN REPLY TO TICKET
+     */
+    if (
+      path ===
+        "/api/admin/tickets/reply" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      if (
+        !b.id ||
+        !b.reply
+      ) {
+        return json(
+          {
+            error:
+              "Ticket ID and reply are required."
+          },
+          400
+        );
+      }
+
+      const ticket =
+        await env.DB.prepare(
+          "SELECT id FROM tickets WHERE id=?"
+        )
+          .bind(
+            b.id
+          )
+          .first();
+
+      if (!ticket) {
+        return json(
+          {
+            error:
+              "Ticket not found."
+          },
+          404
+        );
+      }
+
+      await env.DB.prepare(
+        "UPDATE tickets SET admin_reply=?,status='answered' WHERE id=?"
+      )
+        .bind(
+          String(
+            b.reply
+          ).trim(),
+          b.id
+        )
+        .run();
+
+      return json({
+        ok: true
       });
     }
 
@@ -719,15 +934,17 @@ export default {
         );
       }
 
-      const b = await readBody(
-        request
-      );
+      const b =
+        await readBody(request);
 
-      const dep = await env.DB.prepare(
-        "SELECT * FROM deposits WHERE id=? AND status='pending'"
-      )
-        .bind(b.id)
-        .first();
+      const dep =
+        await env.DB.prepare(
+          "SELECT * FROM deposits WHERE id=? AND status='pending'"
+        )
+          .bind(
+            b.id
+          )
+          .first();
 
       if (!dep) {
         return json(
@@ -743,7 +960,9 @@ export default {
         ![
           "approved",
           "rejected"
-        ].includes(b.status)
+        ].includes(
+          b.status
+        )
       ) {
         return json(
           {
@@ -762,7 +981,9 @@ export default {
           env.DB.prepare(
             "UPDATE deposits SET status='approved',reviewed_at=CURRENT_TIMESTAMP WHERE id=?"
           )
-            .bind(dep.id),
+            .bind(
+              dep.id
+            ),
 
           env.DB.prepare(
             "UPDATE users SET balance=balance+? WHERE id=?"
@@ -776,7 +997,9 @@ export default {
         await env.DB.prepare(
           "UPDATE deposits SET status='rejected',reviewed_at=CURRENT_TIMESTAMP WHERE id=?"
         )
-          .bind(dep.id)
+          .bind(
+            dep.id
+          )
           .run();
       }
 
@@ -787,7 +1010,7 @@ export default {
 
 
     /*
-     * STATIC WEBSITE
+     * STATIC FILES
      */
     return env.ASSETS.fetch(
       request
