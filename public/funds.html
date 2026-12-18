@@ -27,7 +27,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 15px;
-      background: #ffffff;
+      background: #fff;
       border-bottom: 1px solid #e7eaf0;
       box-shadow: 0 3px 15px rgba(0,0,0,.04);
     }
@@ -36,13 +36,12 @@
       font-size: 20px;
       font-weight: 800;
       color: #111827;
-      white-space: nowrap;
     }
 
     nav div {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
@@ -63,7 +62,7 @@
 
     .container {
       width: min(100% - 28px, 1050px);
-      margin: 0 auto;
+      margin: auto;
       padding: 28px 0 45px;
     }
 
@@ -75,7 +74,6 @@
       margin: 0 0 7px;
       font-size: 30px;
       font-weight: 800;
-      letter-spacing: -.5px;
     }
 
     .page-header p {
@@ -93,7 +91,7 @@
     }
 
     .card {
-      background: #ffffff;
+      background: #fff;
       border: 1px solid #e7eaf0;
       border-radius: 18px;
       padding: 22px;
@@ -127,10 +125,6 @@
     }
 
     .payment-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
       margin-bottom: 7px;
     }
 
@@ -254,7 +248,6 @@
       transform: translateY(-50%);
       font-weight: 800;
       color: #667085;
-      pointer-events: none;
     }
 
     .help-text {
@@ -270,22 +263,14 @@
       border: 0;
       border-radius: 11px;
       background: #111827;
-      color: #ffffff;
+      color: #fff;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      transition: .18s ease;
     }
 
     .btn-submit:hover {
-      transform: translateY(-1px);
-      background: #000000;
-    }
-
-    .btn-submit:disabled {
-      opacity: .65;
-      cursor: not-allowed;
-      transform: none;
+      background: #000;
     }
 
     #msg {
@@ -343,10 +328,6 @@
       nav {
         padding: 12px 14px;
         align-items: flex-start;
-      }
-
-      nav div {
-        gap: 3px;
       }
 
       nav a {
@@ -443,9 +424,17 @@
 
         <!-- QR -->
         <div id="qrBox" class="qr-box">
+
           <p class="qr-title">Bangla QR</p>
-          <img id="banglaQrImage" src="" alt="Bangla QR">
+
+          <img
+            id="banglaQrImage"
+            src=""
+            alt="Bangla QR"
+          >
+
         </div>
+
 
         <!-- BANK -->
         <div id="bankBox" class="bank-box">
@@ -479,17 +468,20 @@
 
         </div>
 
+
         <div class="steps">
 
           <div class="step">
             <div class="step-number">1</div>
+
             <div class="step-text">
-              Send the amount using bKash, Nagad or another available method.
+              Send the amount using bKash or Nagad.
             </div>
           </div>
 
           <div class="step">
             <div class="step-number">2</div>
+
             <div class="step-text">
               Keep your transaction ID exactly as shown in your payment receipt.
             </div>
@@ -497,12 +489,14 @@
 
           <div class="step">
             <div class="step-number">3</div>
+
             <div class="step-text">
               Submit the deposit form and wait for admin approval.
             </div>
           </div>
 
         </div>
+
 
         <div class="notice">
           Balance is not added automatically. Deposits are manually reviewed
@@ -539,6 +533,7 @@
 
           <div class="amount-wrap">
             <span class="currency">৳</span>
+
             <input
               id="amount"
               type="number"
@@ -567,7 +562,7 @@
           >
 
           <div class="help-text">
-            Example: Your bKash/Nagad payment transaction ID.
+            Enter the transaction ID from your bKash or Nagad payment.
           </div>
 
 
@@ -591,132 +586,196 @@
 
   <script src="/js/app.js"></script>
 
+
   <script>
     async function loadFundPaymentInfo() {
+
       try {
-        const response = await fetch("/api/payment-settings");
+
+        const response =
+          await fetch("/api/payment-settings");
 
         if (!response.ok) {
-          return;
+          throw new Error(
+            "Unable to load payment settings"
+          );
         }
 
-        const data = await response.json();
+        const data =
+          await response.json();
+
+
+        /*
+          IMPORTANT:
+          Your API returns:
+
+          {
+            "settings": {
+              "bkash_number": "...",
+              "nagad_number": "...",
+              ...
+            }
+          }
+
+          So we read data.settings here.
+        */
+
+        const settings =
+          data.settings || data;
+
 
         const bkash =
-          data.bkash_number ||
-          data.bkashNumber ||
-          "";
+          settings.bkash_number || "";
 
         const nagad =
-          data.nagad_number ||
-          data.nagadNumber ||
-          "";
+          settings.nagad_number || "";
 
         const qr =
-          data.bangla_qr ||
-          data.banglaQr ||
-          "";
+          settings.bangla_qr || "";
 
         const bankName =
-          data.bank_name ||
-          data.bankName ||
-          "";
+          settings.bank_name || "";
 
         const bankAccountName =
-          data.bank_account_name ||
-          data.bankAccountName ||
-          "";
+          settings.bank_account_name || "";
 
         const bankAccountNumber =
-          data.bank_account_number ||
-          data.bankAccountNumber ||
-          "";
+          settings.bank_account_number || "";
 
         const bankBranch =
-          data.bank_branch ||
-          data.bankBranch ||
-          "";
+          settings.bank_branch || "";
 
         const bankRouting =
-          data.bank_routing_number ||
-          data.bankRoutingNumber ||
-          "";
+          settings.bank_routing_number || "";
 
 
-        const bkashEl =
-          document.getElementById("bkashNumberDisplay");
+        /*
+          bKash
+        */
 
-        const nagadEl =
-          document.getElementById("nagadNumberDisplay");
+        const bkashElement =
+          document.getElementById(
+            "bkashNumberDisplay"
+          );
 
-        if (bkashEl) {
-          bkashEl.textContent =
+        if (bkashElement) {
+
+          bkashElement.textContent =
             bkash || "Not configured";
+
         }
 
-        if (nagadEl) {
-          nagadEl.textContent =
+
+        /*
+          Nagad
+        */
+
+        const nagadElement =
+          document.getElementById(
+            "nagadNumberDisplay"
+          );
+
+        if (nagadElement) {
+
+          nagadElement.textContent =
             nagad || "Not configured";
+
         }
 
+
+        /*
+          Bangla QR
+        */
 
         if (qr) {
+
           const qrBox =
-            document.getElementById("qrBox");
+            document.getElementById(
+              "qrBox"
+            );
 
           const qrImage =
-            document.getElementById("banglaQrImage");
+            document.getElementById(
+              "banglaQrImage"
+            );
 
           if (qrBox && qrImage) {
+
             qrImage.src = qr;
-            qrBox.style.display = "block";
+
+            qrBox.style.display =
+              "block";
           }
         }
 
 
-        const hasBank =
+        /*
+          Bank information
+        */
+
+        const hasBankInformation =
           bankName ||
           bankAccountName ||
           bankAccountNumber ||
           bankBranch ||
           bankRouting;
 
-        if (hasBank) {
+
+        if (hasBankInformation) {
+
           const bankBox =
-            document.getElementById("bankBox");
+            document.getElementById(
+              "bankBox"
+            );
 
           if (bankBox) {
-            bankBox.style.display = "block";
+
+            bankBox.style.display =
+              "block";
           }
+
 
           document.getElementById(
             "bankNameDisplay"
-          ).textContent = bankName || "—";
+          ).textContent =
+            bankName || "—";
+
 
           document.getElementById(
             "bankAccountNameDisplay"
-          ).textContent = bankAccountName || "—";
+          ).textContent =
+            bankAccountName || "—";
+
 
           document.getElementById(
             "bankAccountNumberDisplay"
-          ).textContent = bankAccountNumber || "—";
+          ).textContent =
+            bankAccountNumber || "—";
+
 
           document.getElementById(
             "bankBranchDisplay"
-          ).textContent = bankBranch || "—";
+          ).textContent =
+            bankBranch || "—";
+
 
           document.getElementById(
             "bankRoutingNumberDisplay"
-          ).textContent = bankRouting || "—";
+          ).textContent =
+            bankRouting || "—";
         }
 
       } catch (error) {
+
         console.error(
           "Payment settings error:",
           error
         );
+
       }
+
     }
+
 
     document.addEventListener(
       "DOMContentLoaded",
