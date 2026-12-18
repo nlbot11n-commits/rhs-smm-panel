@@ -2,9 +2,222 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  >
+
   <title>RHS SMM Admin</title>
+
   <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    /* =========================
+       ADMIN MODERN ADDITIONS
+       ========================= */
+
+    .admin-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .admin-section-header h2 {
+      margin: 0;
+    }
+
+    .admin-section-header p {
+      margin: 6px 0 0;
+      opacity: .75;
+    }
+
+    .service-manager {
+      margin-top: 25px;
+    }
+
+    .service-form-card {
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,.055),
+          rgba(255,255,255,.02)
+        );
+
+      border: 1px solid rgba(214,179,106,.18);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 25px;
+    }
+
+    .service-form-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(
+          auto-fit,
+          minmax(220px, 1fr)
+        );
+
+      gap: 15px;
+    }
+
+    .service-form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .service-form-card input,
+    .service-form-card select,
+    .service-form-card textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .service-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .service-cancel-btn {
+      display: none;
+    }
+
+    .service-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .service-item {
+      border: 1px solid rgba(255,255,255,.08);
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,.045),
+          rgba(255,255,255,.018)
+        );
+
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .service-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .service-item h3 {
+      margin: 0 0 6px;
+    }
+
+    .service-category {
+      font-size: 12px;
+      opacity: .7;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .service-description {
+      margin: 12px 0;
+      opacity: .78;
+      line-height: 1.6;
+    }
+
+    .service-meta {
+      display: grid;
+      grid-template-columns:
+        repeat(
+          auto-fit,
+          minmax(120px, 1fr)
+        );
+
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .service-meta-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .service-meta-box span {
+      display: block;
+      font-size: 11px;
+      opacity: .6;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .service-meta-box strong {
+      font-size: 14px;
+    }
+
+    .service-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .service-status.active {
+      background: rgba(60,180,110,.12);
+      color: #63d391;
+      border: 1px solid rgba(60,180,110,.2);
+    }
+
+    .service-status.inactive {
+      background: rgba(220,80,80,.1);
+      color: #ff8585;
+      border: 1px solid rgba(220,80,80,.18);
+    }
+
+    .service-item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .service-item-actions button {
+      cursor: pointer;
+    }
+
+    .service-message {
+      margin-top: 15px;
+    }
+
+    .service-empty {
+      padding: 25px;
+      text-align: center;
+      opacity: .7;
+      border: 1px dashed rgba(255,255,255,.12);
+      border-radius: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .service-form-card {
+        padding: 16px;
+      }
+
+      .service-item {
+        padding: 16px;
+      }
+
+      .service-meta {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -12,104 +225,423 @@
 <nav class="nav">
   <div class="nav-inner">
 
-    <div class="brand" style="color:#d6b36a;margin:0;">
+    <div
+      class="brand"
+      style="color:#d6b36a;margin:0;"
+    >
       RHS <span>SMM ADMIN</span>
     </div>
 
     <div class="nav-links">
       <a href="/">Home</a>
       <a href="/dashboard.html">Customer Panel</a>
-      <a href="#" onclick="adminLogout();return false;">Logout</a>
+      <a
+        href="#"
+        onclick="adminLogout();return false;"
+      >
+        Logout
+      </a>
     </div>
 
   </div>
 </nav>
 
+
 <main class="container">
 
-  <!-- ADMIN LOGIN -->
-  <section id="adminLoginPanel" class="card" style="margin:40px auto;">
+  <!-- =========================
+       ADMIN LOGIN
+       ========================= -->
+
+  <section
+    id="adminLoginPanel"
+    class="card"
+    style="margin:40px auto;"
+  >
+
     <h1>Admin Login</h1>
 
     <p style="margin-bottom:20px;">
       Login to manage the RHS SMM Panel.
     </p>
 
-    <div class="form-group">
-      <label for="adminEmail">Email</label>
+    <form id="adminLoginForm">
 
-      <input
-        type="email"
-        id="adminEmail"
-        placeholder="Admin email"
-        autocomplete="email"
+      <div class="form-group">
+
+        <label for="adminEmail">
+          Email
+        </label>
+
+        <input
+          type="email"
+          id="adminEmail"
+          placeholder="Admin email"
+          autocomplete="email"
+          required
+        >
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="adminPassword">
+          Password
+        </label>
+
+        <input
+          type="password"
+          id="adminPassword"
+          placeholder="Admin password"
+          autocomplete="current-password"
+          required
+        >
+
+      </div>
+
+
+      <button
+        class="btn"
+        type="submit"
       >
-    </div>
+        Login
+      </button>
 
-    <div class="form-group">
-      <label for="adminPassword">Password</label>
 
-      <input
-        type="password"
-        id="adminPassword"
-        placeholder="Admin password"
-        autocomplete="current-password"
-      >
-    </div>
+      <div
+        id="adminLoginMessage"
+        style="margin-top:15px;"
+      ></div>
 
-    <button
-      class="btn"
-      type="button"
-      onclick="adminLogin()"
-    >
-      Login
-    </button>
+    </form>
+
   </section>
 
 
-  <!-- ADMIN DASHBOARD -->
-  <section id="adminPanel" style="display:none;">
+  <!-- =========================
+       ADMIN DASHBOARD
+       ========================= -->
+
+  <section
+    id="adminPanel"
+    style="display:none;"
+  >
 
     <h1>Admin Dashboard</h1>
+
+
+    <!-- =========================
+         STATISTICS
+         ========================= -->
 
     <div class="grid">
 
       <div class="panel">
         <p>Total Users</p>
-        <div class="stat" id="users">0</div>
+        <div
+          class="stat"
+          id="users"
+        >
+          0
+        </div>
       </div>
+
 
       <div class="panel">
         <p>Total Orders</p>
-        <div class="stat" id="orders">0</div>
+        <div
+          class="stat"
+          id="orders"
+        >
+          0
+        </div>
       </div>
+
 
       <div class="panel">
         <p>Pending Orders</p>
-        <div class="stat" id="pendingOrders">0</div>
+        <div
+          class="stat"
+          id="pendingOrders"
+        >
+          0
+        </div>
       </div>
+
 
       <div class="panel">
         <p>Pending Deposits</p>
-        <div class="stat" id="pendingDeposits">0</div>
+        <div
+          class="stat"
+          id="pendingDeposits"
+        >
+          0
+        </div>
       </div>
+
 
       <div class="panel">
         <p>Open Tickets</p>
-        <div class="stat" id="openTickets">0</div>
+        <div
+          class="stat"
+          id="openTickets"
+        >
+          0
+        </div>
       </div>
 
     </div>
 
 
-    <!-- PAYMENT SETTINGS -->
-    <section class="panel" style="margin-top:25px;">
+    <!-- =========================
+         SERVICE MANAGEMENT
+         ========================= -->
 
-      <h2>Payment Settings</h2>
+    <section
+      class="panel service-manager"
+    >
+
+      <div class="admin-section-header">
+
+        <div>
+          <h2>
+            Service Management
+          </h2>
+
+          <p>
+            Add, edit and control the services
+            customers see on the New Order page.
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- SERVICE FORM -->
+
+      <div class="service-form-card">
+
+        <h3 id="serviceFormTitle">
+          Add New Service
+        </h3>
+
+        <p style="opacity:.7;">
+          Changes are saved to the database
+          and automatically appear on the
+          customer New Order page.
+        </p>
+
+
+        <form id="serviceForm">
+
+          <input
+            type="hidden"
+            id="serviceId"
+            value=""
+          >
+
+
+          <div class="service-form-grid">
+
+            <div class="form-group">
+
+              <label for="serviceCategory">
+                Category
+              </label>
+
+              <input
+                type="text"
+                id="serviceCategory"
+                placeholder="Instagram"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="serviceName">
+                Service Name
+              </label>
+
+              <input
+                type="text"
+                id="serviceName"
+                placeholder="Instagram Followers"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <label for="serviceDescription">
+                Description
+              </label>
+
+              <textarea
+                id="serviceDescription"
+                rows="3"
+                placeholder="Describe this service..."
+              ></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="servicePrice">
+                Price per 1,000
+              </label>
+
+              <input
+                type="number"
+                id="servicePrice"
+                min="0"
+                step="0.01"
+                placeholder="100"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="serviceMin">
+                Minimum Quantity
+              </label>
+
+              <input
+                type="number"
+                id="serviceMin"
+                min="1"
+                step="1"
+                placeholder="100"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="serviceMax">
+                Maximum Quantity
+              </label>
+
+              <input
+                type="number"
+                id="serviceMax"
+                min="1"
+                step="1"
+                placeholder="10000"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="serviceActive">
+                Status
+              </label>
+
+              <select id="serviceActive">
+
+                <option value="1">
+                  Active
+                </option>
+
+                <option value="0">
+                  Inactive
+                </option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+
+          <div class="service-actions">
+
+            <button
+              type="submit"
+              class="btn"
+              id="serviceSaveButton"
+            >
+              Add Service
+            </button>
+
+
+            <button
+              type="button"
+              class="btn service-cancel-btn"
+              id="serviceCancelButton"
+            >
+              Cancel Edit
+            </button>
+
+          </div>
+
+
+          <div
+            id="serviceMessage"
+            class="service-message"
+          ></div>
+
+        </form>
+
+      </div>
+
+
+      <!-- SERVICE LIST -->
+
+      <div>
+
+        <h3>
+          Existing Services
+        </h3>
+
+        <div
+          id="adminServices"
+          class="service-list"
+        >
+
+          <div class="service-empty">
+            Loading services...
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =========================
+         PAYMENT SETTINGS
+         ========================= -->
+
+    <section
+      class="panel"
+      style="margin-top:25px;"
+    >
+
+      <h2>
+        Payment Settings
+      </h2>
 
       <p>
-        Update the payment information customers will see on the Add Funds page.
+        Update the payment information
+        customers will see on the Add Funds page.
       </p>
+
 
       <form id="paymentSettingsForm">
 
@@ -117,7 +649,9 @@
           Mobile Financial Services
         </h3>
 
+
         <div class="form-group">
+
           <label for="bkashNumber">
             bKash Number
           </label>
@@ -127,9 +661,12 @@
             id="bkashNumber"
             placeholder="Example: 01XXXXXXXXX"
           >
+
         </div>
 
+
         <div class="form-group">
+
           <label for="nagadNumber">
             Nagad Number
           </label>
@@ -139,6 +676,7 @@
             id="nagadNumber"
             placeholder="Example: 01XXXXXXXXX"
           >
+
         </div>
 
 
@@ -146,7 +684,9 @@
           Bangla QR
         </h3>
 
+
         <div class="form-group">
+
           <label for="banglaQr">
             Bangla QR Image URL
           </label>
@@ -156,6 +696,7 @@
             id="banglaQr"
             placeholder="Paste your Bangla QR image URL"
           >
+
         </div>
 
 
@@ -163,7 +704,9 @@
           Bank Account
         </h3>
 
+
         <div class="form-group">
+
           <label for="bankName">
             Bank Name
           </label>
@@ -173,9 +716,12 @@
             id="bankName"
             placeholder="Bank name"
           >
+
         </div>
 
+
         <div class="form-group">
+
           <label for="bankAccountName">
             Account Name
           </label>
@@ -185,9 +731,12 @@
             id="bankAccountName"
             placeholder="Account holder name"
           >
+
         </div>
 
+
         <div class="form-group">
+
           <label for="bankAccountNumber">
             Account Number
           </label>
@@ -197,9 +746,12 @@
             id="bankAccountNumber"
             placeholder="Bank account number"
           >
+
         </div>
 
+
         <div class="form-group">
+
           <label for="bankBranch">
             Branch
           </label>
@@ -209,9 +761,12 @@
             id="bankBranch"
             placeholder="Branch name"
           >
+
         </div>
 
+
         <div class="form-group">
+
           <label for="bankRoutingNumber">
             Routing Number
           </label>
@@ -221,7 +776,9 @@
             id="bankRoutingNumber"
             placeholder="Routing number"
           >
+
         </div>
+
 
         <button
           type="submit"
@@ -229,6 +786,7 @@
         >
           Save Payment Settings
         </button>
+
 
         <div
           id="paymentSettingsMessage"
@@ -240,37 +798,73 @@
     </section>
 
 
-    <!-- DEPOSITS -->
-    <section class="panel" style="margin-top:25px;">
+    <!-- =========================
+         DEPOSITS
+         ========================= -->
 
-      <h2>Customer Deposits</h2>
+    <section
+      class="panel"
+      style="margin-top:25px;"
+    >
+
+      <h2>
+        Customer Deposits
+      </h2>
 
       <div id="deposits">
-        <p>Loading deposits...</p>
+
+        <p>
+          Loading deposits...
+        </p>
+
       </div>
 
     </section>
 
 
-    <!-- ORDERS -->
-    <section class="panel" style="margin-top:25px;">
+    <!-- =========================
+         ORDERS
+         ========================= -->
 
-      <h2>Customer Orders</h2>
+    <section
+      class="panel"
+      style="margin-top:25px;"
+    >
+
+      <h2>
+        Customer Orders
+      </h2>
 
       <div id="adminOrders">
-        <p>Loading orders...</p>
+
+        <p>
+          Loading orders...
+        </p>
+
       </div>
 
     </section>
 
 
-    <!-- SUPPORT TICKETS -->
-    <section class="panel" style="margin-top:25px;">
+    <!-- =========================
+         SUPPORT TICKETS
+         ========================= -->
 
-      <h2>Support Tickets</h2>
+    <section
+      class="panel"
+      style="margin-top:25px;"
+    >
+
+      <h2>
+        Support Tickets
+      </h2>
 
       <div id="adminTickets">
-        <p>Loading support tickets...</p>
+
+        <p>
+          Loading support tickets...
+        </p>
+
       </div>
 
     </section>
@@ -278,6 +872,7 @@
   </section>
 
 </main>
+
 
 <script src="/js/admin.js"></script>
 
