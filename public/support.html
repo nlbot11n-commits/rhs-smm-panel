@@ -1,1 +1,82 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support — RHS SMM</title><link rel="stylesheet" href="/css/style.css"></head><body><main class="center"><form class="card form" id="ticketForm"><h2>Support</h2><input id="subject" placeholder="Subject" required><textarea id="message" placeholder="Describe your issue" required></textarea><button class="btn">Send Ticket</button><p id="msg"></p><a href="/dashboard.html">Back to dashboard</a></form></main><script src="/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Support — RHS SMM Panel</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+
+    <div class="brand" style="color:#d6b36a;margin:0;">
+      RHS <span>SMM PANEL</span>
+    </div>
+
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/services.html">Services</a>
+      <a href="/orders.html">Orders</a>
+      <a href="/funds.html">Add Funds</a>
+      <a href="/profile.html">Profile</a>
+      <a href="/support.html">Support</a>
+      <a href="#" onclick="logout();return false;">Logout</a>
+    </div>
+
+  </div>
+</nav>
+
+<main class="container">
+
+  <h1>Support</h1>
+
+  <div class="panel">
+
+    <h2>Submit a Support Ticket</h2>
+
+    <p style="margin-bottom:20px;">
+      Need help? Send us a message and our admin will review your ticket.
+    </p>
+
+    <div id="supportMessage"></div>
+
+    <form id="ticketForm">
+
+      <div class="form-group">
+        <label for="subject">Subject</label>
+
+        <input
+          type="text"
+          id="subject"
+          placeholder="Enter your subject"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="message">Message</label>
+
+        <textarea
+          id="message"
+          placeholder="Describe your problem..."
+          required
+        ></textarea>
+      </div>
+
+      <button class="btn" type="submit">
+        Submit Ticket
+      </button>
+
+    </form>
+
+  </div>
+
+</main>
+
+<script src="/js/app.js"></script>
+
+</body>
+</html>
