@@ -289,8 +289,14 @@ export default {
       };
 
       for (const row of rows.results || []) {
-        if (Object.prototype.hasOwnProperty.call(settings, row.key)) {
-          settings[row.key] = row.value || "";
+        if (
+          Object.prototype.hasOwnProperty.call(
+            settings,
+            row.key
+          )
+        ) {
+          settings[row.key] =
+            row.value || "";
         }
       }
 
@@ -762,13 +768,13 @@ export default {
         orders:
           orders?.c || 0,
 
-        pending_orders:
+        pendingOrders:
           pending?.c || 0,
 
-        pending_deposits:
+        pendingDeposits:
           deposits?.c || 0,
 
-        open_tickets:
+        openTickets:
           tickets?.c || 0
       });
     }
@@ -810,6 +816,105 @@ export default {
       return json({
         orders:
           rows.results || []
+      });
+    }
+
+
+    /*
+     * ADMIN UPDATE ORDER STATUS
+     */
+    if (
+      path === "/api/admin/orders/update" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const orderId =
+        String(
+          b.id || ""
+        ).trim();
+
+      const status =
+        String(
+          b.status || ""
+        ).trim().toLowerCase();
+
+      if (!orderId) {
+        return json(
+          {
+            error:
+              "Order ID is required."
+          },
+          400
+        );
+      }
+
+      const allowedStatuses = [
+        "pending",
+        "processing",
+        "completed",
+        "cancelled"
+      ];
+
+      if (
+        !allowedStatuses.includes(
+          status
+        )
+      ) {
+        return json(
+          {
+            error:
+              "Invalid order status."
+          },
+          400
+        );
+      }
+
+      const order =
+        await env.DB.prepare(
+          "SELECT id FROM orders WHERE id=?"
+        )
+          .bind(
+            orderId
+          )
+          .first();
+
+      if (!order) {
+        return json(
+          {
+            error:
+              "Order not found."
+          },
+          404
+        );
+      }
+
+      await env.DB.prepare(
+        "UPDATE orders SET status=? WHERE id=?"
+      )
+        .bind(
+          status,
+          orderId
+        )
+        .run();
+
+      return json({
+        ok: true,
+        order_id:
+          orderId,
+        status:
+          status
       });
     }
 
@@ -1008,8 +1113,14 @@ export default {
       };
 
       for (const row of rows.results || []) {
-        if (Object.prototype.hasOwnProperty.call(settings, row.key)) {
-          settings[row.key] = row.value || "";
+        if (
+          Object.prototype.hasOwnProperty.call(
+            settings,
+            row.key
+          )
+        ) {
+          settings[row.key] =
+            row.value || "";
         }
       }
 
@@ -1073,17 +1184,22 @@ export default {
         ).trim()
       };
 
-      const statements = Object.entries(settings).map(
-        ([key, value]) =>
-          env.DB.prepare(
-            "INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)"
-          ).bind(
-            key,
-            value
-          )
-      );
+      const statements =
+        Object.entries(
+          settings
+        ).map(
+          ([key, value]) =>
+            env.DB.prepare(
+              "INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)"
+            ).bind(
+              key,
+              value
+            )
+        );
 
-      await env.DB.batch(statements);
+      await env.DB.batch(
+        statements
+      );
 
       return json({
         ok: true,
