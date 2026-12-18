@@ -8,10 +8,12 @@
 * - Login
 * - Logout
 * - Current user
-* - Forgot password
+* - Registration
 * - Email verification helpers
+* - Forgot password
+* - Password reset
 * 
-* Customer ID is stored in:
+* Customer ID:
 * localStorage -> rhs_user_id
   */
 
@@ -25,7 +27,7 @@ return localStorage.getItem("rhs_user_id") || "";
 
 function setUserId(id) {
 if (id) {
-localStorage.setItem("rhs_user_id", id);
+localStorage.setItem("rhs_user_id", String(id));
 }
 }
 
@@ -39,6 +41,10 @@ return {
 "x-user-id": getUserId()
 };
 }
+
+/* ============================================
+GENERIC AUTH API
+============================================ */
 
 async function authApi(url, options = {}) {
 
@@ -80,16 +86,28 @@ LOGIN
 
 async function loginUser(email, password) {
 
-const response = await fetch("/api/auth/login", {
+const cleanEmail = String(email || "").trim();
+const cleanPassword = String(password || "");
+
+if (!cleanEmail || !cleanPassword) {
+throw new Error(
+"Please enter your email and password."
+);
+}
+
+const response = await fetch(
+"/api/auth/login",
+{
 method: "POST",
 headers: {
 "Content-Type": "application/json"
 },
 body: JSON.stringify({
-email: String(email || "").trim(),
-password: String(password || "")
+email: cleanEmail,
+password: cleanPassword
 })
-});
+}
+);
 
 let data = {};
 
@@ -98,6 +116,10 @@ data = await response.json();
 } catch (_) {
 data = {};
 }
+
+/* ==========================================
+LOGIN ERROR
+========================================== */
 
 if (!response.ok) {
 
@@ -112,15 +134,79 @@ throw error;
 
 }
 
-if (!data.user_id) {
-throw new Error(
-"Login succeeded but no user ID was returned."
+/* ==========================================
+FIND USER ID
+
+ Supports multiple possible backend formats:
+ 
+ {
+   user_id: "..."
+ }
+
+ OR
+
+ {
+   userId: "..."
+ }
+
+ OR
+
+ {
+   id: "..."
+ }
+
+ OR
+
+ {
+   user: {
+     id: "..."
+   }
+ }
+
+ OR
+
+ {
+   user: {
+     user_id: "..."
+   }
+ }
+
+========================================== */
+
+const userId =
+data.user_id ||
+data.userId ||
+data.id ||
+(data.user && data.user.id) ||
+(data.user && data.user.user_id);
+
+/* ==========================================
+VERIFY USER ID
+========================================== */
+
+if (!userId) {
+
+console.error(
+  "Login response did not contain a user ID:",
+  data
 );
+
+throw new Error(
+  "Login succeeded but no user ID was returned."
+);
+
 }
 
-setUserId(data.user_id);
+/* ==========================================
+SAVE CUSTOMER LOGIN
+========================================== */
 
-return data;
+setUserId(userId);
+
+return {
+...data,
+user_id: userId
+};
 }
 
 /* ============================================
@@ -128,6 +214,7 @@ LOGOUT
 ============================================ */
 
 function logoutUser() {
+
 clearUserId();
 
 window.location.href = "login.html";
@@ -147,23 +234,29 @@ return null;
 
 try {
 
-const data = await authApi("/api/me", {
-  method: "GET"
-});
+const data = await authApi(
+  "/api/me",
+  {
+    method: "GET"
+  }
+);
+
 
 return data.user || data;
 
 } catch (error) {
 
 /*
- * If the account is no longer valid,
- * remove the saved login.
+ * If the saved customer ID is invalid
+ * or the account is no longer active,
+ * clear the local login.
  */
 
 if (
   error.status === 401 ||
   error.status === 403
 ) {
+
   clearUserId();
 }
 
@@ -181,16 +274,23 @@ async function requireLogin() {
 const userId = getUserId();
 
 if (!userId) {
+
 window.location.href = "login.html";
+
 return null;
+
 }
 
 const user = await getCurrentUser();
 
 if (!user) {
+
 clearUserId();
+
 window.location.href = "login.html";
+
 return null;
+
 }
 
 return user;
@@ -206,6 +306,22 @@ email,
 password
 ) {
 
+const cleanName = String(name || "").trim();
+const cleanEmail = String(email || "").trim();
+const cleanPassword = String(password || "");
+
+if (!cleanName) {
+throw new Error("Please enter your name.");
+}
+
+if (!cleanEmail) {
+throw new Error("Please enter your email.");
+}
+
+if (!cleanPassword) {
+throw new Error("Please enter a password.");
+}
+
 const response = await fetch(
 "/api/auth/register",
 {
@@ -214,9 +330,9 @@ headers: {
 "Content-Type": "application/json"
 },
 body: JSON.stringify({
-name: String(name || "").trim(),
-email: String(email || "").trim(),
-password: String(password || "")
+name: cleanName,
+email: cleanEmail,
+password: cleanPassword
 })
 }
 );
@@ -246,10 +362,9 @@ throw error;
 
 * IMPORTANT:
 * 
-* Do NOT save user_id here.
+* Registration does NOT create a login session.
 * 
-* The new system requires email verification
-* before the customer can log in.
+* Customer must verify the email first.
   */
 
 clearUserId();
@@ -263,6 +378,14 @@ RESEND VERIFICATION EMAIL
 
 async function resendVerificationEmail(email) {
 
+const cleanEmail = String(email || "").trim();
+
+if (!cleanEmail) {
+throw new Error(
+"Please enter your email address."
+);
+}
+
 const response = await fetch(
 "/api/auth/resend-verification",
 {
@@ -271,7 +394,7 @@ headers: {
 "Content-Type": "application/json"
 },
 body: JSON.stringify({
-email: String(email || "").trim()
+email: cleanEmail
 })
 }
 );
@@ -307,6 +430,14 @@ FORGOT PASSWORD
 
 async function forgotPassword(email) {
 
+const cleanEmail = String(email || "").trim();
+
+if (!cleanEmail) {
+throw new Error(
+"Please enter your email address."
+);
+}
+
 const response = await fetch(
 "/api/auth/forgot-password",
 {
@@ -315,7 +446,7 @@ headers: {
 "Content-Type": "application/json"
 },
 body: JSON.stringify({
-email: String(email || "").trim()
+email: cleanEmail
 })
 }
 );
@@ -327,13 +458,6 @@ data = await response.json();
 } catch (_) {
 data = {};
 }
-
-/*
-
-* The backend intentionally gives a generic
-* response so people cannot discover whether
-* an email is registered.
-  */
 
 if (!response.ok) {
 
@@ -353,13 +477,28 @@ return data;
 }
 
 /* ============================================
-PASSWORD RESET
+RESET PASSWORD
 ============================================ */
 
 async function resetPassword(
 token,
 password
 ) {
+
+const cleanToken = String(token || "");
+const cleanPassword = String(password || "");
+
+if (!cleanToken) {
+throw new Error(
+"Password reset token is missing."
+);
+}
+
+if (!cleanPassword) {
+throw new Error(
+"Please enter a new password."
+);
+}
 
 const response = await fetch(
 "/api/auth/reset-password",
@@ -369,8 +508,8 @@ headers: {
 "Content-Type": "application/json"
 },
 body: JSON.stringify({
-token: String(token || ""),
-password: String(password || "")
+token: cleanToken,
+password: cleanPassword
 })
 }
 );
@@ -400,7 +539,7 @@ throw error;
 /*
 
 * Password reset does not automatically
-* create a login session.
+* log the customer in.
   */
 
 clearUserId();
@@ -409,33 +548,39 @@ return data;
 }
 
 /* ============================================
-SMALL PAGE GUARDS
+PAGE GUARDS
 ============================================ */
 
 function redirectIfLoggedIn() {
 
 if (getUserId()) {
-window.location.href = "dashboard.html";
-}
 
+window.location.href =
+  "dashboard.html";
+
+}
 }
 
 function redirectIfLoggedOut() {
 
 if (!getUserId()) {
-window.location.href = "login.html";
-}
 
+window.location.href =
+  "login.html";
+
+}
 }
 
 /* ============================================
-GLOBAL EXPORTS
+GLOBAL OBJECT
 ============================================ */
 
 window.RHSAuth = {
+
 getUserId,
 setUserId,
 clearUserId,
+
 userHeaders,
 authApi,
 
@@ -453,35 +598,51 @@ resetPassword,
 
 redirectIfLoggedIn,
 redirectIfLoggedOut
+
 };
 
-/*
+/* ============================================
+BACKWARD COMPATIBILITY
+============================================ */
 
-* Also expose the functions directly.
-* 
-* This keeps compatibility with older pages
-* that may already call these functions.
-  */
+window.getUserId =
+getUserId;
 
-window.getUserId = getUserId;
-window.setUserId = setUserId;
-window.clearUserId = clearUserId;
+window.setUserId =
+setUserId;
 
-window.userHeaders = userHeaders;
-window.authApi = authApi;
+window.clearUserId =
+clearUserId;
 
-window.loginUser = loginUser;
-window.logoutUser = logoutUser;
+window.userHeaders =
+userHeaders;
 
-window.getCurrentUser = getCurrentUser;
-window.requireLogin = requireLogin;
+window.authApi =
+authApi;
 
-window.registerUser = registerUser;
+window.loginUser =
+loginUser;
+
+window.logoutUser =
+logoutUser;
+
+window.getCurrentUser =
+getCurrentUser;
+
+window.requireLogin =
+requireLogin;
+
+window.registerUser =
+registerUser;
+
 window.resendVerificationEmail =
 resendVerificationEmail;
 
-window.forgotPassword = forgotPassword;
-window.resetPassword = resetPassword;
+window.forgotPassword =
+forgotPassword;
+
+window.resetPassword =
+resetPassword;
 
 window.redirectIfLoggedIn =
 redirectIfLoggedIn;
