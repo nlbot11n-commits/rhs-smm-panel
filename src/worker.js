@@ -60,10 +60,12 @@ export default {
     const path = url.pathname;
     const method = request.method;
 
-
     /*
+     * =========================================
      * HEALTH
+     * =========================================
      */
+
     if (path === "/api/health") {
       return json({
         ok: true,
@@ -71,10 +73,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * CUSTOMER REGISTRATION
+     * =========================================
      */
+
     if (
       path === "/api/auth/register" &&
       method === "POST"
@@ -149,10 +153,12 @@ export default {
       );
     }
 
-
     /*
+     * =========================================
      * CUSTOMER LOGIN
+     * =========================================
      */
+
     if (
       path === "/api/auth/login" &&
       method === "POST"
@@ -200,10 +206,12 @@ export default {
       });
     }
 
-
     /*
-     * SERVICES
+     * =========================================
+     * CUSTOMER SERVICES
+     * =========================================
      */
+
     if (
       path === "/api/services" &&
       method === "GET"
@@ -219,20 +227,24 @@ export default {
       });
     }
 
-
     /*
-     * CUSTOMER
+     * =========================================
+     * CUSTOMER AUTH
+     * =========================================
      */
+
     const user =
       await getUser(
         request,
         env
       );
 
-
     /*
+     * =========================================
      * CUSTOMER PROFILE
+     * =========================================
      */
+
     if (
       path === "/api/me" &&
       method === "GET"
@@ -252,11 +264,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * CUSTOMER PAYMENT SETTINGS
-     * Public information only.
+     * =========================================
      */
+
     if (
       path === "/api/payment-settings" &&
       method === "GET"
@@ -305,10 +318,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * CUSTOMER ORDERS - GET
+     * =========================================
      */
+
     if (
       path === "/api/orders" &&
       method === "GET"
@@ -348,10 +363,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * CUSTOMER CREATE ORDER
+     * =========================================
      */
+
     if (
       path === "/api/orders" &&
       method === "POST"
@@ -472,10 +489,12 @@ export default {
       );
     }
 
-
     /*
+     * =========================================
      * CUSTOMER DEPOSIT
+     * =========================================
      */
+
     if (
       path === "/api/deposits" &&
       method === "POST"
@@ -547,10 +566,12 @@ export default {
       );
     }
 
-
     /*
+     * =========================================
      * CUSTOMER CREATE SUPPORT TICKET
+     * =========================================
      */
+
     if (
       path === "/api/tickets" &&
       method === "POST"
@@ -611,10 +632,12 @@ export default {
       );
     }
 
-
     /*
+     * =========================================
      * CUSTOMER VIEW TICKETS
+     * =========================================
      */
+
     if (
       path === "/api/tickets" &&
       method === "GET"
@@ -653,20 +676,24 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN AUTH
+     * =========================================
      */
+
     const admin =
       await getAdmin(
         request,
         env
       );
 
-
     /*
+     * =========================================
      * ADMIN LOGIN
+     * =========================================
      */
+
     if (
       path === "/api/admin/login" &&
       method === "POST"
@@ -710,14 +737,17 @@ export default {
 
       return json({
         ok: true,
-        admin: a
+        admin: a,
+        admin_id: a.id
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN STATS
+     * =========================================
      */
+
     if (
       path === "/api/admin/stats" &&
       method === "GET"
@@ -779,10 +809,447 @@ export default {
       });
     }
 
+    /*
+     * =========================================
+     * ADMIN SERVICE MANAGEMENT - LIST
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/services" &&
+      method === "GET"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            id,
+            category,
+            name,
+            description,
+            price_per_1000,
+            min_qty,
+            max_qty,
+            active,
+            created_at
+          FROM services
+          ORDER BY category,name
+        `)
+          .all();
+
+      return json({
+        services:
+          rows.results || []
+      });
+    }
 
     /*
-     * ADMIN ORDERS
+     * =========================================
+     * ADMIN SERVICE MANAGEMENT - CREATE
+     * =========================================
      */
+
+    if (
+      path === "/api/admin/services/create" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const category =
+        String(
+          b.category || ""
+        ).trim();
+
+      const name =
+        String(
+          b.name || ""
+        ).trim();
+
+      const description =
+        String(
+          b.description || ""
+        ).trim();
+
+      const price =
+        Number(
+          b.price_per_1000
+        );
+
+      const minQty =
+        Number(
+          b.min_qty
+        );
+
+      const maxQty =
+        Number(
+          b.max_qty
+        );
+
+      const active =
+        b.active === false ||
+        b.active === 0 ||
+        b.active === "0"
+          ? 0
+          : 1;
+
+      if (
+        !category ||
+        !name
+      ) {
+        return json(
+          {
+            error:
+              "Category and service name are required."
+          },
+          400
+        );
+      }
+
+      if (
+        !Number.isFinite(price) ||
+        price < 0
+      ) {
+        return json(
+          {
+            error:
+              "Valid price is required."
+          },
+          400
+        );
+      }
+
+      if (
+        !Number.isInteger(minQty) ||
+        !Number.isInteger(maxQty) ||
+        minQty <= 0 ||
+        maxQty < minQty
+      ) {
+        return json(
+          {
+            error:
+              "Minimum and maximum quantity are invalid."
+          },
+          400
+        );
+      }
+
+      const id =
+        uid("svc");
+
+      await env.DB.prepare(`
+        INSERT INTO services
+        (
+          id,
+          category,
+          name,
+          description,
+          price_per_1000,
+          min_qty,
+          max_qty,
+          active
+        )
+        VALUES (?,?,?,?,?,?,?,?)
+      `)
+        .bind(
+          id,
+          category,
+          name,
+          description,
+          price,
+          minQty,
+          maxQty,
+          active
+        )
+        .run();
+
+      return json(
+        {
+          ok: true,
+          service: {
+            id,
+            category,
+            name,
+            description,
+            price_per_1000: price,
+            min_qty: minQty,
+            max_qty: maxQty,
+            active
+          }
+        },
+        201
+      );
+    }
+
+    /*
+     * =========================================
+     * ADMIN SERVICE MANAGEMENT - UPDATE
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/services/update" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const id =
+        String(
+          b.id || ""
+        ).trim();
+
+      const category =
+        String(
+          b.category || ""
+        ).trim();
+
+      const name =
+        String(
+          b.name || ""
+        ).trim();
+
+      const description =
+        String(
+          b.description || ""
+        ).trim();
+
+      const price =
+        Number(
+          b.price_per_1000
+        );
+
+      const minQty =
+        Number(
+          b.min_qty
+        );
+
+      const maxQty =
+        Number(
+          b.max_qty
+        );
+
+      const active =
+        b.active === false ||
+        b.active === 0 ||
+        b.active === "0"
+          ? 0
+          : 1;
+
+      if (!id) {
+        return json(
+          {
+            error:
+              "Service ID is required."
+          },
+          400
+        );
+      }
+
+      if (
+        !category ||
+        !name
+      ) {
+        return json(
+          {
+            error:
+              "Category and service name are required."
+          },
+          400
+        );
+      }
+
+      if (
+        !Number.isFinite(price) ||
+        price < 0
+      ) {
+        return json(
+          {
+            error:
+              "Valid price is required."
+          },
+          400
+        );
+      }
+
+      if (
+        !Number.isInteger(minQty) ||
+        !Number.isInteger(maxQty) ||
+        minQty <= 0 ||
+        maxQty < minQty
+      ) {
+        return json(
+          {
+            error:
+              "Minimum and maximum quantity are invalid."
+          },
+          400
+        );
+      }
+
+      const existing =
+        await env.DB.prepare(
+          "SELECT id FROM services WHERE id=?"
+        )
+          .bind(
+            id
+          )
+          .first();
+
+      if (!existing) {
+        return json(
+          {
+            error:
+              "Service not found."
+          },
+          404
+        );
+      }
+
+      await env.DB.prepare(`
+        UPDATE services
+        SET
+          category=?,
+          name=?,
+          description=?,
+          price_per_1000=?,
+          min_qty=?,
+          max_qty=?,
+          active=?
+        WHERE id=?
+      `)
+        .bind(
+          category,
+          name,
+          description,
+          price,
+          minQty,
+          maxQty,
+          active,
+          id
+        )
+        .run();
+
+      return json({
+        ok: true,
+        service_id:
+          id
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN SERVICE MANAGEMENT - DEACTIVATE
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/services/delete" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const id =
+        String(
+          b.id || ""
+        ).trim();
+
+      if (!id) {
+        return json(
+          {
+            error:
+              "Service ID is required."
+          },
+          400
+        );
+      }
+
+      const existing =
+        await env.DB.prepare(
+          "SELECT id FROM services WHERE id=?"
+        )
+          .bind(
+            id
+          )
+          .first();
+
+      if (!existing) {
+        return json(
+          {
+            error:
+              "Service not found."
+          },
+          404
+        );
+      }
+
+      /*
+       * Do not permanently delete.
+       * Existing orders can still reference this service.
+       */
+
+      await env.DB.prepare(
+        "UPDATE services SET active=0 WHERE id=?"
+      )
+        .bind(
+          id
+        )
+        .run();
+
+      return json({
+        ok: true,
+        service_id:
+          id,
+        active: 0
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN ORDERS
+     * =========================================
+     */
+
     if (
       path === "/api/admin/orders" &&
       method === "GET"
@@ -819,10 +1286,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN UPDATE ORDER STATUS
+     * =========================================
      */
+
     if (
       path === "/api/admin/orders/update" &&
       method === "POST"
@@ -918,10 +1387,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN DEPOSITS
+     * =========================================
      */
+
     if (
       path === "/api/admin/deposits" &&
       method === "GET"
@@ -955,10 +1426,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN SUPPORT TICKETS
+     * =========================================
      */
+
     if (
       path === "/api/admin/tickets" &&
       method === "GET"
@@ -997,10 +1470,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN REPLY TO TICKET
+     * =========================================
      */
+
     if (
       path ===
         "/api/admin/tickets/reply" &&
@@ -1067,10 +1542,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN PAYMENT SETTINGS - GET
+     * =========================================
      */
+
     if (
       path === "/api/admin/payment-settings" &&
       method === "GET"
@@ -1129,10 +1606,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN PAYMENT SETTINGS - SAVE
+     * =========================================
      */
+
     if (
       path === "/api/admin/payment-settings" &&
       method === "POST"
@@ -1207,10 +1686,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * ADMIN REVIEW DEPOSIT
+     * =========================================
      */
+
     if (
       path ===
         "/api/admin/deposits/review" &&
@@ -1300,10 +1781,12 @@ export default {
       });
     }
 
-
     /*
+     * =========================================
      * STATIC FILES
+     * =========================================
      */
+
     return env.ASSETS.fetch(
       request
     );
