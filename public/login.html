@@ -1,1 +1,451 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login — RHS SMM</title><link rel="stylesheet" href="/css/style.css"></head><body><main class="center"><form class="card form" id="loginForm"><div class="brand">RHS SMM</div><h2>Login</h2><input id="email" type="email" placeholder="Email" required><input id="password" type="password" placeholder="Password" required><button class="btn">Login</button><p id="msg"></p><a href="/register.html">Create account</a></form></main><script src="/js/auth.js"></script></body></html>
+<!doctype html><html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login — RHS SMM Panel</title>  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0, 255, 200, .10), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(100, 80, 255, .12), transparent 35%),
+        #07090d;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00e0a4, #00a87c);
+      color: #03140f;
+      box-shadow: 0 15px 40px rgba(0, 224, 164, .20);
+    }
+
+    .brand h1 {
+      font-size: 25px;
+      letter-spacing: -.5px;
+    }
+
+    .brand p {
+      color: #89929e;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: rgba(16, 20, 27, .94);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 24px;
+      padding: 27px;
+      box-shadow: 0 25px 70px rgba(0,0,0,.45);
+      backdrop-filter: blur(18px);
+    }
+
+    .title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #8d96a3;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #aab2bd;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #252c35;
+      background: #0c1016;
+      color: #fff;
+      border-radius: 13px;
+      padding: 14px 15px;
+      outline: none;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    input:focus {
+      border-color: #00dba1;
+      box-shadow: 0 0 0 3px rgba(0,219,161,.08);
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .login-btn {
+      background: linear-gradient(135deg, #00e0a4, #00b983);
+      color: #03140f;
+      margin-top: 4px;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(0,224,164,.18);
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 17px;
+      flex-wrap: wrap;
+    }
+
+    .links a,
+    .links button {
+      width: auto;
+      padding: 0;
+      background: transparent;
+      color: #00dca2;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .links button:hover,
+    .links a:hover {
+      text-decoration: underline;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 13px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.error {
+      background: rgba(255, 75, 95, .09);
+      border: 1px solid rgba(255, 75, 95, .20);
+      color: #ff9ba7;
+    }
+
+    .message.success {
+      background: rgba(0, 224, 164, .08);
+      border: 1px solid rgba(0, 224, 164, .20);
+      color: #71f3cb;
+    }
+
+    .verify-box {
+      display: none;
+      margin-top: 17px;
+      padding: 15px;
+      border-radius: 14px;
+      background: rgba(255, 190, 70, .07);
+      border: 1px solid rgba(255, 190, 70, .18);
+    }
+
+    .verify-box.show {
+      display: block;
+    }
+
+    .verify-box strong {
+      display: block;
+      font-size: 13px;
+      color: #ffd27a;
+      margin-bottom: 6px;
+    }
+
+    .verify-box p {
+      color: #a9aeb7;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .verify-btn {
+      background: #171d25;
+      color: #ffd27a;
+      border: 1px solid rgba(255,210,122,.16);
+    }
+
+    .bottom {
+      text-align: center;
+      margin-top: 20px;
+      color: #727b87;
+      font-size: 12px;
+    }
+
+    .bottom a {
+      color: #00dca2;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .security {
+      margin-top: 20px;
+      padding-top: 17px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      text-align: center;
+      color: #69727d;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media(max-width:480px) {
+      .card {
+        padding: 22px;
+        border-radius: 21px;
+      }
+    }
+  </style></head><body><div class="container">  <div class="brand">
+    <div class="logo">R</div>
+    <h1>RHS SMM Panel</h1>
+    <p>Professional social media services</p>
+  </div>  <div class="card"><div class="title">Welcome back</div>
+<div class="subtitle">
+  Login to access your dashboard, orders and account balance.
+</div>
+
+<div id="message" class="message"></div>
+
+<form id="loginForm">
+
+  <div class="field">
+    <label for="email">EMAIL ADDRESS</label>
+    <input
+      id="email"
+      type="email"
+      autocomplete="email"
+      placeholder="Enter your email"
+      required
+    >
+  </div>
+
+  <div class="field">
+    <label for="password">PASSWORD</label>
+    <input
+      id="password"
+      type="password"
+      autocomplete="current-password"
+      placeholder="Enter your password"
+      required
+    >
+  </div>
+
+  <button id="loginBtn" class="login-btn" type="submit">
+    Login to Account
+  </button>
+
+</form>
+
+<div id="verifyBox" class="verify-box">
+  <strong>✉ Email verification required</strong>
+  <p>
+    Your email address has not been verified yet.
+    Check your inbox for the verification email.
+  </p>
+
+  <button id="resendBtn" class="verify-btn" type="button">
+    Resend Verification Email
+  </button>
+</div>
+
+<div class="links">
+  <a href="reset-password.html" id="forgotLink">
+    Forgot Password?
+  </a>
+
+  <a href="register.html">
+    Create Account
+  </a>
+</div>
+
+<div class="security">
+  Your account email is used for verification, password recovery
+  and important account notifications.
+</div>
+
+  </div>  <div class="bottom">
+    Don't have an account?
+    <a href="register.html">Register now</a>
+  </div></div><script>
+  const form = document.getElementById("loginForm");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
+  const loginBtn = document.getElementById("loginBtn");
+  const message = document.getElementById("message");
+  const verifyBox = document.getElementById("verifyBox");
+  const resendBtn = document.getElementById("resendBtn");
+
+  function showMessage(text, type = "error") {
+    message.textContent = text;
+    message.className = "message show " + type;
+  }
+
+  function clearMessage() {
+    message.textContent = "";
+    message.className = "message";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    clearMessage();
+    verifyBox.classList.remove("show");
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+      showMessage("Please enter your email and password.");
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Signing in...";
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+
+        if (data.verification_required) {
+          showMessage(
+            "Your email is not verified yet. Please verify your email before logging in.",
+            "error"
+          );
+
+          verifyBox.classList.add("show");
+          return;
+        }
+
+        throw new Error(data.error || "Login failed.");
+      }
+
+      if (!data.user_id) {
+        throw new Error("Login succeeded but no user ID was returned.");
+      }
+
+      localStorage.setItem("rhs_user_id", data.user_id);
+
+      showMessage("Login successful. Opening your dashboard...", "success");
+
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 500);
+
+    } catch (error) {
+      showMessage(error.message || "Unable to login.");
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login to Account";
+    }
+  });
+
+  resendBtn.addEventListener("click", async () => {
+
+    const email = emailInput.value.trim();
+
+    if (!email) {
+      showMessage("Enter your email address first.");
+      emailInput.focus();
+      return;
+    }
+
+    resendBtn.disabled = true;
+    resendBtn.textContent = "Sending...";
+
+    try {
+      const response = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not resend verification email.");
+      }
+
+      showMessage(
+        "If this account needs verification, a new verification email has been sent. Please check your inbox.",
+        "success"
+      );
+
+    } catch (error) {
+      showMessage(error.message || "Could not resend verification email.");
+    } finally {
+      resendBtn.disabled = false;
+      resendBtn.textContent = "Resend Verification Email";
+    }
+  });
+</script></body>
+</html>
