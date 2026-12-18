@@ -102,6 +102,144 @@
     </div>
 
 
+    <!-- PAYMENT SETTINGS -->
+    <section class="panel" style="margin-top:25px;">
+
+      <h2>Payment Settings</h2>
+
+      <p>
+        Update the payment information customers will see on the Add Funds page.
+      </p>
+
+      <form id="paymentSettingsForm">
+
+        <h3 style="margin-top:20px;">
+          Mobile Financial Services
+        </h3>
+
+        <div class="form-group">
+          <label for="bkashNumber">
+            bKash Number
+          </label>
+
+          <input
+            type="text"
+            id="bkashNumber"
+            placeholder="Example: 01XXXXXXXXX"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="nagadNumber">
+            Nagad Number
+          </label>
+
+          <input
+            type="text"
+            id="nagadNumber"
+            placeholder="Example: 01XXXXXXXXX"
+          >
+        </div>
+
+
+        <h3 style="margin-top:25px;">
+          Bangla QR
+        </h3>
+
+        <div class="form-group">
+          <label for="banglaQr">
+            Bangla QR Image URL
+          </label>
+
+          <input
+            type="url"
+            id="banglaQr"
+            placeholder="Paste your Bangla QR image URL"
+          >
+        </div>
+
+
+        <h3 style="margin-top:25px;">
+          Bank Account
+        </h3>
+
+        <div class="form-group">
+          <label for="bankName">
+            Bank Name
+          </label>
+
+          <input
+            type="text"
+            id="bankName"
+            placeholder="Bank name"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="bankAccountName">
+            Account Name
+          </label>
+
+          <input
+            type="text"
+            id="bankAccountName"
+            placeholder="Account holder name"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="bankAccountNumber">
+            Account Number
+          </label>
+
+          <input
+            type="text"
+            id="bankAccountNumber"
+            placeholder="Bank account number"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="bankBranch">
+            Branch
+          </label>
+
+          <input
+            type="text"
+            id="bankBranch"
+            placeholder="Branch name"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="bankRoutingNumber">
+            Routing Number
+          </label>
+
+          <input
+            type="text"
+            id="bankRoutingNumber"
+            placeholder="Routing number"
+          >
+        </div>
+
+        <button
+          type="submit"
+          class="btn"
+        >
+          Save Payment Settings
+        </button>
+
+        <div
+          id="paymentSettingsMessage"
+          style="margin-top:15px;"
+        ></div>
+
+      </form>
+
+    </section>
+
+
     <!-- DEPOSITS -->
     <section class="panel" style="margin-top:25px;">
 
