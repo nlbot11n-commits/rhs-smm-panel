@@ -1,17 +1,23 @@
-const adminId = localStorage.getItem("rhs_admin_id");
-
 /*
- * =========================
- * ADMIN AUTH
- * =========================
+ * =========================================
+ * RHS SMM — ADMIN PANEL JAVASCRIPT
+ * =========================================
  */
 
 function adminHeaders() {
+  const adminId = localStorage.getItem("rhs_admin_id") || "";
+
   return {
     "Content-Type": "application/json",
-    "x-admin-id": adminId || ""
+    "x-admin-id": adminId
   };
 }
+
+/*
+ * =========================================
+ * API HELPER
+ * =========================================
+ */
 
 async function adminApi(url, options = {}) {
   const response = await fetch(url, {
@@ -22,24 +28,29 @@ async function adminApi(url, options = {}) {
     }
   });
 
-  const data = await response.json().catch(() => ({}));
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
 
   if (!response.ok) {
     throw new Error(
       data.error ||
       data.message ||
-      "Something went wrong."
+      `Request failed (${response.status})`
     );
   }
 
   return data;
 }
 
-
 /*
- * =========================
+ * =========================================
  * HTML ESCAPE
- * =========================
+ * =========================================
  */
 
 function escapeAdmin(value) {
@@ -51,60 +62,59 @@ function escapeAdmin(value) {
     .replace(/'/g, "&#039;");
 }
 
-
 /*
- * =========================
+ * =========================================
  * ADMIN LOGIN
- * =========================
+ * =========================================
  */
 
 async function adminLogin(event) {
-
   if (event) {
     event.preventDefault();
   }
 
-  const email =
-    document.getElementById("adminEmail")?.value.trim();
+  const emailInput = document.getElementById("adminEmail");
+  const passwordInput = document.getElementById("adminPassword");
+  const message = document.getElementById("adminLoginMessage");
 
-  const password =
-    document.getElementById("adminPassword")?.value;
+  const email = emailInput
+    ? emailInput.value.trim()
+    : "";
 
-  const message =
-    document.getElementById("adminLoginMessage");
+  const password = passwordInput
+    ? passwordInput.value
+    : "";
 
   if (!email || !password) {
     if (message) {
-      message.textContent =
-        "Please enter your admin email and password.";
-      message.className = "alert error";
-    } else {
-      alert(
-        "Please enter your admin email and password."
-      );
+      message.textContent = "Please enter email and password.";
     }
-
     return;
   }
 
+  if (message) {
+    message.textContent = "Logging in...";
+  }
+
   try {
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        password
+      })
+    });
 
-    const response = await fetch(
-      "/api/admin/login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password
-        })
-      }
-    );
+    let data = {};
 
-    const data =
-      await response.json().catch(() => ({}));
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
     if (!response.ok) {
       throw new Error(
@@ -114,7 +124,24 @@ async function adminLogin(event) {
       );
     }
 
-    if (!data.admin_id) {
+    /*
+     * Some Worker versions may return:
+     *
+     * admin_id
+     * id
+     * admin.id
+     * user.id
+     *
+     * Accept all of them.
+     */
+
+    const returnedAdminId =
+      data.admin_id ||
+      data.id ||
+      (data.admin && data.admin.id) ||
+      (data.user && data.user.id);
+
+    if (!returnedAdminId) {
       throw new Error(
         "Admin login succeeded but no admin ID was returned."
       );
@@ -122,117 +149,63 @@ async function adminLogin(event) {
 
     localStorage.setItem(
       "rhs_admin_id",
-      data.admin_id
+      String(returnedAdminId)
     );
+
+    if (message) {
+      message.textContent = "Login successful. Loading...";
+    }
 
     window.location.href = "/admin.html";
 
   } catch (error) {
-
-    console.error(
-      "Admin login error:",
-      error
-    );
+    console.error("Admin login error:", error);
 
     if (message) {
-
       message.textContent =
-        error.message;
-
-      message.className =
-        "alert error";
-
-    } else {
-
-      alert(
-        error.message
-      );
-
+        error.message ||
+        "Admin login failed.";
     }
   }
 }
 
-
 /*
- * =========================
- * LOGOUT
- * =========================
+ * =========================================
+ * ADMIN LOGOUT
+ * =========================================
  */
 
 function adminLogout() {
-
-  localStorage.removeItem(
-    "rhs_admin_id"
-  );
-
-  window.location.href =
-    "/admin.html";
+  localStorage.removeItem("rhs_admin_id");
+  window.location.href = "/admin.html";
 }
 
-
 /*
- * =========================
- * CHECK ADMIN
- * =========================
+ * =========================================
+ * CHECK ADMIN LOGIN
+ * =========================================
  */
 
 async function checkAdmin() {
+  const adminId =
+    localStorage.getItem("rhs_admin_id");
 
-  const currentAdminId =
-    localStorage.getItem(
-      "rhs_admin_id"
-    );
-
-  if (!currentAdminId) {
-
+  if (!adminId) {
     showAdminLogin();
-
     return false;
   }
 
   try {
-
-    const response =
-      await fetch(
-        "/api/admin/stats",
-        {
-          headers: {
-            "Content-Type":
-              "application/json",
-
-            "x-admin-id":
-              currentAdminId
-          }
-        }
-      );
-
-    const data =
-      await response.json().catch(
-        () => ({})
-      );
-
-    if (!response.ok) {
-
-      throw new Error(
-        data.error ||
-        "Admin session invalid."
-      );
-    }
+    await adminApi("/api/admin/stats");
 
     showAdminPanel();
 
     return true;
 
   } catch (error) {
+    console.error("Admin check failed:", error);
 
-    console.error(
-      "Admin check error:",
-      error
-    );
-
-    localStorage.removeItem(
-      "rhs_admin_id"
-    );
+    localStorage.removeItem("rhs_admin_id");
 
     showAdminLogin();
 
@@ -240,853 +213,653 @@ async function checkAdmin() {
   }
 }
 
-
 /*
- * =========================
+ * =========================================
  * SHOW LOGIN
- * =========================
+ * =========================================
  */
 
 function showAdminLogin() {
-
   const loginPanel =
-    document.getElementById(
-      "adminLoginPanel"
-    );
+    document.getElementById("adminLoginPanel");
 
   const adminPanel =
-    document.getElementById(
-      "adminPanel"
-    );
+    document.getElementById("adminPanel");
 
   if (loginPanel) {
-
-    loginPanel.style.display =
-      "block";
+    loginPanel.style.display = "";
   }
 
   if (adminPanel) {
-
-    adminPanel.style.display =
-      "none";
+    adminPanel.style.display = "none";
   }
 }
 
-
 /*
- * =========================
+ * =========================================
  * SHOW ADMIN PANEL
- * =========================
+ * =========================================
  */
 
 function showAdminPanel() {
-
   const loginPanel =
-    document.getElementById(
-      "adminLoginPanel"
-    );
+    document.getElementById("adminLoginPanel");
 
   const adminPanel =
-    document.getElementById(
-      "adminPanel"
-    );
+    document.getElementById("adminPanel");
 
   if (loginPanel) {
-
-    loginPanel.style.display =
-      "none";
+    loginPanel.style.display = "none";
   }
 
   if (adminPanel) {
-
-    adminPanel.style.display =
-      "block";
+    adminPanel.style.display = "";
   }
 }
 
-
 /*
- * =========================
- * DASHBOARD STATS
- * =========================
+ * =========================================
+ * LOAD ADMIN STATS
+ * =========================================
  */
 
 async function loadStats() {
-
   try {
-
     const data =
-      await adminApi(
-        "/api/admin/stats"
-      );
+      await adminApi("/api/admin/stats");
 
-    setText(
-      "users",
-      data.users ?? 0
-    );
+    const users =
+      document.getElementById("users");
 
-    setText(
-      "orders",
-      data.orders ?? 0
-    );
+    const orders =
+      document.getElementById("orders");
 
-    setText(
-      "pendingOrders",
-      data.pendingOrders ?? 0
-    );
+    const pendingOrders =
+      document.getElementById("pendingOrders");
 
-    setText(
-      "pendingDeposits",
-      data.pendingDeposits ?? 0
-    );
+    const pendingDeposits =
+      document.getElementById("pendingDeposits");
 
-    setText(
-      "openTickets",
-      data.openTickets ?? 0
-    );
+    const openTickets =
+      document.getElementById("openTickets");
+
+    if (users) {
+      users.textContent =
+        data.users ??
+        data.totalUsers ??
+        0;
+    }
+
+    if (orders) {
+      orders.textContent =
+        data.orders ??
+        data.totalOrders ??
+        0;
+    }
+
+    if (pendingOrders) {
+      pendingOrders.textContent =
+        data.pendingOrders ??
+        0;
+    }
+
+    if (pendingDeposits) {
+      pendingDeposits.textContent =
+        data.pendingDeposits ??
+        0;
+    }
+
+    if (openTickets) {
+      openTickets.textContent =
+        data.openTickets ??
+        0;
+    }
 
   } catch (error) {
-
     console.error(
-      "Stats error:",
+      "Could not load admin stats:",
       error
     );
   }
 }
 
-
 /*
- * =========================
- * HELPER
- * =========================
- */
-
-function setText(id, value) {
-
-  const element =
-    document.getElementById(id);
-
-  if (element) {
-
-    element.textContent =
-      String(value);
-  }
-}
-
-
-/*
- * =========================
- * ADMIN ORDERS
- * =========================
+ * =========================================
+ * LOAD ORDERS
+ * =========================================
  */
 
 async function loadAdminOrders() {
-
   const container =
-    document.getElementById(
-      "adminOrders"
-    );
+    document.getElementById("adminOrders");
 
   if (!container) {
     return;
   }
 
+  container.innerHTML =
+    "<p>Loading orders...</p>";
+
   try {
-
     const data =
-      await adminApi(
-        "/api/admin/orders"
-      );
+      await adminApi("/api/admin/orders");
 
-    if (
-      !data.orders ||
-      !data.orders.length
-    ) {
+    const orders =
+      Array.isArray(data)
+        ? data
+        : (
+            data.orders ||
+            data.data ||
+            []
+          );
 
+    if (!orders.length) {
       container.innerHTML =
         "<p>No orders found.</p>";
-
       return;
     }
 
-    container.innerHTML = `
-      <div class="table-wrap">
-        <table>
+    container.innerHTML =
+      orders.map(order => {
 
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Email</th>
-              <th>Service</th>
-              <th>Order Link</th>
-              <th>Quantity</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Date</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+        const id =
+          order.id || "";
 
-          <tbody>
+        const customer =
+          order.customer ||
+          order.name ||
+          "Unknown";
 
-            ${data.orders.map(order => {
+        const email =
+          order.email || "";
 
-              const orderId =
-                escapeAdmin(order.id);
+        const service =
+          order.service_name ||
+          order.service ||
+          "Service";
 
-              const customer =
-                escapeAdmin(
-                  order.customer
-                );
+        const link =
+          order.link || "";
 
-              const email =
-                escapeAdmin(
-                  order.email
-                );
+        const quantity =
+          order.quantity ?? 0;
 
-              const service =
-                escapeAdmin(
-                  order.service_name
-                );
+        const charge =
+          Number(order.charge || 0);
 
-              const link =
-                String(
-                  order.link || ""
-                ).trim();
+        const status =
+          order.status ||
+          "pending";
 
-              const safeLink =
-                escapeAdmin(link);
+        const created =
+          order.created_at ||
+          "";
 
-              const quantity =
-                Number(
-                  order.quantity || 0
-                );
+        return `
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <div>
+                <strong>${escapeAdmin(service)}</strong>
+                <div style="font-size:13px;opacity:.7;margin-top:4px;">
+                  Order ID: ${escapeAdmin(id)}
+                </div>
+              </div>
 
-              const charge =
-                Number(
-                  order.charge || 0
-                );
+              <span>
+                ${escapeAdmin(status)}
+              </span>
+            </div>
 
-              const status =
-                String(
-                  order.status ||
-                  "pending"
-                ).toLowerCase();
+            <hr>
 
-              const createdAt =
-                escapeAdmin(
-                  order.created_at
-                );
+            <p>
+              <strong>Customer:</strong>
+              ${escapeAdmin(customer)}
+            </p>
 
-              return `
-                <tr>
+            <p>
+              <strong>Email:</strong>
+              ${escapeAdmin(email)}
+            </p>
 
-                  <td>
-                    <strong>
-                      ${orderId}
-                    </strong>
-                  </td>
+            <p>
+              <strong>Link:</strong>
+              ${escapeAdmin(link)}
+            </p>
 
-                  <td>
-                    ${customer}
-                  </td>
+            <p>
+              <strong>Quantity:</strong>
+              ${escapeAdmin(quantity)}
+            </p>
 
-                  <td>
-                    ${email}
-                  </td>
+            <p>
+              <strong>Charge:</strong>
+              ৳${charge.toFixed(2)}
+            </p>
 
-                  <td>
-                    ${service}
-                  </td>
+            <p>
+              <strong>Date:</strong>
+              ${escapeAdmin(created)}
+            </p>
 
-                  <td>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
 
-                    ${
-                      link
-                        ? `
-                          <a
-                            href="${safeLink}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn"
-                          >
-                            Open Link
-                          </a>
+              <select
+                id="orderStatus-${escapeAdmin(id)}"
+              >
+                <option value="pending" ${status === "pending" ? "selected" : ""}>
+                  Pending
+                </option>
 
-                          <div style="
-                            margin-top:6px;
-                            max-width:220px;
-                            word-break:break-all;
-                            font-size:12px;
-                          ">
-                            ${safeLink}
-                          </div>
-                        `
-                        : `
-                          <span>
-                            No link
-                          </span>
-                        `
-                    }
+                <option value="processing" ${status === "processing" ? "selected" : ""}>
+                  Processing
+                </option>
 
-                  </td>
+                <option value="completed" ${status === "completed" ? "selected" : ""}>
+                  Completed
+                </option>
 
-                  <td>
-                    ${quantity}
-                  </td>
+                <option value="cancelled" ${status === "cancelled" ? "selected" : ""}>
+                  Cancelled
+                </option>
+              </select>
 
-                  <td>
-                    <strong>
-                      ${charge.toFixed(2)} BDT
-                    </strong>
-                  </td>
+              <button
+                class="btn"
+                type="button"
+                onclick="updateOrderStatus('${escapeAdmin(id)}')"
+              >
+                Update Status
+              </button>
 
-                  <td>
-
-                    <select
-                      id="status-${orderId}"
-                      class="admin-order-status"
-                    >
-
-                      <option
-                        value="pending"
-                        ${
-                          status === "pending"
-                            ? "selected"
-                            : ""
-                        }
-                      >
-                        Pending
-                      </option>
-
-                      <option
-                        value="processing"
-                        ${
-                          status === "processing"
-                            ? "selected"
-                            : ""
-                        }
-                      >
-                        Processing
-                      </option>
-
-                      <option
-                        value="completed"
-                        ${
-                          status === "completed"
-                            ? "selected"
-                            : ""
-                        }
-                      >
-                        Completed
-                      </option>
-
-                      <option
-                        value="cancelled"
-                        ${
-                          status === "cancelled"
-                            ? "selected"
-                            : ""
-                        }
-                      >
-                        Cancelled
-                      </option>
-
-                    </select>
-
-                  </td>
-
-                  <td>
-                    ${createdAt}
-                  </td>
-
-                  <td>
-
-                    <button
-                      type="button"
-                      class="btn"
-                      onclick="updateOrderStatus('${orderId}')"
-                    >
-                      Update
-                    </button>
-
-                  </td>
-
-                </tr>
-              `;
-
-            }).join("")}
-
-          </tbody>
-
-        </table>
-      </div>
-    `;
+            </div>
+          </div>
+        `;
+      }).join("");
 
   } catch (error) {
+    console.error(
+      "Could not load admin orders:",
+      error
+    );
 
-    container.innerHTML = `
-      <div class="alert error">
-        ${escapeAdmin(
-          error.message
-        )}
-      </div>
-    `;
+    container.innerHTML =
+      `<p>${escapeAdmin(error.message)}</p>`;
   }
 }
 
-
 /*
- * =========================
+ * =========================================
  * UPDATE ORDER STATUS
- * =========================
+ * =========================================
  */
 
 async function updateOrderStatus(orderId) {
-
   const select =
     document.getElementById(
-      `status-${orderId}`
+      `orderStatus-${orderId}`
     );
 
   if (!select) {
-
-    alert(
-      "Status selector not found."
-    );
-
     return;
   }
 
   const status =
     select.value;
 
-  const allowedStatuses = [
-    "pending",
-    "processing",
-    "completed",
-    "cancelled"
-  ];
-
-  if (
-    !allowedStatuses.includes(
-      status
-    )
-  ) {
-
-    alert(
-      "Invalid order status."
-    );
-
-    return;
-  }
-
   try {
-
     await adminApi(
       "/api/admin/orders/update",
       {
         method: "POST",
         body: JSON.stringify({
           id: orderId,
-          status: status
+          status
         })
       }
     );
 
-    alert(
-      "Order status updated successfully."
-    );
+    alert("Order status updated.");
 
     await loadAdminOrders();
     await loadStats();
 
   } catch (error) {
-
     alert(
-      error.message
+      error.message ||
+      "Could not update order."
     );
   }
 }
 
-
 /*
- * =========================
- * DEPOSITS
- * =========================
+ * =========================================
+ * LOAD DEPOSITS
+ * =========================================
  */
 
 async function loadDeposits() {
-
   const container =
-    document.getElementById(
-      "deposits"
-    );
+    document.getElementById("deposits");
 
   if (!container) {
     return;
   }
 
+  container.innerHTML =
+    "<p>Loading deposits...</p>";
+
   try {
-
     const data =
-      await adminApi(
-        "/api/admin/deposits"
-      );
+      await adminApi("/api/admin/deposits");
 
-    if (
-      !data.deposits ||
-      !data.deposits.length
-    ) {
+    const deposits =
+      Array.isArray(data)
+        ? data
+        : (
+            data.deposits ||
+            data.data ||
+            []
+          );
 
+    if (!deposits.length) {
       container.innerHTML =
         "<p>No deposits found.</p>";
-
       return;
     }
 
-    container.innerHTML = `
-      <div class="table-wrap">
-        <table>
+    container.innerHTML =
+      deposits.map(deposit => {
 
-          <thead>
+        const id =
+          deposit.id || "";
 
-            <tr>
-              <th>User</th>
-              <th>Email</th>
-              <th>Method</th>
-              <th>Amount</th>
-              <th>Transaction ID</th>
-              <th>Status</th>
-              <th>Date</th>
-              <th>Action</th>
-            </tr>
+        const customer =
+          deposit.customer ||
+          deposit.name ||
+          "Unknown";
 
-          </thead>
+        const email =
+          deposit.email || "";
 
-          <tbody>
+        const method =
+          deposit.method || "";
 
-            ${data.deposits.map(d => `
+        const amount =
+          Number(deposit.amount || 0);
 
-              <tr>
+        const txid =
+          deposit.transaction_id ||
+          deposit.txid ||
+          "";
 
-                <td>
-                  ${escapeAdmin(d.name)}
-                </td>
+        const status =
+          deposit.status ||
+          "pending";
 
-                <td>
-                  ${escapeAdmin(d.email)}
-                </td>
+        const created =
+          deposit.created_at ||
+          "";
 
-                <td>
-                  ${escapeAdmin(d.method)}
-                </td>
+        return `
+          <div class="card" style="margin-bottom:14px;">
 
-                <td>
-                  <strong>
-                    ${Number(
-                      d.amount || 0
-                    ).toFixed(2)} BDT
-                  </strong>
-                </td>
+            <strong>
+              ${escapeAdmin(method)}
+            </strong>
 
-                <td>
-                  ${escapeAdmin(
-                    d.transaction_id
-                  )}
-                </td>
+            <p>
+              <strong>Customer:</strong>
+              ${escapeAdmin(customer)}
+            </p>
 
-                <td>
-                  ${escapeAdmin(d.status)}
-                </td>
+            <p>
+              <strong>Email:</strong>
+              ${escapeAdmin(email)}
+            </p>
 
-                <td>
-                  ${escapeAdmin(
-                    d.created_at
-                  )}
-                </td>
+            <p>
+              <strong>Amount:</strong>
+              ৳${amount.toFixed(2)}
+            </p>
 
-                <td>
+            <p>
+              <strong>Transaction ID:</strong>
+              ${escapeAdmin(txid)}
+            </p>
 
-                  ${
-                    String(
-                      d.status
-                    ).toLowerCase() ===
-                    "pending"
+            <p>
+              <strong>Status:</strong>
+              ${escapeAdmin(status)}
+            </p>
 
-                      ? `
+            <p>
+              <strong>Date:</strong>
+              ${escapeAdmin(created)}
+            </p>
 
-                        <button
-                          type="button"
-                          class="btn"
-                          onclick="reviewDeposit(
-                            '${escapeAdmin(d.id)}',
-                            'approved'
-                          )"
-                        >
-                          Approve
-                        </button>
+            ${
+              status === "pending"
+                ? `
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button
+                      class="btn"
+                      type="button"
+                      onclick="reviewDeposit('${escapeAdmin(id)}','approved')"
+                    >
+                      Approve
+                    </button>
 
-                        <button
-                          type="button"
-                          class="btn"
-                          onclick="reviewDeposit(
-                            '${escapeAdmin(d.id)}',
-                            'rejected'
-                          )"
-                        >
-                          Reject
-                        </button>
+                    <button
+                      class="btn"
+                      type="button"
+                      onclick="reviewDeposit('${escapeAdmin(id)}','rejected')"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                `
+                : ""
+            }
 
-                      `
-
-                      : "-"
-                  }
-
-                </td>
-
-              </tr>
-
-            `).join("")}
-
-          </tbody>
-
-        </table>
-      </div>
-    `;
+          </div>
+        `;
+      }).join("");
 
   } catch (error) {
+    console.error(
+      "Could not load deposits:",
+      error
+    );
 
-    container.innerHTML = `
-      <div class="alert error">
-        ${escapeAdmin(
-          error.message
-        )}
-      </div>
-    `;
+    container.innerHTML =
+      `<p>${escapeAdmin(error.message)}</p>`;
   }
 }
 
-
 /*
- * =========================
+ * =========================================
  * REVIEW DEPOSIT
- * =========================
+ * =========================================
  */
 
 async function reviewDeposit(
   depositId,
   status
 ) {
-
-  const actionText =
-    status === "approved"
-      ? "approve"
-      : "reject";
-
-  const confirmed =
-    confirm(
-      `Are you sure you want to ${actionText} this deposit?`
-    );
-
-  if (!confirmed) {
-    return;
-  }
-
   try {
-
     await adminApi(
       "/api/admin/deposits/review",
       {
         method: "POST",
         body: JSON.stringify({
           id: depositId,
-          status: status
+          status
         })
       }
     );
 
     alert(
-      `Deposit ${status} successfully.`
+      status === "approved"
+        ? "Deposit approved."
+        : "Deposit rejected."
     );
 
     await loadDeposits();
     await loadStats();
 
   } catch (error) {
-
     alert(
-      error.message
+      error.message ||
+      "Could not review deposit."
     );
   }
 }
 
-
 /*
- * =========================
- * SUPPORT TICKETS
- * =========================
+ * =========================================
+ * LOAD SUPPORT TICKETS
+ * =========================================
  */
 
 async function loadTickets() {
-
   const container =
-    document.getElementById(
-      "adminTickets"
-    );
+    document.getElementById("adminTickets");
 
   if (!container) {
     return;
   }
 
+  container.innerHTML =
+    "<p>Loading tickets...</p>";
+
   try {
-
     const data =
-      await adminApi(
-        "/api/admin/tickets"
-      );
+      await adminApi("/api/admin/tickets");
 
-    if (
-      !data.tickets ||
-      !data.tickets.length
-    ) {
+    const tickets =
+      Array.isArray(data)
+        ? data
+        : (
+            data.tickets ||
+            data.data ||
+            []
+          );
 
+    if (!tickets.length) {
       container.innerHTML =
         "<p>No support tickets found.</p>";
-
       return;
     }
 
     container.innerHTML =
-      data.tickets.map(ticket => `
+      tickets.map(ticket => {
 
-        <div
-          class="card"
-          style="margin-bottom:15px;"
-        >
+        const id =
+          ticket.id || "";
 
-          <h3>
-            ${escapeAdmin(
-              ticket.subject
-            )}
-          </h3>
+        const customer =
+          ticket.customer ||
+          ticket.name ||
+          "Unknown";
 
-          <p>
-            <strong>Customer:</strong>
-            ${escapeAdmin(
-              ticket.name
-            )}
-          </p>
+        const email =
+          ticket.email || "";
 
-          <p>
-            <strong>Email:</strong>
-            ${escapeAdmin(
-              ticket.email
-            )}
-          </p>
+        const subject =
+          ticket.subject || "";
 
-          <p>
-            <strong>Message:</strong>
-          </p>
+        const message =
+          ticket.message || "";
 
-          <p>
-            ${escapeAdmin(
-              ticket.message
-            )}
-          </p>
+        const reply =
+          ticket.admin_reply || "";
 
-          <p>
-            <strong>Status:</strong>
-            ${escapeAdmin(
-              ticket.status
-            )}
-          </p>
+        const status =
+          ticket.status || "open";
 
-          ${
-            ticket.admin_reply
-              ? `
-                <div class="alert">
+        return `
+          <div class="card" style="margin-bottom:14px;">
 
-                  <strong>
-                    Admin Reply:
-                  </strong>
+            <strong>
+              ${escapeAdmin(subject)}
+            </strong>
 
-                  <p>
-                    ${escapeAdmin(
-                      ticket.admin_reply
-                    )}
-                  </p>
+            <p>
+              <strong>Customer:</strong>
+              ${escapeAdmin(customer)}
+            </p>
 
-                </div>
-              `
-              : ""
-          }
+            <p>
+              <strong>Email:</strong>
+              ${escapeAdmin(email)}
+            </p>
 
-          <textarea
-            id="reply-${escapeAdmin(
-              ticket.id
-            )}"
-            rows="4"
-            placeholder="Write admin reply..."
-            style="width:100%;margin-top:10px;"
-          ></textarea>
+            <p>
+              <strong>Message:</strong><br>
+              ${escapeAdmin(message)}
+            </p>
 
-          <button
-            type="button"
-            class="btn"
-            style="margin-top:10px;"
-            onclick="replyToTicket(
-              '${escapeAdmin(
-                ticket.id
-              )}'
-            )"
-          >
             ${
-              ticket.admin_reply
-                ? "Update Reply"
-                : "Send Reply"
+              reply
+                ? `
+                  <p>
+                    <strong>Admin Reply:</strong><br>
+                    ${escapeAdmin(reply)}
+                  </p>
+                `
+                : ""
             }
-          </button>
 
-        </div>
+            <p>
+              <strong>Status:</strong>
+              ${escapeAdmin(status)}
+            </p>
 
-      `).join("");
+            <textarea
+              id="reply-${escapeAdmin(id)}"
+              placeholder="Write admin reply..."
+              rows="4"
+              style="width:100%;margin-top:10px;"
+            ></textarea>
+
+            <button
+              class="btn"
+              type="button"
+              onclick="replyToTicket('${escapeAdmin(id)}')"
+              style="margin-top:8px;"
+            >
+              Send Reply
+            </button>
+
+          </div>
+        `;
+      }).join("");
 
   } catch (error) {
+    console.error(
+      "Could not load tickets:",
+      error
+    );
 
-    container.innerHTML = `
-      <div class="alert error">
-        ${escapeAdmin(
-          error.message
-        )}
-      </div>
-    `;
+    container.innerHTML =
+      `<p>${escapeAdmin(error.message)}</p>`;
   }
 }
 
-
 /*
- * =========================
+ * =========================================
  * REPLY TO TICKET
- * =========================
+ * =========================================
  */
 
-async function replyToTicket(
-  ticketId
-) {
-
+async function replyToTicket(ticketId) {
   const textarea =
     document.getElementById(
       `reply-${ticketId}`
     );
 
   if (!textarea) {
-
-    alert(
-      "Reply box not found."
-    );
-
     return;
   }
 
@@ -1094,80 +867,43 @@ async function replyToTicket(
     textarea.value.trim();
 
   if (!reply) {
-
-    alert(
-      "Please write a reply."
-    );
-
+    alert("Please write a reply.");
     return;
   }
 
   try {
-
     await adminApi(
       "/api/admin/tickets/reply",
       {
         method: "POST",
         body: JSON.stringify({
           id: ticketId,
-          reply: reply
+          reply
         })
       }
     );
 
-    alert(
-      "Reply sent successfully."
-    );
+    alert("Reply sent.");
 
     await loadTickets();
     await loadStats();
 
   } catch (error) {
-
     alert(
-      error.message
+      error.message ||
+      "Could not send reply."
     );
   }
 }
 
-
 /*
- * =========================
- * PAYMENT SETTINGS
- * =========================
+ * =========================================
+ * LOAD PAYMENT SETTINGS
+ * =========================================
  */
 
-function setInput(
-  id,
-  value
-) {
-
-  const element =
-    document.getElementById(id);
-
-  if (element) {
-
-    element.value =
-      value || "";
-  }
-}
-
-
-function getInput(id) {
-
-  const element =
-    document.getElementById(id);
-
-  return element
-    ? element.value.trim()
-    : "";
-}
-
-
 async function loadPaymentSettings() {
-
   try {
-
     const data =
       await adminApi(
         "/api/admin/payment-settings"
@@ -1176,187 +912,130 @@ async function loadPaymentSettings() {
     const settings =
       data.settings || data;
 
-    setInput(
-      "bkashNumber",
-      settings.bkash_number
-    );
+    const map = {
+      bkash_number: "bkashNumber",
+      nagad_number: "nagadNumber",
+      bangla_qr: "banglaQr",
+      bank_name: "bankName",
+      bank_account_name: "bankAccountName",
+      bank_account_number: "bankAccountNumber",
+      bank_branch: "bankBranch",
+      bank_routing_number: "bankRoutingNumber"
+    };
 
-    setInput(
-      "nagadNumber",
-      settings.nagad_number
-    );
+    Object.keys(map).forEach(key => {
 
-    setInput(
-      "banglaQr",
-      settings.bangla_qr
-    );
+      const element =
+        document.getElementById(
+          map[key]
+        );
 
-    setInput(
-      "bankName",
-      settings.bank_name
-    );
+      if (element) {
+        element.value =
+          settings[key] || "";
+      }
 
-    setInput(
-      "bankAccountName",
-      settings.bank_account_name
-    );
-
-    setInput(
-      "bankAccountNumber",
-      settings.bank_account_number
-    );
-
-    setInput(
-      "bankBranch",
-      settings.bank_branch
-    );
-
-    setInput(
-      "bankRoutingNumber",
-      settings.bank_routing_number
-    );
+    });
 
   } catch (error) {
-
     console.error(
-      "Payment settings error:",
+      "Could not load payment settings:",
       error
     );
-
-    const message =
-      document.getElementById(
-        "paymentSettingsMessage"
-      );
-
-    if (message) {
-
-      message.textContent =
-        error.message;
-
-      message.className =
-        "alert error";
-    }
   }
 }
 
-
 /*
- * =========================
+ * =========================================
  * SAVE PAYMENT SETTINGS
- * =========================
+ * =========================================
  */
 
-async function savePaymentSettings(
-  event
-) {
-
+async function savePaymentSettings(event) {
   if (event) {
     event.preventDefault();
   }
+
+  const getValue = id => {
+    const element =
+      document.getElementById(id);
+
+    return element
+      ? element.value.trim()
+      : "";
+  };
+
+  const payload = {
+    bkash_number:
+      getValue("bkashNumber"),
+
+    nagad_number:
+      getValue("nagadNumber"),
+
+    bangla_qr:
+      getValue("banglaQr"),
+
+    bank_name:
+      getValue("bankName"),
+
+    bank_account_name:
+      getValue("bankAccountName"),
+
+    bank_account_number:
+      getValue("bankAccountNumber"),
+
+    bank_branch:
+      getValue("bankBranch"),
+
+    bank_routing_number:
+      getValue("bankRoutingNumber")
+  };
 
   const message =
     document.getElementById(
       "paymentSettingsMessage"
     );
 
-  try {
+  if (message) {
+    message.textContent =
+      "Saving...";
+  }
 
+  try {
     await adminApi(
       "/api/admin/payment-settings",
       {
         method: "POST",
-
-        body: JSON.stringify({
-
-          bkash_number:
-            getInput(
-              "bkashNumber"
-            ),
-
-          nagad_number:
-            getInput(
-              "nagadNumber"
-            ),
-
-          bangla_qr:
-            getInput(
-              "banglaQr"
-            ),
-
-          bank_name:
-            getInput(
-              "bankName"
-            ),
-
-          bank_account_name:
-            getInput(
-              "bankAccountName"
-            ),
-
-          bank_account_number:
-            getInput(
-              "bankAccountNumber"
-            ),
-
-          bank_branch:
-            getInput(
-              "bankBranch"
-            ),
-
-          bank_routing_number:
-            getInput(
-              "bankRoutingNumber"
-            )
-
-        })
+        body: JSON.stringify(payload)
       }
     );
 
     if (message) {
-
       message.textContent =
         "Payment settings saved successfully.";
-
-      message.className =
-        "alert success";
     }
 
   } catch (error) {
-
     if (message) {
-
       message.textContent =
-        error.message;
-
-      message.className =
-        "alert error";
-
-    } else {
-
-      alert(
-        error.message
-      );
+        error.message ||
+        "Could not save settings.";
     }
   }
 }
 
-
 /*
- * =========================
- * SERVICE MANAGEMENT
+ * =========================================
+ * SERVICE MANAGER
+ * =========================================
  *
- * UI ONLY FOR NOW
- * Backend will be added
- * separately after admin works.
- * =========================
+ * UI is kept ready.
+ * Backend CRUD will be connected separately.
  */
 
 function initializeServiceManager() {
-
   const form =
-    document.getElementById(
-      "serviceForm"
-    );
+    document.getElementById("serviceForm");
 
   if (!form) {
     return;
@@ -1365,133 +1044,85 @@ function initializeServiceManager() {
   form.addEventListener(
     "submit",
     function(event) {
-
       event.preventDefault();
 
       alert(
-        "Service Management backend is not connected yet. We will connect it safely in the next step."
+        "Service management backend will be connected next."
       );
-
     }
   );
-
-  const cancelButton =
-    document.getElementById(
-      "serviceCancelButton"
-    );
-
-  if (cancelButton) {
-
-    cancelButton.addEventListener(
-      "click",
-      function() {
-
-        form.reset();
-
-        const id =
-          document.getElementById(
-            "serviceId"
-          );
-
-        if (id) {
-          id.value = "";
-        }
-
-        const title =
-          document.getElementById(
-            "serviceFormTitle"
-          );
-
-        if (title) {
-          title.textContent =
-            "Add New Service";
-        }
-
-        const saveButton =
-          document.getElementById(
-            "serviceSaveButton"
-          );
-
-        if (saveButton) {
-          saveButton.textContent =
-            "Add Service";
-        }
-
-      }
-    );
-  }
 }
 
-
 /*
- * =========================
- * INITIALIZE ADMIN
- * =========================
+ * =========================================
+ * PAGE INITIALIZATION
+ * =========================================
  */
 
 document.addEventListener(
   "DOMContentLoaded",
   async function() {
 
-    try {
+    /*
+     * Login form support
+     * Works even if admin.html uses
+     * a normal button with onclick.
+     */
 
-      const loginForm =
-        document.getElementById(
-          "adminLoginForm"
-        );
-
-      if (loginForm) {
-
-        loginForm.addEventListener(
-          "submit",
-          adminLogin
-        );
-      }
-
-
-      const paymentForm =
-        document.getElementById(
-          "paymentSettingsForm"
-        );
-
-      if (paymentForm) {
-
-        paymentForm.addEventListener(
-          "submit",
-          savePaymentSettings
-        );
-      }
-
-
-      initializeServiceManager();
-
-
-      const loggedIn =
-        await checkAdmin();
-
-      if (!loggedIn) {
-        return;
-      }
-
-
-      await loadStats();
-
-      await loadAdminOrders();
-
-      await loadDeposits();
-
-      await loadTickets();
-
-      await loadPaymentSettings();
-
-    } catch (error) {
-
-      console.error(
-        "Admin initialization error:",
-        error
+    const loginForm =
+      document.getElementById(
+        "adminLoginForm"
       );
 
+    if (loginForm) {
+      loginForm.addEventListener(
+        "submit",
+        adminLogin
+      );
     }
+
+    /*
+     * Payment form
+     */
+
+    const paymentForm =
+      document.getElementById(
+        "paymentSettingsForm"
+      );
+
+    if (paymentForm) {
+      paymentForm.addEventListener(
+        "submit",
+        savePaymentSettings
+      );
+    }
+
+    /*
+     * Service manager
+     */
+
+    initializeServiceManager();
+
+    /*
+     * Check admin authentication
+     */
+
+    const loggedIn =
+      await checkAdmin();
+
+    if (!loggedIn) {
+      return;
+    }
+
+    /*
+     * Load admin dashboard data
+     */
+
+    await loadStats();
+    await loadAdminOrders();
+    await loadDeposits();
+    await loadTickets();
+    await loadPaymentSettings();
 
   }
 );
