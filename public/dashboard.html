@@ -1,1 +1,80 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard — RHS SMM</title><link rel="stylesheet" href="/css/style.css"></head><body><nav><b>RHS SMM</b><div><a href="/dashboard.html">Dashboard</a><a href="/services.html">New Order</a><a href="/orders.html">Orders</a><a href="/funds.html">Add Funds</a><a href="/profile.html">Profile</a><button onclick="logout()">Logout</button></div></nav><main class="container"><h1>Dashboard</h1><div class="grid"><div class="stat"><small>Balance</small><strong id="balance">৳0.00</strong></div><div class="stat"><small>Account</small><strong id="name">—</strong></div></div><div class="card"><h2>Quick start</h2><p>Choose a service, place an order, or add funds to your wallet.</p><a class="btn" href="/services.html">Place an Order</a></div></main><script src="/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard — RHS SMM</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+
+    <div class="brand" style="color:#d6b36a;margin:0;">
+      RHS <span>SMM PANEL</span>
+    </div>
+
+    <div class="nav-links">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/services.html">New Order</a>
+      <a href="/orders.html">Orders</a>
+      <a href="/funds.html">Add Funds</a>
+      <a href="/profile.html">Profile</a>
+      <a href="/support.html">Support</a>
+      <a href="#" onclick="logout();return false;">Logout</a>
+    </div>
+
+  </div>
+</nav>
+
+<main class="container">
+
+  <h1>Dashboard</h1>
+
+  <div class="grid">
+
+    <div class="panel">
+      <small>Balance</small>
+      <div class="balance" id="balance">৳0.00</div>
+    </div>
+
+    <div class="panel">
+      <small>Account</small>
+      <div class="stat" id="name">—</div>
+    </div>
+
+  </div>
+
+  <div class="panel" style="margin-top:20px;">
+    <h2>Quick Start</h2>
+
+    <p style="margin-bottom:18px;">
+      Choose a service, place an order, add funds, or contact support.
+    </p>
+
+    <div class="actions" style="justify-content:flex-start;">
+
+      <a class="btn" href="/services.html">
+        Place an Order
+      </a>
+
+      <a class="btn" href="/funds.html">
+        Add Funds
+      </a>
+
+      <a class="btn ghost" href="/support.html">
+        Support
+      </a>
+
+    </div>
+
+  </div>
+
+</main>
+
+<script src="/js/app.js"></script>
+
+</body>
+</html>
