@@ -3,80 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Support — RHS SMM Panel</title>
+
+  <title>Support — RHS SMM</title>
+
   <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-<nav class="nav">
-  <div class="nav-inner">
+  <nav class="nav">
+    <div class="nav-inner">
+      <b>RHS SMM</b>
 
-    <div class="brand" style="color:#d6b36a;margin:0;">
-      RHS <span>SMM PANEL</span>
+      <div class="nav-links">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/services.html">Services</a>
+        <a href="/orders.html">Orders</a>
+        <a href="/funds.html">Add Funds</a>
+        <a href="/profile.html">Profile</a>
+        <a href="/support.html">Support</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </div>
     </div>
+  </nav>
 
-    <div class="nav-links">
-      <a href="/dashboard.html">Dashboard</a>
-      <a href="/services.html">Services</a>
-      <a href="/orders.html">Orders</a>
-      <a href="/funds.html">Add Funds</a>
-      <a href="/profile.html">Profile</a>
-      <a href="/support.html">Support</a>
-      <a href="#" onclick="logout();return false;">Logout</a>
-    </div>
+  <main class="container">
 
-  </div>
-</nav>
+    <section class="hero">
+      <h1>Support</h1>
+      <p>Contact the RHS SMM support team.</p>
+    </section>
 
-<main class="container">
+    <!-- NEW TICKET -->
+    <section class="panel">
+      <h2>Open a Support Ticket</h2>
 
-  <h1>Support</h1>
+      <form id="ticketForm">
 
-  <div class="panel">
+        <div class="form-group">
+          <label for="subject">Subject</label>
 
-    <h2>Submit a Support Ticket</h2>
+          <input
+            type="text"
+            id="subject"
+            name="subject"
+            placeholder="Enter your subject"
+            required
+          >
+        </div>
 
-    <p style="margin-bottom:20px;">
-      Need help? Send us a message and our admin will review your ticket.
-    </p>
+        <div class="form-group">
+          <label for="message">Message</label>
 
-    <div id="supportMessage"></div>
+          <textarea
+            id="message"
+            name="message"
+            rows="6"
+            placeholder="Describe your problem..."
+            required
+          ></textarea>
+        </div>
 
-    <form id="ticketForm">
+        <button type="submit" class="btn">
+          Submit Ticket
+        </button>
 
-      <div class="form-group">
-        <label for="subject">Subject</label>
+      </form>
 
-        <input
-          type="text"
-          id="subject"
-          placeholder="Enter your subject"
-          required
-        >
+      <div id="ticketMessage"></div>
+    </section>
+
+
+    <!-- TICKET HISTORY -->
+    <section class="panel">
+
+      <h2>My Support Tickets</h2>
+
+      <div id="ticketsList">
+        <p>Loading tickets...</p>
       </div>
 
-      <div class="form-group">
-        <label for="message">Message</label>
+    </section>
 
-        <textarea
-          id="message"
-          placeholder="Describe your problem..."
-          required
-        ></textarea>
-      </div>
+  </main>
 
-      <button class="btn" type="submit">
-        Submit Ticket
-      </button>
-
-    </form>
-
-  </div>
-
-</main>
-
-<script src="/js/app.js"></script>
+  <script src="/js/app.js"></script>
 
 </body>
 </html>
