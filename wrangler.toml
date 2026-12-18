@@ -1,9 +1,9 @@
 name = "rhs-smm-panel"
-main = "worker.js"
+main = "src/worker.js"
 compatibility_date = "2026-12-18"
 
 [assets]
-directory = "."
+directory = "./public"
 
 [[d1_databases]]
 binding = "DB"
