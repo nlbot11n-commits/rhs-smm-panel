@@ -11,6 +11,7 @@
 
 <nav class="nav">
   <div class="nav-inner">
+
     <div class="brand" style="color:#d6b36a;margin:0;">
       RHS <span>SMM ADMIN</span>
     </div>
@@ -20,6 +21,7 @@
       <a href="/dashboard.html">Customer Panel</a>
       <a href="#" onclick="adminLogout();return false;">Logout</a>
     </div>
+
   </div>
 </nav>
 
@@ -28,12 +30,14 @@
   <!-- ADMIN LOGIN -->
   <section id="adminLoginPanel" class="card" style="margin:40px auto;">
     <h1>Admin Login</h1>
+
     <p style="margin-bottom:20px;">
       Login to manage the RHS SMM Panel.
     </p>
 
     <div class="form-group">
       <label for="adminEmail">Email</label>
+
       <input
         type="email"
         id="adminEmail"
@@ -44,6 +48,7 @@
 
     <div class="form-group">
       <label for="adminPassword">Password</label>
+
       <input
         type="password"
         id="adminPassword"
@@ -52,7 +57,11 @@
       >
     </div>
 
-    <button class="btn" type="button" onclick="adminLogin()">
+    <button
+      class="btn"
+      type="button"
+      onclick="adminLogin()"
+    >
       Login
     </button>
   </section>
@@ -85,26 +94,47 @@
         <div class="stat" id="pendingDeposits">0</div>
       </div>
 
+      <div class="panel">
+        <p>Open Tickets</p>
+        <div class="stat" id="openTickets">0</div>
+      </div>
+
     </div>
 
 
     <!-- DEPOSITS -->
     <section class="panel" style="margin-top:25px;">
+
       <h2>Customer Deposits</h2>
 
       <div id="deposits">
         <p>Loading deposits...</p>
       </div>
+
     </section>
 
 
     <!-- ORDERS -->
     <section class="panel" style="margin-top:25px;">
+
       <h2>Customer Orders</h2>
 
       <div id="adminOrders">
         <p>Loading orders...</p>
       </div>
+
+    </section>
+
+
+    <!-- SUPPORT TICKETS -->
+    <section class="panel" style="margin-top:25px;">
+
+      <h2>Support Tickets</h2>
+
+      <div id="adminTickets">
+        <p>Loading support tickets...</p>
+      </div>
+
     </section>
 
   </section>
