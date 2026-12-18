@@ -1,1 +1,117 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — RHS SMM</title><link rel="stylesheet" href="/css/style.css"></head><body><main class="container"><div id="loginBox" class="card form"><h1>Admin Login</h1><input id="adminEmail" type="email" placeholder="Admin email"><input id="adminPassword" type="password" placeholder="Password"><button class="btn" onclick="adminLogin()">Login</button><p id="adminMsg"></p></div><div id="adminPanel" hidden><h1>Admin Dashboard</h1><div class="grid"><div class="stat"><small>Users</small><strong id="users">0</strong></div><div class="stat"><small>Orders</small><strong id="orders">0</strong></div><div class="stat"><small>Pending Orders</small><strong id="pendingOrders">0</strong></div><div class="stat"><small>Pending Deposits</small><strong id="pendingDeposits">0</strong></div></div><section class="card"><h2>Deposits</h2><div id="deposits"></div></section><section class="card"><h2>Orders</h2><div id="adminOrders"></div></section></div></main><script src="/js/admin.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RHS SMM Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand" style="color:#d6b36a;margin:0;">
+      RHS <span>SMM ADMIN</span>
+    </div>
+
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/dashboard.html">Customer Panel</a>
+      <a href="#" onclick="adminLogout();return false;">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- ADMIN LOGIN -->
+  <section id="adminLoginPanel" class="card" style="margin:40px auto;">
+    <h1>Admin Login</h1>
+    <p style="margin-bottom:20px;">
+      Login to manage the RHS SMM Panel.
+    </p>
+
+    <div class="form-group">
+      <label for="adminEmail">Email</label>
+      <input
+        type="email"
+        id="adminEmail"
+        placeholder="Admin email"
+        autocomplete="email"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="adminPassword">Password</label>
+      <input
+        type="password"
+        id="adminPassword"
+        placeholder="Admin password"
+        autocomplete="current-password"
+      >
+    </div>
+
+    <button class="btn" type="button" onclick="adminLogin()">
+      Login
+    </button>
+  </section>
+
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="adminPanel" style="display:none;">
+
+    <h1>Admin Dashboard</h1>
+
+    <div class="grid">
+
+      <div class="panel">
+        <p>Total Users</p>
+        <div class="stat" id="users">0</div>
+      </div>
+
+      <div class="panel">
+        <p>Total Orders</p>
+        <div class="stat" id="orders">0</div>
+      </div>
+
+      <div class="panel">
+        <p>Pending Orders</p>
+        <div class="stat" id="pendingOrders">0</div>
+      </div>
+
+      <div class="panel">
+        <p>Pending Deposits</p>
+        <div class="stat" id="pendingDeposits">0</div>
+      </div>
+
+    </div>
+
+
+    <!-- DEPOSITS -->
+    <section class="panel" style="margin-top:25px;">
+      <h2>Customer Deposits</h2>
+
+      <div id="deposits">
+        <p>Loading deposits...</p>
+      </div>
+    </section>
+
+
+    <!-- ORDERS -->
+    <section class="panel" style="margin-top:25px;">
+      <h2>Customer Orders</h2>
+
+      <div id="adminOrders">
+        <p>Loading orders...</p>
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<script src="/js/admin.js"></script>
+
+</body>
+</html>
