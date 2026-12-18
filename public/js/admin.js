@@ -25,59 +25,30 @@ async function adminApi(path, options = {}) {
   return data;
 }
 
-
-/*
- * ADMIN LOGIN
- */
 async function adminLogin() {
-  const email = document
-    .getElementById("adminEmail")
-    .value
-    .trim();
-
-  const password = document
-    .getElementById("adminPassword")
-    .value;
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
 
   try {
-    const response = await fetch(
-      "/api/admin/login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email,
-          password
-        })
-      }
-    );
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
 
-    const result =
-      await response.json();
+    const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        result.error ||
-        "Invalid admin credentials."
-      );
+      throw new Error(result.error || "Invalid admin credentials.");
     }
 
     adminId = result.admin.id;
+    localStorage.setItem("rhs_admin_id", adminId);
 
-    localStorage.setItem(
-      "rhs_admin_id",
-      adminId
-    );
-
-    document.getElementById(
-      "adminLoginPanel"
-    ).style.display = "none";
-
-    document.getElementById(
-      "adminPanel"
-    ).style.display = "block";
+    document.getElementById("adminLoginPanel").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
 
     loadAdminDashboard();
 
@@ -86,58 +57,23 @@ async function adminLogin() {
   }
 }
 
-
-/*
- * ADMIN LOGOUT
- */
 function adminLogout() {
-  localStorage.removeItem(
-    "rhs_admin_id"
-  );
-
+  localStorage.removeItem("rhs_admin_id");
   adminId = "";
-
   window.location.reload();
 }
 
-
-/*
- * LOAD ADMIN DASHBOARD
- */
 async function loadAdminDashboard() {
   if (!adminId) return;
 
   try {
+    const stats = await adminApi("/api/admin/stats");
 
-    const stats =
-      await adminApi(
-        "/api/admin/stats"
-      );
-
-    setText(
-      "users",
-      stats.users
-    );
-
-    setText(
-      "orders",
-      stats.orders
-    );
-
-    setText(
-      "pendingOrders",
-      stats.pending_orders
-    );
-
-    setText(
-      "pendingDeposits",
-      stats.pending_deposits
-    );
-
-    setText(
-      "openTickets",
-      stats.open_tickets || 0
-    );
+    setText("users", stats.users);
+    setText("orders", stats.orders);
+    setText("pendingOrders", stats.pending_orders);
+    setText("pendingDeposits", stats.pending_deposits);
+    setText("openTickets", stats.open_tickets || 0);
 
     await loadAdminDeposits();
     await loadAdminOrders();
@@ -148,29 +84,15 @@ async function loadAdminDashboard() {
   }
 }
 
-
-/*
- * LOAD DEPOSITS
- */
 async function loadAdminDeposits() {
-  const container =
-    document.getElementById(
-      "deposits"
-    );
-
+  const container = document.getElementById("deposits");
   if (!container) return;
 
   try {
-
-    const data =
-      await adminApi(
-        "/api/admin/deposits"
-      );
+    const data = await adminApi("/api/admin/deposits");
 
     if (!data.deposits.length) {
-      container.innerHTML =
-        "<p>No deposits found.</p>";
-
+      container.innerHTML = "<p>No deposits found.</p>";
       return;
     }
 
@@ -189,32 +111,15 @@ async function loadAdminDeposits() {
           </thead>
 
           <tbody>
-
             ${data.deposits.map(d => `
               <tr>
+                <td>${escapeAdmin(d.customer)}</td>
+                <td>${escapeAdmin(d.method)}</td>
+                <td>${Number(d.amount).toFixed(2)} BDT</td>
+                <td>${escapeAdmin(d.transaction_id)}</td>
+                <td>${escapeAdmin(d.status)}</td>
 
                 <td>
-                  ${escapeAdmin(d.customer)}
-                </td>
-
-                <td>
-                  ${escapeAdmin(d.method)}
-                </td>
-
-                <td>
-                  ${Number(d.amount).toFixed(2)} BDT
-                </td>
-
-                <td>
-                  ${escapeAdmin(d.transaction_id)}
-                </td>
-
-                <td>
-                  ${escapeAdmin(d.status)}
-                </td>
-
-                <td>
-
                   ${
                     d.status === "pending"
                     ? `
@@ -234,109 +139,61 @@ async function loadAdminDeposits() {
                     `
                     : "Reviewed"
                   }
-
                 </td>
-
               </tr>
             `).join("")}
-
           </tbody>
         </table>
       </div>
     `;
 
   } catch (error) {
-
     container.innerHTML =
-      `<div class="alert error">
-        ${escapeAdmin(error.message)}
-      </div>`;
-
+      `<div class="alert error">${escapeAdmin(error.message)}</div>`;
   }
 }
 
-
-/*
- * REVIEW DEPOSIT
- */
-async function reviewDeposit(
-  id,
-  status
-) {
-
+async function reviewDeposit(id, status) {
   const action =
     status === "approved"
       ? "approve"
       : "reject";
 
-  if (
-    !confirm(
-      `Are you sure you want to ${action} this deposit?`
-    )
-  ) {
+  if (!confirm(`Are you sure you want to ${action} this deposit?`)) {
     return;
   }
 
   try {
+    await adminApi("/api/admin/deposits/review", {
+      method: "POST",
+      body: JSON.stringify({
+        id,
+        status
+      })
+    });
 
-    await adminApi(
-      "/api/admin/deposits/review",
-      {
-        method: "POST",
-
-        body: JSON.stringify({
-          id,
-          status
-        })
-      }
-    );
-
-    alert(
-      `Deposit ${status}.`
-    );
-
+    alert(`Deposit ${status}.`);
     loadAdminDashboard();
 
   } catch (error) {
-
-    alert(
-      error.message
-    );
-
+    alert(error.message);
   }
 }
 
-
-/*
- * LOAD ORDERS
- */
 async function loadAdminOrders() {
-
-  const container =
-    document.getElementById(
-      "adminOrders"
-    );
-
+  const container = document.getElementById("adminOrders");
   if (!container) return;
 
   try {
-
-    const data =
-      await adminApi(
-        "/api/admin/orders"
-      );
+    const data = await adminApi("/api/admin/orders");
 
     if (!data.orders.length) {
-
-      container.innerHTML =
-        "<p>No orders found.</p>";
-
+      container.innerHTML = "<p>No orders found.</p>";
       return;
     }
 
     container.innerHTML = `
       <div class="table-wrap">
-
         <table>
 
           <thead>
@@ -351,85 +208,46 @@ async function loadAdminOrders() {
           </thead>
 
           <tbody>
-
             ${data.orders.map(o => `
               <tr>
-
-                <td>
-                  ${escapeAdmin(o.customer)}
-                </td>
-
-                <td>
-                  ${escapeAdmin(o.service_name)}
-                </td>
-
-                <td>
-                  ${o.quantity}
-                </td>
-
-                <td>
-                  ${Number(o.charge).toFixed(2)} BDT
-                </td>
-
-                <td>
-                  ${escapeAdmin(o.status)}
-                </td>
-
-                <td>
-                  ${escapeAdmin(o.created_at)}
-                </td>
-
+                <td>${escapeAdmin(o.customer)}</td>
+                <td>${escapeAdmin(o.service_name)}</td>
+                <td>${o.quantity}</td>
+                <td>${Number(o.charge).toFixed(2)} BDT</td>
+                <td>${escapeAdmin(o.status)}</td>
+                <td>${escapeAdmin(o.created_at)}</td>
               </tr>
             `).join("")}
-
           </tbody>
 
         </table>
-
       </div>
     `;
 
   } catch (error) {
-
     container.innerHTML =
-      `<div class="alert error">
-        ${escapeAdmin(error.message)}
-      </div>`;
-
+      `<div class="alert error">${escapeAdmin(error.message)}</div>`;
   }
 }
 
-
-/*
- * LOAD SUPPORT TICKETS
- */
 async function loadAdminTickets() {
-
   const container =
-    document.getElementById(
-      "adminTickets"
-    );
+    document.getElementById("adminTickets");
 
   if (!container) return;
 
   try {
-
     const data =
-      await adminApi(
-        "/api/admin/tickets"
-      );
+      await adminApi("/api/admin/tickets");
 
     if (!data.tickets.length) {
-
       container.innerHTML =
         "<p>No support tickets found.</p>";
-
       return;
     }
 
     container.innerHTML = `
       <div class="table-wrap">
-
         <table>
 
           <thead>
@@ -438,8 +256,9 @@ async function loadAdminTickets() {
               <th>Email</th>
               <th>Subject</th>
               <th>Message</th>
+              <th>Admin Reply</th>
               <th>Status</th>
-              <th>Date</th>
+              <th>Action</th>
             </tr>
           </thead>
 
@@ -465,11 +284,30 @@ async function loadAdminTickets() {
                 </td>
 
                 <td>
+                  ${
+                    t.admin_reply
+                      ? escapeAdmin(t.admin_reply)
+                      : "No reply yet"
+                  }
+                </td>
+
+                <td>
                   ${escapeAdmin(t.status)}
                 </td>
 
                 <td>
-                  ${escapeAdmin(t.created_at)}
+
+                  <button
+                    class="btn"
+                    onclick="replyToTicket('${t.id}')"
+                  >
+                    ${
+                      t.admin_reply
+                        ? "Reply Again"
+                        : "Reply"
+                    }
+                  </button>
+
                 </td>
 
               </tr>
@@ -478,75 +316,74 @@ async function loadAdminTickets() {
           </tbody>
 
         </table>
-
       </div>
     `;
 
   } catch (error) {
-
     container.innerHTML =
-      `<div class="alert error">
-        ${escapeAdmin(error.message)}
-      </div>`;
-
+      `<div class="alert error">${escapeAdmin(error.message)}</div>`;
   }
 }
 
+async function replyToTicket(id) {
+  const reply = prompt(
+    "Write your reply to this customer:"
+  );
 
-/*
- * SET TEXT
- */
-function setText(
-  id,
-  value
-) {
+  if (reply === null) {
+    return;
+  }
 
+  const cleanReply = reply.trim();
+
+  if (!cleanReply) {
+    alert("Reply cannot be empty.");
+    return;
+  }
+
+  try {
+
+    await adminApi(
+      "/api/admin/tickets/reply",
+      {
+        method: "POST",
+
+        body: JSON.stringify({
+          id,
+          reply: cleanReply
+        })
+      }
+    );
+
+    alert(
+      "Reply sent successfully."
+    );
+
+    await loadAdminDashboard();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function setText(id, value) {
   const element =
     document.getElementById(id);
 
   if (element) {
-    element.textContent =
-      value;
+    element.textContent = value;
   }
 }
 
-
-/*
- * ESCAPE HTML
- */
-function escapeAdmin(
-  value
-) {
-
-  return String(
-    value ?? ""
-  )
-    .replaceAll(
-      "&",
-      "&amp;"
-    )
-    .replaceAll(
-      "<",
-      "&lt;"
-    )
-    .replaceAll(
-      ">",
-      "&gt;"
-    )
-    .replaceAll(
-      '"',
-      "&quot;"
-    )
-    .replaceAll(
-      "'",
-      "&#039;"
-    );
+function escapeAdmin(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
-
-/*
- * PAGE LOAD
- */
 document.addEventListener(
   "DOMContentLoaded",
   () => {
