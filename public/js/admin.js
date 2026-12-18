@@ -5,13 +5,15 @@
  */
 
 function adminHeaders() {
-  const adminId = localStorage.getItem("rhs_admin_id") || "";
+  const adminId =
+    localStorage.getItem("rhs_admin_id") || "";
 
   return {
     "Content-Type": "application/json",
     "x-admin-id": adminId
   };
 }
+
 
 /*
  * =========================================
@@ -47,9 +49,10 @@ async function adminApi(url, options = {}) {
   return data;
 }
 
+
 /*
  * =========================================
- * HTML ESCAPE
+ * ESCAPE HTML
  * =========================================
  */
 
@@ -62,6 +65,7 @@ function escapeAdmin(value) {
     .replace(/'/g, "&#039;");
 }
 
+
 /*
  * =========================================
  * ADMIN LOGIN
@@ -73,40 +77,56 @@ async function adminLogin(event) {
     event.preventDefault();
   }
 
-  const emailInput = document.getElementById("adminEmail");
-  const passwordInput = document.getElementById("adminPassword");
-  const message = document.getElementById("adminLoginMessage");
+  const emailInput =
+    document.getElementById("adminEmail");
 
-  const email = emailInput
-    ? emailInput.value.trim()
-    : "";
+  const passwordInput =
+    document.getElementById("adminPassword");
 
-  const password = passwordInput
-    ? passwordInput.value
-    : "";
+  const message =
+    document.getElementById(
+      "adminLoginMessage"
+    );
+
+  const email =
+    emailInput
+      ? emailInput.value.trim()
+      : "";
+
+  const password =
+    passwordInput
+      ? passwordInput.value
+      : "";
 
   if (!email || !password) {
     if (message) {
-      message.textContent = "Please enter email and password.";
+      message.textContent =
+        "Please enter email and password.";
     }
     return;
   }
 
   if (message) {
-    message.textContent = "Logging in...";
+    message.textContent =
+      "Logging in...";
   }
 
   try {
-    const response = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        email,
-        password
-      })
-    });
+    const response =
+      await fetch(
+        "/api/admin/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+          body: JSON.stringify({
+            email,
+            password
+          })
+        }
+      );
 
     let data = {};
 
@@ -124,22 +144,17 @@ async function adminLogin(event) {
       );
     }
 
-    /*
-     * Some Worker versions may return:
-     *
-     * admin_id
-     * id
-     * admin.id
-     * user.id
-     *
-     * Accept all of them.
-     */
-
     const returnedAdminId =
       data.admin_id ||
       data.id ||
-      (data.admin && data.admin.id) ||
-      (data.user && data.user.id);
+      (
+        data.admin &&
+        data.admin.id
+      ) ||
+      (
+        data.user &&
+        data.user.id
+      );
 
     if (!returnedAdminId) {
       throw new Error(
@@ -153,13 +168,18 @@ async function adminLogin(event) {
     );
 
     if (message) {
-      message.textContent = "Login successful. Loading...";
+      message.textContent =
+        "Login successful. Loading...";
     }
 
-    window.location.href = "/admin.html";
+    window.location.href =
+      "/admin.html";
 
   } catch (error) {
-    console.error("Admin login error:", error);
+    console.error(
+      "Admin login error:",
+      error
+    );
 
     if (message) {
       message.textContent =
@@ -169,26 +189,34 @@ async function adminLogin(event) {
   }
 }
 
+
 /*
  * =========================================
- * ADMIN LOGOUT
+ * LOGOUT
  * =========================================
  */
 
 function adminLogout() {
-  localStorage.removeItem("rhs_admin_id");
-  window.location.href = "/admin.html";
+  localStorage.removeItem(
+    "rhs_admin_id"
+  );
+
+  window.location.href =
+    "/admin.html";
 }
+
 
 /*
  * =========================================
- * CHECK ADMIN LOGIN
+ * CHECK ADMIN
  * =========================================
  */
 
 async function checkAdmin() {
   const adminId =
-    localStorage.getItem("rhs_admin_id");
+    localStorage.getItem(
+      "rhs_admin_id"
+    );
 
   if (!adminId) {
     showAdminLogin();
@@ -196,22 +224,30 @@ async function checkAdmin() {
   }
 
   try {
-    await adminApi("/api/admin/stats");
+    await adminApi(
+      "/api/admin/stats"
+    );
 
     showAdminPanel();
 
     return true;
 
   } catch (error) {
-    console.error("Admin check failed:", error);
+    console.error(
+      "Admin check failed:",
+      error
+    );
 
-    localStorage.removeItem("rhs_admin_id");
+    localStorage.removeItem(
+      "rhs_admin_id"
+    );
 
     showAdminLogin();
 
     return false;
   }
 }
+
 
 /*
  * =========================================
@@ -221,19 +257,25 @@ async function checkAdmin() {
 
 function showAdminLogin() {
   const loginPanel =
-    document.getElementById("adminLoginPanel");
+    document.getElementById(
+      "adminLoginPanel"
+    );
 
   const adminPanel =
-    document.getElementById("adminPanel");
+    document.getElementById(
+      "adminPanel"
+    );
 
   if (loginPanel) {
     loginPanel.style.display = "";
   }
 
   if (adminPanel) {
-    adminPanel.style.display = "none";
+    adminPanel.style.display =
+      "none";
   }
 }
+
 
 /*
  * =========================================
@@ -243,45 +285,64 @@ function showAdminLogin() {
 
 function showAdminPanel() {
   const loginPanel =
-    document.getElementById("adminLoginPanel");
+    document.getElementById(
+      "adminLoginPanel"
+    );
 
   const adminPanel =
-    document.getElementById("adminPanel");
+    document.getElementById(
+      "adminPanel"
+    );
 
   if (loginPanel) {
-    loginPanel.style.display = "none";
+    loginPanel.style.display =
+      "none";
   }
 
   if (adminPanel) {
-    adminPanel.style.display = "";
+    adminPanel.style.display =
+      "";
   }
 }
 
+
 /*
  * =========================================
- * LOAD ADMIN STATS
+ * LOAD STATS
  * =========================================
  */
 
 async function loadStats() {
   try {
     const data =
-      await adminApi("/api/admin/stats");
+      await adminApi(
+        "/api/admin/stats"
+      );
 
     const users =
-      document.getElementById("users");
+      document.getElementById(
+        "users"
+      );
 
     const orders =
-      document.getElementById("orders");
+      document.getElementById(
+        "orders"
+      );
 
     const pendingOrders =
-      document.getElementById("pendingOrders");
+      document.getElementById(
+        "pendingOrders"
+      );
 
     const pendingDeposits =
-      document.getElementById("pendingDeposits");
+      document.getElementById(
+        "pendingDeposits"
+      );
 
     const openTickets =
-      document.getElementById("openTickets");
+      document.getElementById(
+        "openTickets"
+      );
 
     if (users) {
       users.textContent =
@@ -299,29 +360,762 @@ async function loadStats() {
 
     if (pendingOrders) {
       pendingOrders.textContent =
-        data.pendingOrders ??
-        0;
+        data.pendingOrders ?? 0;
     }
 
     if (pendingDeposits) {
       pendingDeposits.textContent =
-        data.pendingDeposits ??
-        0;
+        data.pendingDeposits ?? 0;
     }
 
     if (openTickets) {
       openTickets.textContent =
-        data.openTickets ??
-        0;
+        data.openTickets ?? 0;
     }
 
   } catch (error) {
     console.error(
-      "Could not load admin stats:",
+      "Could not load stats:",
       error
     );
   }
 }
+
+
+/*
+ * =========================================
+ * SERVICE MANAGEMENT
+ * =========================================
+ */
+
+let adminServices = [];
+
+
+/*
+ * LOAD SERVICES
+ */
+
+async function loadAdminServices() {
+  const container =
+    document.getElementById(
+      "adminServices"
+    );
+
+  if (!container) {
+    return;
+  }
+
+  container.innerHTML =
+    `
+      <div class="card">
+        <p>Loading services...</p>
+      </div>
+    `;
+
+  try {
+    const data =
+      await adminApi(
+        "/api/admin/services"
+      );
+
+    adminServices =
+      Array.isArray(data.services)
+        ? data.services
+        : [];
+
+    renderAdminServices();
+
+  } catch (error) {
+    console.error(
+      "Could not load services:",
+      error
+    );
+
+    container.innerHTML =
+      `
+        <div class="card">
+          <p>
+            ${escapeAdmin(
+              error.message
+            )}
+          </p>
+        </div>
+      `;
+  }
+}
+
+
+/*
+ * RENDER SERVICES
+ */
+
+function renderAdminServices() {
+  const container =
+    document.getElementById(
+      "adminServices"
+    );
+
+  if (!container) {
+    return;
+  }
+
+  if (!adminServices.length) {
+    container.innerHTML =
+      `
+        <div class="card">
+          <h3>No services yet</h3>
+          <p>
+            Add your first service using
+            the form above.
+          </p>
+        </div>
+      `;
+
+    return;
+  }
+
+  container.innerHTML =
+    adminServices.map(service => {
+
+      const active =
+        Number(
+          service.active
+        ) === 1;
+
+      const price =
+        Number(
+          service.price_per_1000 || 0
+        );
+
+      return `
+        <div
+          class="card"
+          style="
+            margin-bottom:14px;
+            border:1px solid
+              ${active
+                ? "rgba(46,204,113,.25)"
+                : "rgba(231,76,60,.25)"};
+          "
+        >
+
+          <div
+            style="
+              display:flex;
+              justify-content:space-between;
+              align-items:flex-start;
+              gap:12px;
+              flex-wrap:wrap;
+            "
+          >
+
+            <div>
+
+              <div
+                style="
+                  font-size:12px;
+                  opacity:.65;
+                  margin-bottom:5px;
+                "
+              >
+                ${escapeAdmin(
+                  service.category
+                )}
+              </div>
+
+              <h3
+                style="
+                  margin:0 0 5px;
+                "
+              >
+                ${escapeAdmin(
+                  service.name
+                )}
+              </h3>
+
+              <div
+                style="
+                  font-size:13px;
+                  opacity:.75;
+                "
+              >
+                ${escapeAdmin(
+                  service.description ||
+                  "No description"
+                )}
+              </div>
+
+            </div>
+
+            <span
+              style="
+                padding:6px 10px;
+                border-radius:20px;
+                font-size:12px;
+                font-weight:700;
+              "
+            >
+              ${
+                active
+                  ? "ACTIVE"
+                  : "INACTIVE"
+              }
+            </span>
+
+          </div>
+
+          <div
+            style="
+              display:grid;
+              grid-template-columns:
+                repeat(
+                  auto-fit,
+                  minmax(120px,1fr)
+                );
+              gap:10px;
+              margin-top:15px;
+            "
+          >
+
+            <div>
+              <small>Price / 1000</small>
+              <strong>
+                ৳${price.toFixed(2)}
+              </strong>
+            </div>
+
+            <div>
+              <small>Minimum</small>
+              <strong>
+                ${escapeAdmin(
+                  service.min_qty
+                )}
+              </strong>
+            </div>
+
+            <div>
+              <small>Maximum</small>
+              <strong>
+                ${escapeAdmin(
+                  service.max_qty
+                )}
+              </strong>
+            </div>
+
+          </div>
+
+          <div
+            style="
+              display:flex;
+              gap:8px;
+              flex-wrap:wrap;
+              margin-top:15px;
+            "
+          >
+
+            <button
+              class="btn"
+              type="button"
+              onclick="
+                editService(
+                  '${escapeAdmin(
+                    service.id
+                  )}'
+                )
+              "
+            >
+              Edit
+            </button>
+
+            <button
+              class="btn"
+              type="button"
+              onclick="
+                toggleService(
+                  '${escapeAdmin(
+                    service.id
+                  )}',
+                  ${active}
+                )
+              "
+            >
+              ${
+                active
+                  ? "Deactivate"
+                  : "Activate"
+              }
+            </button>
+
+          </div>
+
+        </div>
+      `;
+    }).join("");
+}
+
+
+/*
+ * =========================================
+ * SERVICE FORM
+ * =========================================
+ */
+
+function resetServiceForm() {
+  const form =
+    document.getElementById(
+      "serviceForm"
+    );
+
+  if (form) {
+    form.reset();
+  }
+
+  const id =
+    document.getElementById(
+      "serviceId"
+    );
+
+  if (id) {
+    id.value = "";
+  }
+
+  const active =
+    document.getElementById(
+      "serviceActive"
+    );
+
+  if (active) {
+    active.checked = true;
+  }
+
+  const title =
+    document.getElementById(
+      "serviceFormTitle"
+    );
+
+  if (title) {
+    title.textContent =
+      "Add New Service";
+  }
+
+  const saveButton =
+    document.getElementById(
+      "serviceSaveButton"
+    );
+
+  if (saveButton) {
+    saveButton.textContent =
+      "Add Service";
+  }
+
+  const cancelButton =
+    document.getElementById(
+      "serviceCancelButton"
+    );
+
+  if (cancelButton) {
+    cancelButton.style.display =
+      "none";
+  }
+
+  const message =
+    document.getElementById(
+      "serviceMessage"
+    );
+
+  if (message) {
+    message.textContent = "";
+  }
+}
+
+
+/*
+ * EDIT SERVICE
+ */
+
+function editService(serviceId) {
+  const service =
+    adminServices.find(
+      item =>
+        String(item.id) ===
+        String(serviceId)
+    );
+
+  if (!service) {
+    alert(
+      "Service not found."
+    );
+
+    return;
+  }
+
+  const setValue = (
+    id,
+    value
+  ) => {
+    const element =
+      document.getElementById(id);
+
+    if (element) {
+      element.value =
+        value ?? "";
+    }
+  };
+
+  setValue(
+    "serviceId",
+    service.id
+  );
+
+  setValue(
+    "serviceCategory",
+    service.category
+  );
+
+  setValue(
+    "serviceName",
+    service.name
+  );
+
+  setValue(
+    "serviceDescription",
+    service.description
+  );
+
+  setValue(
+    "servicePrice",
+    service.price_per_1000
+  );
+
+  setValue(
+    "serviceMin",
+    service.min_qty
+  );
+
+  setValue(
+    "serviceMax",
+    service.max_qty
+  );
+
+  const active =
+    document.getElementById(
+      "serviceActive"
+    );
+
+  if (active) {
+    active.checked =
+      Number(
+        service.active
+      ) === 1;
+  }
+
+  const title =
+    document.getElementById(
+      "serviceFormTitle"
+    );
+
+  if (title) {
+    title.textContent =
+      "Edit Service";
+  }
+
+  const saveButton =
+    document.getElementById(
+      "serviceSaveButton"
+    );
+
+  if (saveButton) {
+    saveButton.textContent =
+      "Update Service";
+  }
+
+  const cancelButton =
+    document.getElementById(
+      "serviceCancelButton"
+    );
+
+  if (cancelButton) {
+    cancelButton.style.display =
+      "";
+  }
+
+  const form =
+    document.getElementById(
+      "serviceForm"
+    );
+
+  if (form) {
+    form.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
+
+
+/*
+ * SAVE SERVICE
+ */
+
+async function saveService(event) {
+  if (event) {
+    event.preventDefault();
+  }
+
+  const get =
+    id => {
+      const element =
+        document.getElementById(id);
+
+      return element
+        ? element.value.trim()
+        : "";
+    };
+
+  const serviceId =
+    get("serviceId");
+
+  const category =
+    get("serviceCategory");
+
+  const name =
+    get("serviceName");
+
+  const description =
+    get("serviceDescription");
+
+  const price =
+    Number(
+      get("servicePrice")
+    );
+
+  const minQty =
+    Number(
+      get("serviceMin")
+    );
+
+  const maxQty =
+    Number(
+      get("serviceMax")
+    );
+
+  const activeElement =
+    document.getElementById(
+      "serviceActive"
+    );
+
+  const active =
+    activeElement
+      ? activeElement.checked
+      : true;
+
+  const message =
+    document.getElementById(
+      "serviceMessage"
+    );
+
+  if (!category || !name) {
+    if (message) {
+      message.textContent =
+        "Category and service name are required.";
+    }
+
+    return;
+  }
+
+  if (
+    !Number.isFinite(price) ||
+    price < 0
+  ) {
+    if (message) {
+      message.textContent =
+        "Please enter a valid price.";
+    }
+
+    return;
+  }
+
+  if (
+    !Number.isInteger(minQty) ||
+    !Number.isInteger(maxQty) ||
+    minQty <= 0 ||
+    maxQty < minQty
+  ) {
+    if (message) {
+      message.textContent =
+        "Please enter valid minimum and maximum quantities.";
+    }
+
+    return;
+  }
+
+  if (message) {
+    message.textContent =
+      serviceId
+        ? "Updating service..."
+        : "Adding service...";
+  }
+
+  try {
+
+    if (serviceId) {
+
+      await adminApi(
+        "/api/admin/services/update",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            id: serviceId,
+            category,
+            name,
+            description,
+            price_per_1000: price,
+            min_qty: minQty,
+            max_qty: maxQty,
+            active
+          })
+        }
+      );
+
+      if (message) {
+        message.textContent =
+          "Service updated successfully.";
+      }
+
+    } else {
+
+      await adminApi(
+        "/api/admin/services/create",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            category,
+            name,
+            description,
+            price_per_1000: price,
+            min_qty: minQty,
+            max_qty: maxQty,
+            active
+          })
+        }
+      );
+
+      if (message) {
+        message.textContent =
+          "Service added successfully.";
+      }
+    }
+
+    resetServiceForm();
+
+    await loadAdminServices();
+
+  } catch (error) {
+
+    console.error(
+      "Service save error:",
+      error
+    );
+
+    if (message) {
+      message.textContent =
+        error.message ||
+        "Could not save service.";
+    }
+  }
+}
+
+
+/*
+ * CANCEL EDIT
+ */
+
+function cancelServiceEdit() {
+  resetServiceForm();
+}
+
+
+/*
+ * ACTIVATE / DEACTIVATE
+ */
+
+async function toggleService(
+  serviceId,
+  currentlyActive
+) {
+  const service =
+    adminServices.find(
+      item =>
+        String(item.id) ===
+        String(serviceId)
+    );
+
+  if (!service) {
+    alert(
+      "Service not found."
+    );
+
+    return;
+  }
+
+  const newActive =
+    !currentlyActive;
+
+  const action =
+    newActive
+      ? "activate"
+      : "deactivate";
+
+  const confirmed =
+    confirm(
+      `Are you sure you want to ${action} "${service.name}"?`
+    );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+
+    await adminApi(
+      "/api/admin/services/update",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          id: service.id,
+          category: service.category,
+          name: service.name,
+          description:
+            service.description || "",
+          price_per_1000:
+            Number(
+              service.price_per_1000
+            ),
+          min_qty:
+            Number(
+              service.min_qty
+            ),
+          max_qty:
+            Number(
+              service.max_qty
+            ),
+          active:
+            newActive
+        })
+      }
+    );
+
+    await loadAdminServices();
+
+  } catch (error) {
+
+    alert(
+      error.message ||
+      "Could not update service."
+    );
+  }
+}
+
 
 /*
  * =========================================
@@ -331,7 +1125,9 @@ async function loadStats() {
 
 async function loadAdminOrders() {
   const container =
-    document.getElementById("adminOrders");
+    document.getElementById(
+      "adminOrders"
+    );
 
   if (!container) {
     return;
@@ -341,8 +1137,11 @@ async function loadAdminOrders() {
     "<p>Loading orders...</p>";
 
   try {
+
     const data =
-      await adminApi("/api/admin/orders");
+      await adminApi(
+        "/api/admin/orders"
+      );
 
     const orders =
       Array.isArray(data)
@@ -356,6 +1155,7 @@ async function loadAdminOrders() {
     if (!orders.length) {
       container.innerHTML =
         "<p>No orders found.</p>";
+
       return;
     }
 
@@ -385,7 +1185,9 @@ async function loadAdminOrders() {
           order.quantity ?? 0;
 
         const charge =
-          Number(order.charge || 0);
+          Number(
+            order.charge || 0
+          );
 
         const status =
           order.status ||
@@ -396,97 +1198,200 @@ async function loadAdminOrders() {
           "";
 
         return `
-          <div class="card" style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div
+            class="card"
+            style="
+              margin-bottom:14px;
+            "
+          >
+
+            <div
+              style="
+                display:flex;
+                justify-content:space-between;
+                gap:12px;
+                flex-wrap:wrap;
+              "
+            >
+
               <div>
-                <strong>${escapeAdmin(service)}</strong>
-                <div style="font-size:13px;opacity:.7;margin-top:4px;">
-                  Order ID: ${escapeAdmin(id)}
+
+                <strong>
+                  ${escapeAdmin(
+                    service
+                  )}
+                </strong>
+
+                <div
+                  style="
+                    font-size:13px;
+                    opacity:.7;
+                    margin-top:4px;
+                  "
+                >
+                  Order ID:
+                  ${escapeAdmin(id)}
                 </div>
+
               </div>
 
               <span>
-                ${escapeAdmin(status)}
+                ${escapeAdmin(
+                  status
+                )}
               </span>
+
             </div>
 
             <hr>
 
             <p>
-              <strong>Customer:</strong>
-              ${escapeAdmin(customer)}
+              <strong>
+                Customer:
+              </strong>
+              ${escapeAdmin(
+                customer
+              )}
             </p>
 
             <p>
-              <strong>Email:</strong>
-              ${escapeAdmin(email)}
+              <strong>
+                Email:
+              </strong>
+              ${escapeAdmin(
+                email
+              )}
             </p>
 
             <p>
-              <strong>Link:</strong>
-              ${escapeAdmin(link)}
+              <strong>
+                Link:
+              </strong>
+              ${escapeAdmin(
+                link
+              )}
             </p>
 
             <p>
-              <strong>Quantity:</strong>
-              ${escapeAdmin(quantity)}
+              <strong>
+                Quantity:
+              </strong>
+              ${escapeAdmin(
+                quantity
+              )}
             </p>
 
             <p>
-              <strong>Charge:</strong>
+              <strong>
+                Charge:
+              </strong>
               ৳${charge.toFixed(2)}
             </p>
 
             <p>
-              <strong>Date:</strong>
-              ${escapeAdmin(created)}
+              <strong>
+                Date:
+              </strong>
+              ${escapeAdmin(
+                created
+              )}
             </p>
 
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <div
+              style="
+                display:flex;
+                gap:8px;
+                flex-wrap:wrap;
+                margin-top:12px;
+              "
+            >
 
               <select
                 id="orderStatus-${escapeAdmin(id)}"
               >
-                <option value="pending" ${status === "pending" ? "selected" : ""}>
+
+                <option
+                  value="pending"
+                  ${
+                    status ===
+                    "pending"
+                      ? "selected"
+                      : ""
+                  }
+                >
                   Pending
                 </option>
 
-                <option value="processing" ${status === "processing" ? "selected" : ""}>
+                <option
+                  value="processing"
+                  ${
+                    status ===
+                    "processing"
+                      ? "selected"
+                      : ""
+                  }
+                >
                   Processing
                 </option>
 
-                <option value="completed" ${status === "completed" ? "selected" : ""}>
+                <option
+                  value="completed"
+                  ${
+                    status ===
+                    "completed"
+                      ? "selected"
+                      : ""
+                  }
+                >
                   Completed
                 </option>
 
-                <option value="cancelled" ${status === "cancelled" ? "selected" : ""}>
+                <option
+                  value="cancelled"
+                  ${
+                    status ===
+                    "cancelled"
+                      ? "selected"
+                      : ""
+                  }
+                >
                   Cancelled
                 </option>
+
               </select>
 
               <button
                 class="btn"
                 type="button"
-                onclick="updateOrderStatus('${escapeAdmin(id)}')"
+                onclick="
+                  updateOrderStatus(
+                    '${escapeAdmin(id)}'
+                  )
+                "
               >
                 Update Status
               </button>
 
             </div>
+
           </div>
         `;
       }).join("");
 
   } catch (error) {
+
     console.error(
-      "Could not load admin orders:",
+      "Could not load orders:",
       error
     );
 
     container.innerHTML =
-      `<p>${escapeAdmin(error.message)}</p>`;
+      `<p>${escapeAdmin(
+        error.message
+      )}</p>`;
   }
 }
+
 
 /*
  * =========================================
@@ -494,7 +1399,9 @@ async function loadAdminOrders() {
  * =========================================
  */
 
-async function updateOrderStatus(orderId) {
+async function updateOrderStatus(
+  orderId
+) {
   const select =
     document.getElementById(
       `orderStatus-${orderId}`
@@ -508,6 +1415,7 @@ async function updateOrderStatus(orderId) {
     select.value;
 
   try {
+
     await adminApi(
       "/api/admin/orders/update",
       {
@@ -519,18 +1427,22 @@ async function updateOrderStatus(orderId) {
       }
     );
 
-    alert("Order status updated.");
+    alert(
+      "Order status updated."
+    );
 
     await loadAdminOrders();
     await loadStats();
 
   } catch (error) {
+
     alert(
       error.message ||
       "Could not update order."
     );
   }
 }
+
 
 /*
  * =========================================
@@ -540,7 +1452,9 @@ async function updateOrderStatus(orderId) {
 
 async function loadDeposits() {
   const container =
-    document.getElementById("deposits");
+    document.getElementById(
+      "deposits"
+    );
 
   if (!container) {
     return;
@@ -550,8 +1464,11 @@ async function loadDeposits() {
     "<p>Loading deposits...</p>";
 
   try {
+
     const data =
-      await adminApi("/api/admin/deposits");
+      await adminApi(
+        "/api/admin/deposits"
+      );
 
     const deposits =
       Array.isArray(data)
@@ -565,117 +1482,174 @@ async function loadDeposits() {
     if (!deposits.length) {
       container.innerHTML =
         "<p>No deposits found.</p>";
+
       return;
     }
 
     container.innerHTML =
-      deposits.map(deposit => {
+      deposits.map(
+        deposit => {
 
-        const id =
-          deposit.id || "";
+          const id =
+            deposit.id || "";
 
-        const customer =
-          deposit.customer ||
-          deposit.name ||
-          "Unknown";
+          const customer =
+            deposit.customer ||
+            deposit.name ||
+            "Unknown";
 
-        const email =
-          deposit.email || "";
+          const email =
+            deposit.email || "";
 
-        const method =
-          deposit.method || "";
+          const method =
+            deposit.method || "";
 
-        const amount =
-          Number(deposit.amount || 0);
+          const amount =
+            Number(
+              deposit.amount || 0
+            );
 
-        const txid =
-          deposit.transaction_id ||
-          deposit.txid ||
-          "";
+          const txid =
+            deposit.transaction_id ||
+            deposit.txid ||
+            "";
 
-        const status =
-          deposit.status ||
-          "pending";
+          const status =
+            deposit.status ||
+            "pending";
 
-        const created =
-          deposit.created_at ||
-          "";
+          const created =
+            deposit.created_at ||
+            "";
 
-        return `
-          <div class="card" style="margin-bottom:14px;">
+          return `
+            <div
+              class="card"
+              style="
+                margin-bottom:14px;
+              "
+            >
 
-            <strong>
-              ${escapeAdmin(method)}
-            </strong>
+              <strong>
+                ${escapeAdmin(
+                  method
+                )}
+              </strong>
 
-            <p>
-              <strong>Customer:</strong>
-              ${escapeAdmin(customer)}
-            </p>
+              <p>
+                <strong>
+                  Customer:
+                </strong>
+                ${escapeAdmin(
+                  customer
+                )}
+              </p>
 
-            <p>
-              <strong>Email:</strong>
-              ${escapeAdmin(email)}
-            </p>
+              <p>
+                <strong>
+                  Email:
+                </strong>
+                ${escapeAdmin(
+                  email
+                )}
+              </p>
 
-            <p>
-              <strong>Amount:</strong>
-              ৳${amount.toFixed(2)}
-            </p>
+              <p>
+                <strong>
+                  Amount:
+                </strong>
+                ৳${amount.toFixed(2)}
+              </p>
 
-            <p>
-              <strong>Transaction ID:</strong>
-              ${escapeAdmin(txid)}
-            </p>
+              <p>
+                <strong>
+                  Transaction ID:
+                </strong>
+                ${escapeAdmin(
+                  txid
+                )}
+              </p>
 
-            <p>
-              <strong>Status:</strong>
-              ${escapeAdmin(status)}
-            </p>
+              <p>
+                <strong>
+                  Status:
+                </strong>
+                ${escapeAdmin(
+                  status
+                )}
+              </p>
 
-            <p>
-              <strong>Date:</strong>
-              ${escapeAdmin(created)}
-            </p>
+              <p>
+                <strong>
+                  Date:
+                </strong>
+                ${escapeAdmin(
+                  created
+                )}
+              </p>
 
-            ${
-              status === "pending"
-                ? `
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button
-                      class="btn"
-                      type="button"
-                      onclick="reviewDeposit('${escapeAdmin(id)}','approved')"
+              ${
+                status ===
+                "pending"
+                  ? `
+                    <div
+                      style="
+                        display:flex;
+                        gap:8px;
+                        flex-wrap:wrap;
+                      "
                     >
-                      Approve
-                    </button>
 
-                    <button
-                      class="btn"
-                      type="button"
-                      onclick="reviewDeposit('${escapeAdmin(id)}','rejected')"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                `
-                : ""
-            }
+                      <button
+                        class="btn"
+                        type="button"
+                        onclick="
+                          reviewDeposit(
+                            '${escapeAdmin(id)}',
+                            'approved'
+                          )
+                        "
+                      >
+                        Approve
+                      </button>
 
-          </div>
-        `;
-      }).join("");
+                      <button
+                        class="btn"
+                        type="button"
+                        onclick="
+                          reviewDeposit(
+                            '${escapeAdmin(id)}',
+                            'rejected'
+                          )
+                        "
+                      >
+                        Reject
+                      </button>
+
+                    </div>
+                  `
+                  : ""
+              }
+
+            </div>
+          `;
+        }
+      ).join("");
 
   } catch (error) {
+
     console.error(
       "Could not load deposits:",
       error
     );
 
     container.innerHTML =
-      `<p>${escapeAdmin(error.message)}</p>`;
+      `<p>${escapeAdmin(
+        error.message
+      )}</p>`;
   }
 }
+
 
 /*
  * =========================================
@@ -688,6 +1662,7 @@ async function reviewDeposit(
   status
 ) {
   try {
+
     await adminApi(
       "/api/admin/deposits/review",
       {
@@ -709,12 +1684,14 @@ async function reviewDeposit(
     await loadStats();
 
   } catch (error) {
+
     alert(
       error.message ||
       "Could not review deposit."
     );
   }
 }
+
 
 /*
  * =========================================
@@ -724,7 +1701,9 @@ async function reviewDeposit(
 
 async function loadTickets() {
   const container =
-    document.getElementById("adminTickets");
+    document.getElementById(
+      "adminTickets"
+    );
 
   if (!container) {
     return;
@@ -734,8 +1713,11 @@ async function loadTickets() {
     "<p>Loading tickets...</p>";
 
   try {
+
     const data =
-      await adminApi("/api/admin/tickets");
+      await adminApi(
+        "/api/admin/tickets"
+      );
 
     const tickets =
       Array.isArray(data)
@@ -749,103 +1731,149 @@ async function loadTickets() {
     if (!tickets.length) {
       container.innerHTML =
         "<p>No support tickets found.</p>";
+
       return;
     }
 
     container.innerHTML =
-      tickets.map(ticket => {
+      tickets.map(
+        ticket => {
 
-        const id =
-          ticket.id || "";
+          const id =
+            ticket.id || "";
 
-        const customer =
-          ticket.customer ||
-          ticket.name ||
-          "Unknown";
+          const customer =
+            ticket.customer ||
+            ticket.name ||
+            "Unknown";
 
-        const email =
-          ticket.email || "";
+          const email =
+            ticket.email || "";
 
-        const subject =
-          ticket.subject || "";
+          const subject =
+            ticket.subject || "";
 
-        const message =
-          ticket.message || "";
+          const message =
+            ticket.message || "";
 
-        const reply =
-          ticket.admin_reply || "";
+          const reply =
+            ticket.admin_reply || "";
 
-        const status =
-          ticket.status || "open";
+          const status =
+            ticket.status ||
+            "open";
 
-        return `
-          <div class="card" style="margin-bottom:14px;">
-
-            <strong>
-              ${escapeAdmin(subject)}
-            </strong>
-
-            <p>
-              <strong>Customer:</strong>
-              ${escapeAdmin(customer)}
-            </p>
-
-            <p>
-              <strong>Email:</strong>
-              ${escapeAdmin(email)}
-            </p>
-
-            <p>
-              <strong>Message:</strong><br>
-              ${escapeAdmin(message)}
-            </p>
-
-            ${
-              reply
-                ? `
-                  <p>
-                    <strong>Admin Reply:</strong><br>
-                    ${escapeAdmin(reply)}
-                  </p>
-                `
-                : ""
-            }
-
-            <p>
-              <strong>Status:</strong>
-              ${escapeAdmin(status)}
-            </p>
-
-            <textarea
-              id="reply-${escapeAdmin(id)}"
-              placeholder="Write admin reply..."
-              rows="4"
-              style="width:100%;margin-top:10px;"
-            ></textarea>
-
-            <button
-              class="btn"
-              type="button"
-              onclick="replyToTicket('${escapeAdmin(id)}')"
-              style="margin-top:8px;"
+          return `
+            <div
+              class="card"
+              style="
+                margin-bottom:14px;
+              "
             >
-              Send Reply
-            </button>
 
-          </div>
-        `;
-      }).join("");
+              <strong>
+                ${escapeAdmin(
+                  subject
+                )}
+              </strong>
+
+              <p>
+                <strong>
+                  Customer:
+                </strong>
+                ${escapeAdmin(
+                  customer
+                )}
+              </p>
+
+              <p>
+                <strong>
+                  Email:
+                </strong>
+                ${escapeAdmin(
+                  email
+                )}
+              </p>
+
+              <p>
+                <strong>
+                  Message:
+                </strong>
+                <br>
+                ${escapeAdmin(
+                  message
+                )}
+              </p>
+
+              ${
+                reply
+                  ? `
+                    <p>
+                      <strong>
+                        Admin Reply:
+                      </strong>
+                      <br>
+                      ${escapeAdmin(
+                        reply
+                      )}
+                    </p>
+                  `
+                  : ""
+              }
+
+              <p>
+                <strong>
+                  Status:
+                </strong>
+                ${escapeAdmin(
+                  status
+                )}
+              </p>
+
+              <textarea
+                id="reply-${escapeAdmin(id)}"
+                placeholder="Write admin reply..."
+                rows="4"
+                style="
+                  width:100%;
+                  margin-top:10px;
+                "
+              ></textarea>
+
+              <button
+                class="btn"
+                type="button"
+                onclick="
+                  replyToTicket(
+                    '${escapeAdmin(id)}'
+                  )
+                "
+                style="
+                  margin-top:8px;
+                "
+              >
+                Send Reply
+              </button>
+
+            </div>
+          `;
+        }
+      ).join("");
 
   } catch (error) {
+
     console.error(
       "Could not load tickets:",
       error
     );
 
     container.innerHTML =
-      `<p>${escapeAdmin(error.message)}</p>`;
+      `<p>${escapeAdmin(
+        error.message
+      )}</p>`;
   }
 }
+
 
 /*
  * =========================================
@@ -853,7 +1881,9 @@ async function loadTickets() {
  * =========================================
  */
 
-async function replyToTicket(ticketId) {
+async function replyToTicket(
+  ticketId
+) {
   const textarea =
     document.getElementById(
       `reply-${ticketId}`
@@ -867,11 +1897,15 @@ async function replyToTicket(ticketId) {
     textarea.value.trim();
 
   if (!reply) {
-    alert("Please write a reply.");
+    alert(
+      "Please write a reply."
+    );
+
     return;
   }
 
   try {
+
     await adminApi(
       "/api/admin/tickets/reply",
       {
@@ -883,12 +1917,15 @@ async function replyToTicket(ticketId) {
       }
     );
 
-    alert("Reply sent.");
+    alert(
+      "Reply sent."
+    );
 
     await loadTickets();
     await loadStats();
 
   } catch (error) {
+
     alert(
       error.message ||
       "Could not send reply."
@@ -896,48 +1933,69 @@ async function replyToTicket(ticketId) {
   }
 }
 
+
 /*
  * =========================================
- * LOAD PAYMENT SETTINGS
+ * PAYMENT SETTINGS
  * =========================================
  */
 
 async function loadPaymentSettings() {
   try {
+
     const data =
       await adminApi(
         "/api/admin/payment-settings"
       );
 
     const settings =
-      data.settings || data;
+      data.settings ||
+      data;
 
     const map = {
-      bkash_number: "bkashNumber",
-      nagad_number: "nagadNumber",
-      bangla_qr: "banglaQr",
-      bank_name: "bankName",
-      bank_account_name: "bankAccountName",
-      bank_account_number: "bankAccountNumber",
-      bank_branch: "bankBranch",
-      bank_routing_number: "bankRoutingNumber"
+      bkash_number:
+        "bkashNumber",
+
+      nagad_number:
+        "nagadNumber",
+
+      bangla_qr:
+        "banglaQr",
+
+      bank_name:
+        "bankName",
+
+      bank_account_name:
+        "bankAccountName",
+
+      bank_account_number:
+        "bankAccountNumber",
+
+      bank_branch:
+        "bankBranch",
+
+      bank_routing_number:
+        "bankRoutingNumber"
     };
 
-    Object.keys(map).forEach(key => {
+    Object.keys(map).forEach(
+      key => {
 
-      const element =
-        document.getElementById(
-          map[key]
-        );
+        const element =
+          document.getElementById(
+            map[key]
+          );
 
-      if (element) {
-        element.value =
-          settings[key] || "";
+        if (element) {
+          element.value =
+            settings[key] || "";
+        }
+
       }
-
-    });
+    );
 
   } catch (error) {
+
     console.error(
       "Could not load payment settings:",
       error
@@ -945,50 +2003,73 @@ async function loadPaymentSettings() {
   }
 }
 
+
 /*
  * =========================================
  * SAVE PAYMENT SETTINGS
  * =========================================
  */
 
-async function savePaymentSettings(event) {
+async function savePaymentSettings(
+  event
+) {
   if (event) {
     event.preventDefault();
   }
 
-  const getValue = id => {
-    const element =
-      document.getElementById(id);
+  const getValue =
+    id => {
 
-    return element
-      ? element.value.trim()
-      : "";
-  };
+      const element =
+        document.getElementById(
+          id
+        );
+
+      return element
+        ? element.value.trim()
+        : "";
+    };
 
   const payload = {
     bkash_number:
-      getValue("bkashNumber"),
+      getValue(
+        "bkashNumber"
+      ),
 
     nagad_number:
-      getValue("nagadNumber"),
+      getValue(
+        "nagadNumber"
+      ),
 
     bangla_qr:
-      getValue("banglaQr"),
+      getValue(
+        "banglaQr"
+      ),
 
     bank_name:
-      getValue("bankName"),
+      getValue(
+        "bankName"
+      ),
 
     bank_account_name:
-      getValue("bankAccountName"),
+      getValue(
+        "bankAccountName"
+      ),
 
     bank_account_number:
-      getValue("bankAccountNumber"),
+      getValue(
+        "bankAccountNumber"
+      ),
 
     bank_branch:
-      getValue("bankBranch"),
+      getValue(
+        "bankBranch"
+      ),
 
     bank_routing_number:
-      getValue("bankRoutingNumber")
+      getValue(
+        "bankRoutingNumber"
+      )
   };
 
   const message =
@@ -1002,11 +2083,14 @@ async function savePaymentSettings(event) {
   }
 
   try {
+
     await adminApi(
       "/api/admin/payment-settings",
       {
         method: "POST",
-        body: JSON.stringify(payload)
+        body: JSON.stringify(
+          payload
+        )
       }
     );
 
@@ -1016,6 +2100,7 @@ async function savePaymentSettings(event) {
     }
 
   } catch (error) {
+
     if (message) {
       message.textContent =
         error.message ||
@@ -1024,18 +2109,18 @@ async function savePaymentSettings(event) {
   }
 }
 
+
 /*
  * =========================================
- * SERVICE MANAGER
+ * INITIALIZE SERVICE MANAGER
  * =========================================
- *
- * UI is kept ready.
- * Backend CRUD will be connected separately.
  */
 
 function initializeServiceManager() {
   const form =
-    document.getElementById("serviceForm");
+    document.getElementById(
+      "serviceForm"
+    );
 
   if (!form) {
     return;
@@ -1043,15 +2128,24 @@ function initializeServiceManager() {
 
   form.addEventListener(
     "submit",
-    function(event) {
-      event.preventDefault();
-
-      alert(
-        "Service management backend will be connected next."
-      );
-    }
+    saveService
   );
+
+  const cancelButton =
+    document.getElementById(
+      "serviceCancelButton"
+    );
+
+  if (cancelButton) {
+    cancelButton.addEventListener(
+      "click",
+      cancelServiceEdit
+    );
+  }
+
+  resetServiceForm();
 }
+
 
 /*
  * =========================================
@@ -1062,12 +2156,6 @@ function initializeServiceManager() {
 document.addEventListener(
   "DOMContentLoaded",
   async function() {
-
-    /*
-     * Login form support
-     * Works even if admin.html uses
-     * a normal button with onclick.
-     */
 
     const loginForm =
       document.getElementById(
@@ -1081,10 +2169,6 @@ document.addEventListener(
       );
     }
 
-    /*
-     * Payment form
-     */
-
     const paymentForm =
       document.getElementById(
         "paymentSettingsForm"
@@ -1097,15 +2181,7 @@ document.addEventListener(
       );
     }
 
-    /*
-     * Service manager
-     */
-
     initializeServiceManager();
-
-    /*
-     * Check admin authentication
-     */
 
     const loggedIn =
       await checkAdmin();
@@ -1114,14 +2190,16 @@ document.addEventListener(
       return;
     }
 
-    /*
-     * Load admin dashboard data
-     */
-
     await loadStats();
+
+    await loadAdminServices();
+
     await loadAdminOrders();
+
     await loadDeposits();
+
     await loadTickets();
+
     await loadPaymentSettings();
 
   }
