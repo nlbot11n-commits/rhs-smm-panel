@@ -1,1195 +1,1339 @@
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
+const adminId = localStorage.getItem("rhs_admin_id");
+
+/*
+ * =========================
+ * ADMIN AUTH
+ * =========================
+ */
+
+function adminHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "x-admin-id": adminId || ""
+  };
+}
+
+async function adminApi(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
     headers: {
-      "content-type": "application/json; charset=utf-8"
+      ...adminHeaders(),
+      ...(options.headers || {})
     }
   });
 
-const uid = (prefix = "id") =>
-  `${prefix}_${crypto.randomUUID().replaceAll("-", "")}`;
-
-async function hashPassword(password) {
-  const data = new TextEncoder().encode(password);
-
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    data
-  );
-
-  return [...new Uint8Array(digest)]
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function readBody(request) {
-  try {
-    return await request.json();
-  } catch {
-    return {};
-  }
-}
-
-async function getUser(request, env) {
-  const id = request.headers.get("x-user-id");
-
-  if (!id) return null;
-
-  return await env.DB.prepare(
-    "SELECT id,name,email,balance,status FROM users WHERE id=? AND status='active'"
-  )
-    .bind(id)
-    .first();
-}
-
-async function getAdmin(request, env) {
-  const id = request.headers.get("x-admin-id");
-
-  if (!id) return null;
-
-  return await env.DB.prepare(
-    "SELECT id,email FROM admin_users WHERE id=?"
-  )
-    .bind(id)
-    .first();
-}
-
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
-    const method = request.method;
-
-
-    /*
-     * HEALTH
-     */
-    if (path === "/api/health") {
-      return json({
-        ok: true,
-        name: "RHS SMM Panel"
-      });
-    }
-
-
-    /*
-     * CUSTOMER REGISTRATION
-     */
-    if (
-      path === "/api/auth/register" &&
-      method === "POST"
-    ) {
-      const b = await readBody(request);
-
-      if (
-        !b.name ||
-        !b.email ||
-        !b.password ||
-        b.password.length < 6
-      ) {
-        return json(
-          {
-            error:
-              "Name, email and password (6+ characters) are required."
-          },
-          400
-        );
-      }
-
-      const email = b.email
-        .trim()
-        .toLowerCase();
-
-      const exists =
-        await env.DB.prepare(
-          "SELECT id FROM users WHERE email=?"
-        )
-          .bind(email)
-          .first();
-
-      if (exists) {
-        return json(
-          {
-            error:
-              "Email already registered."
-          },
-          409
-        );
-      }
-
-      const id = uid("usr");
-
-      const hash =
-        await hashPassword(
-          b.password
-        );
-
-      await env.DB.prepare(
-        "INSERT INTO users(id,name,email,password_hash) VALUES(?,?,?,?)"
-      )
-        .bind(
-          id,
-          b.name.trim(),
-          email,
-          hash
-        )
-        .run();
-
-      return json(
-        {
-          ok: true,
-          user: {
-            id,
-            name: b.name.trim(),
-            email,
-            balance: 0
-          }
-        },
-        201
-      );
-    }
-
-
-    /*
-     * CUSTOMER LOGIN
-     */
-    if (
-      path === "/api/auth/login" &&
-      method === "POST"
-    ) {
-      const b =
-        await readBody(request);
-
-      const email =
-        String(
-          b.email || ""
-        )
-          .trim()
-          .toLowerCase();
-
-      const hash =
-        await hashPassword(
-          String(
-            b.password || ""
-          )
-        );
-
-      const user =
-        await env.DB.prepare(
-          "SELECT id,name,email,balance,status FROM users WHERE email=? AND password_hash=? AND status='active'"
-        )
-          .bind(
-            email,
-            hash
-          )
-          .first();
-
-      if (!user) {
-        return json(
-          {
-            error:
-              "Invalid email or password."
-          },
-          401
-        );
-      }
-
-      return json({
-        ok: true,
-        user
-      });
-    }
-
-
-    /*
-     * SERVICES
-     */
-    if (
-      path === "/api/services" &&
-      method === "GET"
-    ) {
-      const rows =
-        await env.DB.prepare(
-          "SELECT id,category,name,description,price_per_1000,min_qty,max_qty FROM services WHERE active=1 ORDER BY category,name"
-        ).all();
-
-      return json({
-        services:
-          rows.results || []
-      });
-    }
-
-
-    /*
-     * CUSTOMER
-     */
-    const user =
-      await getUser(
-        request,
-        env
-      );
-
-
-    /*
-     * CUSTOMER PROFILE
-     */
-    if (
-      path === "/api/me" &&
-      method === "GET"
-    ) {
-      if (!user) {
-        return json(
-          {
-            error:
-              "Login required."
-          },
-          401
-        );
-      }
-
-      return json({
-        user
-      });
-    }
-
-
-    /*
-     * CUSTOMER PAYMENT SETTINGS
-     * Public information only.
-     */
-    if (
-      path === "/api/payment-settings" &&
-      method === "GET"
-    ) {
-      const rows =
-        await env.DB.prepare(
-          "SELECT key,value FROM settings WHERE key IN (?,?,?,?,?,?,?,?)"
-        )
-          .bind(
-            "bkash_number",
-            "nagad_number",
-            "bangla_qr",
-            "bank_name",
-            "bank_account_name",
-            "bank_account_number",
-            "bank_branch",
-            "bank_routing_number"
-          )
-          .all();
-
-      const settings = {
-        bkash_number: "",
-        nagad_number: "",
-        bangla_qr: "",
-        bank_name: "",
-        bank_account_name: "",
-        bank_account_number: "",
-        bank_branch: "",
-        bank_routing_number: ""
-      };
-
-      for (const row of rows.results || []) {
-        if (Object.prototype.hasOwnProperty.call(settings, row.key)) {
-          settings[row.key] = row.value || "";
-        }
-      }
-
-      return json({
-        settings
-      });
-    }
-
-
-    /*
-     * CUSTOMER ORDERS - GET
-     */
-    if (
-      path === "/api/orders" &&
-      method === "GET"
-    ) {
-      if (!user) {
-        return json(
-          {
-            error:
-              "Login required."
-          },
-          401
-        );
-      }
-
-      const rows =
-        await env.DB.prepare(`
-          SELECT
-            o.id,
-            o.link,
-            o.quantity,
-            o.charge,
-            o.status,
-            o.created_at,
-            s.name AS service_name
-          FROM orders o
-          JOIN services s
-            ON s.id=o.service_id
-          WHERE o.user_id=?
-          ORDER BY o.created_at DESC
-        `)
-          .bind(user.id)
-          .all();
-
-      return json({
-        orders:
-          rows.results || []
-      });
-    }
-
-
-    /*
-     * CUSTOMER CREATE ORDER
-     */
-    if (
-      path === "/api/orders" &&
-      method === "POST"
-    ) {
-      if (!user) {
-        return json(
-          {
-            error:
-              "Login required."
-          },
-          401
-        );
-      }
-
-      const b =
-        await readBody(request);
-
-      const service =
-        await env.DB.prepare(
-          "SELECT * FROM services WHERE id=? AND active=1"
-        )
-          .bind(
-            b.service_id
-          )
-          .first();
-
-      const quantity =
-        Number(
-          b.quantity
-        );
-
-      if (!service) {
-        return json(
-          {
-            error:
-              "Service not found."
-          },
-          404
-        );
-      }
-
-      if (
-        !b.link ||
-        !Number.isInteger(
-          quantity
-        ) ||
-        quantity <
-          service.min_qty ||
-        quantity >
-          service.max_qty
-      ) {
-        return json(
-          {
-            error:
-              `Quantity must be between ${service.min_qty} and ${service.max_qty}.`
-          },
-          400
-        );
-      }
-
-      const charge =
-        Number(
-          (
-            quantity *
-            service.price_per_1000 /
-            1000
-          ).toFixed(2)
-        );
-
-      if (
-        Number(user.balance) <
-        charge
-      ) {
-        return json(
-          {
-            error:
-              "Insufficient balance."
-          },
-          400
-        );
-      }
-
-      const orderId =
-        uid("ord");
-
-      await env.DB.batch([
-        env.DB.prepare(
-          "UPDATE users SET balance=balance-? WHERE id=?"
-        )
-          .bind(
-            charge,
-            user.id
-          ),
-
-        env.DB.prepare(
-          "INSERT INTO orders(id,user_id,service_id,link,quantity,charge) VALUES(?,?,?,?,?,?)"
-        )
-          .bind(
-            orderId,
-            user.id,
-            service.id,
-            String(
-              b.link
-            ).trim(),
-            quantity,
-            charge
-          )
-      ]);
-
-      return json(
-        {
-          ok: true,
-          order_id:
-            orderId,
-          charge
-        },
-        201
-      );
-    }
-
-
-    /*
-     * CUSTOMER DEPOSIT
-     */
-    if (
-      path === "/api/deposits" &&
-      method === "POST"
-    ) {
-      if (!user) {
-        return json(
-          {
-            error:
-              "Login required."
-          },
-          401
-        );
-      }
-
-      const b =
-        await readBody(request);
-
-      const amount =
-        Number(
-          b.amount
-        );
-
-      if (
-        ![
-          "bKash",
-          "Nagad"
-        ].includes(
-          b.method
-        ) ||
-        !Number.isFinite(
-          amount
-        ) ||
-        amount <= 0 ||
-        !b.transaction_id
-      ) {
-        return json(
-          {
-            error:
-              "Valid method, amount and transaction ID are required."
-          },
-          400
-        );
-      }
-
-      const id =
-        uid("dep");
-
-      await env.DB.prepare(
-        "INSERT INTO deposits(id,user_id,method,amount,transaction_id) VALUES(?,?,?,?,?)"
-      )
-        .bind(
-          id,
-          user.id,
-          b.method,
-          amount,
-          String(
-            b.transaction_id
-          ).trim()
-        )
-        .run();
-
-      return json(
-        {
-          ok: true,
-          deposit_id:
-            id
-        },
-        201
-      );
-    }
-
-
-    /*
-     * CUSTOMER CREATE SUPPORT TICKET
-     */
-    if (
-      path === "/api/tickets" &&
-      method === "POST"
-    ) {
-      if (!user) {
-        return json(
-          {
-            error:
-              "Login required."
-          },
-          401
-        );
-      }
-
-      const b =
-        await readBody(request);
-
-      if (
-        !b.subject ||
-        !b.message
-      ) {
-        return json(
-          {
-            error:
-              "Subject and message are required."
-          },
-          400
-        );
-      }
-
-      const id =
-        uid("tic");
-
-      await env.DB.prepare(
-        "INSERT INTO tickets(id,user_id,subject,message,status,admin_reply) VALUES(?,?,?,?,?,?)"
-      )
-        .bind(
-          id,
-          user.id,
-          String(
-            b.subject
-          ).trim(),
-          String(
-            b.message
-          ).trim(),
-          "open",
-          ""
-        )
-        .run();
-
-      return json(
-        {
-          ok: true,
-          ticket_id:
-            id
-        },
-        201
-      );
-    }
-
-
-    /*
-     * CUSTOMER VIEW TICKETS
-     */
-    if (
-      path === "/api/tickets" &&
-      method === "GET"
-    ) {
-      if (!user) {
-        return json(
-          {
-            error:
-              "Login required."
-          },
-          401
-        );
-      }
-
-      const rows =
-        await env.DB.prepare(`
-          SELECT
-            id,
-            subject,
-            message,
-            status,
-            admin_reply,
-            created_at
-          FROM tickets
-          WHERE user_id=?
-          ORDER BY created_at DESC
-        `)
-          .bind(
-            user.id
-          )
-          .all();
-
-      return json({
-        tickets:
-          rows.results || []
-      });
-    }
-
-
-    /*
-     * ADMIN AUTH
-     */
-    const admin =
-      await getAdmin(
-        request,
-        env
-      );
-
-
-    /*
-     * ADMIN LOGIN
-     */
-    if (
-      path === "/api/admin/login" &&
-      method === "POST"
-    ) {
-      const b =
-        await readBody(request);
-
-      const email =
-        String(
-          b.email || ""
-        )
-          .trim()
-          .toLowerCase();
-
-      const hash =
-        await hashPassword(
-          String(
-            b.password || ""
-          )
-        );
-
-      const a =
-        await env.DB.prepare(
-          "SELECT id,email FROM admin_users WHERE email=? AND password_hash=?"
-        )
-          .bind(
-            email,
-            hash
-          )
-          .first();
-
-      if (!a) {
-        return json(
-          {
-            error:
-              "Invalid admin credentials."
-          },
-          401
-        );
-      }
-
-      return json({
-        ok: true,
-        admin: a
-      });
-    }
-
-
-    /*
-     * ADMIN STATS
-     */
-    if (
-      path === "/api/admin/stats" &&
-      method === "GET"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const [
-        users,
-        orders,
-        pending,
-        deposits,
-        tickets
-      ] =
-        await Promise.all([
-          env.DB.prepare(
-            "SELECT COUNT(*) c FROM users"
-          ).first(),
-
-          env.DB.prepare(
-            "SELECT COUNT(*) c FROM orders"
-          ).first(),
-
-          env.DB.prepare(
-            "SELECT COUNT(*) c FROM orders WHERE status='pending'"
-          ).first(),
-
-          env.DB.prepare(
-            "SELECT COUNT(*) c FROM deposits WHERE status='pending'"
-          ).first(),
-
-          env.DB.prepare(
-            "SELECT COUNT(*) c FROM tickets WHERE status='open'"
-          ).first()
-        ]);
-
-      return json({
-        users:
-          users?.c || 0,
-
-        orders:
-          orders?.c || 0,
-
-        pending_orders:
-          pending?.c || 0,
-
-        pending_deposits:
-          deposits?.c || 0,
-
-        open_tickets:
-          tickets?.c || 0
-      });
-    }
-
-
-    /*
-     * ADMIN ORDERS
-     */
-    if (
-      path === "/api/admin/orders" &&
-      method === "GET"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const rows =
-        await env.DB.prepare(`
-          SELECT
-            o.*,
-            u.name AS customer,
-            u.email,
-            s.name AS service_name
-          FROM orders o
-          JOIN users u
-            ON u.id=o.user_id
-          JOIN services s
-            ON s.id=o.service_id
-          ORDER BY o.created_at DESC
-        `)
-          .all();
-
-      return json({
-        orders:
-          rows.results || []
-      });
-    }
-
-
-    /*
-     * ADMIN DEPOSITS
-     */
-    if (
-      path === "/api/admin/deposits" &&
-      method === "GET"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const rows =
-        await env.DB.prepare(`
-          SELECT
-            d.*,
-            u.name AS customer,
-            u.email
-          FROM deposits d
-          JOIN users u
-            ON u.id=d.user_id
-          ORDER BY d.created_at DESC
-        `)
-          .all();
-
-      return json({
-        deposits:
-          rows.results || []
-      });
-    }
-
-
-    /*
-     * ADMIN SUPPORT TICKETS
-     */
-    if (
-      path === "/api/admin/tickets" &&
-      method === "GET"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const rows =
-        await env.DB.prepare(`
-          SELECT
-            t.id,
-            t.subject,
-            t.message,
-            t.admin_reply,
-            t.status,
-            t.created_at,
-            u.name AS customer,
-            u.email
-          FROM tickets t
-          JOIN users u
-            ON u.id=t.user_id
-          ORDER BY t.created_at DESC
-        `)
-          .all();
-
-      return json({
-        tickets:
-          rows.results || []
-      });
-    }
-
-
-    /*
-     * ADMIN REPLY TO TICKET
-     */
-    if (
-      path ===
-        "/api/admin/tickets/reply" &&
-      method === "POST"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const b =
-        await readBody(request);
-
-      if (
-        !b.id ||
-        !b.reply
-      ) {
-        return json(
-          {
-            error:
-              "Ticket ID and reply are required."
-          },
-          400
-        );
-      }
-
-      const ticket =
-        await env.DB.prepare(
-          "SELECT id FROM tickets WHERE id=?"
-        )
-          .bind(
-            b.id
-          )
-          .first();
-
-      if (!ticket) {
-        return json(
-          {
-            error:
-              "Ticket not found."
-          },
-          404
-        );
-      }
-
-      await env.DB.prepare(
-        "UPDATE tickets SET admin_reply=?,status='answered' WHERE id=?"
-      )
-        .bind(
-          String(
-            b.reply
-          ).trim(),
-          b.id
-        )
-        .run();
-
-      return json({
-        ok: true
-      });
-    }
-
-
-    /*
-     * ADMIN PAYMENT SETTINGS - GET
-     */
-    if (
-      path === "/api/admin/payment-settings" &&
-      method === "GET"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const rows =
-        await env.DB.prepare(
-          "SELECT key,value FROM settings WHERE key IN (?,?,?,?,?,?,?,?)"
-        )
-          .bind(
-            "bkash_number",
-            "nagad_number",
-            "bangla_qr",
-            "bank_name",
-            "bank_account_name",
-            "bank_account_number",
-            "bank_branch",
-            "bank_routing_number"
-          )
-          .all();
-
-      const settings = {
-        bkash_number: "",
-        nagad_number: "",
-        bangla_qr: "",
-        bank_name: "",
-        bank_account_name: "",
-        bank_account_number: "",
-        bank_branch: "",
-        bank_routing_number: ""
-      };
-
-      for (const row of rows.results || []) {
-        if (Object.prototype.hasOwnProperty.call(settings, row.key)) {
-          settings[row.key] = row.value || "";
-        }
-      }
-
-      return json({
-        settings
-      });
-    }
-
-
-    /*
-     * ADMIN PAYMENT SETTINGS - SAVE
-     */
-    if (
-      path === "/api/admin/payment-settings" &&
-      method === "POST"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const b =
-        await readBody(request);
-
-      const settings = {
-        bkash_number: String(
-          b.bkash_number || ""
-        ).trim(),
-
-        nagad_number: String(
-          b.nagad_number || ""
-        ).trim(),
-
-        bangla_qr: String(
-          b.bangla_qr || ""
-        ).trim(),
-
-        bank_name: String(
-          b.bank_name || ""
-        ).trim(),
-
-        bank_account_name: String(
-          b.bank_account_name || ""
-        ).trim(),
-
-        bank_account_number: String(
-          b.bank_account_number || ""
-        ).trim(),
-
-        bank_branch: String(
-          b.bank_branch || ""
-        ).trim(),
-
-        bank_routing_number: String(
-          b.bank_routing_number || ""
-        ).trim()
-      };
-
-      const statements = Object.entries(settings).map(
-        ([key, value]) =>
-          env.DB.prepare(
-            "INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)"
-          ).bind(
-            key,
-            value
-          )
-      );
-
-      await env.DB.batch(statements);
-
-      return json({
-        ok: true,
-        settings
-      });
-    }
-
-
-    /*
-     * ADMIN REVIEW DEPOSIT
-     */
-    if (
-      path ===
-        "/api/admin/deposits/review" &&
-      method === "POST"
-    ) {
-      if (!admin) {
-        return json(
-          {
-            error:
-              "Admin login required."
-          },
-          401
-        );
-      }
-
-      const b =
-        await readBody(request);
-
-      const dep =
-        await env.DB.prepare(
-          "SELECT * FROM deposits WHERE id=? AND status='pending'"
-        )
-          .bind(
-            b.id
-          )
-          .first();
-
-      if (!dep) {
-        return json(
-          {
-            error:
-              "Pending deposit not found."
-          },
-          404
-        );
-      }
-
-      if (
-        ![
-          "approved",
-          "rejected"
-        ].includes(
-          b.status
-        )
-      ) {
-        return json(
-          {
-            error:
-              "Invalid status."
-          },
-          400
-        );
-      }
-
-      if (
-        b.status ===
-        "approved"
-      ) {
-        await env.DB.batch([
-          env.DB.prepare(
-            "UPDATE deposits SET status='approved',reviewed_at=CURRENT_TIMESTAMP WHERE id=?"
-          )
-            .bind(
-              dep.id
-            ),
-
-          env.DB.prepare(
-            "UPDATE users SET balance=balance+? WHERE id=?"
-          )
-            .bind(
-              dep.amount,
-              dep.user_id
-            )
-        ]);
-      } else {
-        await env.DB.prepare(
-          "UPDATE deposits SET status='rejected',reviewed_at=CURRENT_TIMESTAMP WHERE id=?"
-        )
-          .bind(
-            dep.id
-          )
-          .run();
-      }
-
-      return json({
-        ok: true
-      });
-    }
-
-
-    /*
-     * STATIC FILES
-     */
-    return env.ASSETS.fetch(
-      request
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.error ||
+      data.message ||
+      "Something went wrong."
     );
   }
-};
+
+  return data;
+}
+
+
+/*
+ * =========================
+ * HTML ESCAPE
+ * =========================
+ */
+
+function escapeAdmin(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+
+/*
+ * =========================
+ * ADMIN LOGIN
+ * =========================
+ */
+
+async function adminLogin(event) {
+  event.preventDefault();
+
+  const email =
+    document.getElementById("adminEmail")?.value.trim();
+
+  const password =
+    document.getElementById("adminPassword")?.value;
+
+  const message =
+    document.getElementById("adminLoginMessage");
+
+  try {
+    const response = await fetch(
+      "/api/admin/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email,
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error ||
+        "Admin login failed."
+      );
+    }
+
+    localStorage.setItem(
+      "rhs_admin_id",
+      data.admin_id
+    );
+
+    location.reload();
+
+  } catch (error) {
+    if (message) {
+      message.textContent =
+        error.message;
+      message.className =
+        "alert error";
+    } else {
+      alert(error.message);
+    }
+  }
+}
+
+
+/*
+ * =========================
+ * LOGOUT
+ * =========================
+ */
+
+function adminLogout() {
+  localStorage.removeItem("rhs_admin_id");
+  location.href = "/admin.html";
+}
+
+
+/*
+ * =========================
+ * CHECK ADMIN
+ * =========================
+ */
+
+async function checkAdmin() {
+  if (!adminId) {
+    showAdminLogin();
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      "/api/admin/stats",
+      {
+        headers: adminHeaders()
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        "Admin session invalid."
+      );
+    }
+
+    showAdminPanel();
+    return true;
+
+  } catch (error) {
+    localStorage.removeItem(
+      "rhs_admin_id"
+    );
+
+    showAdminLogin();
+    return false;
+  }
+}
+
+
+/*
+ * =========================
+ * SHOW LOGIN
+ * =========================
+ */
+
+function showAdminLogin() {
+  const loginPanel =
+    document.getElementById(
+      "adminLoginPanel"
+    );
+
+  const adminPanel =
+    document.getElementById(
+      "adminPanel"
+    );
+
+  if (loginPanel) {
+    loginPanel.style.display =
+      "block";
+  }
+
+  if (adminPanel) {
+    adminPanel.style.display =
+      "none";
+  }
+}
+
+
+/*
+ * =========================
+ * SHOW ADMIN PANEL
+ * =========================
+ */
+
+function showAdminPanel() {
+  const loginPanel =
+    document.getElementById(
+      "adminLoginPanel"
+    );
+
+  const adminPanel =
+    document.getElementById(
+      "adminPanel"
+    );
+
+  if (loginPanel) {
+    loginPanel.style.display =
+      "none";
+  }
+
+  if (adminPanel) {
+    adminPanel.style.display =
+      "block";
+  }
+}
+
+
+/*
+ * =========================
+ * DASHBOARD STATS
+ * =========================
+ */
+
+async function loadStats() {
+  try {
+    const data =
+      await adminApi(
+        "/api/admin/stats"
+      );
+
+    setText(
+      "users",
+      data.users ?? 0
+    );
+
+    setText(
+      "orders",
+      data.orders ?? 0
+    );
+
+    setText(
+      "pendingOrders",
+      data.pendingOrders ?? 0
+    );
+
+    setText(
+      "pendingDeposits",
+      data.pendingDeposits ?? 0
+    );
+
+    setText(
+      "openTickets",
+      data.openTickets ?? 0
+    );
+
+  } catch (error) {
+    console.error(
+      "Stats error:",
+      error
+    );
+  }
+}
+
+
+/*
+ * =========================
+ * HELPER
+ * =========================
+ */
+
+function setText(id, value) {
+  const element =
+    document.getElementById(id);
+
+  if (element) {
+    element.textContent =
+      String(value);
+  }
+}
+
+
+/*
+ * =========================
+ * ADMIN ORDERS
+ * =========================
+ */
+
+async function loadAdminOrders() {
+  const container =
+    document.getElementById(
+      "adminOrders"
+    );
+
+  if (!container) return;
+
+  try {
+    const data =
+      await adminApi(
+        "/api/admin/orders"
+      );
+
+    if (
+      !data.orders ||
+      !data.orders.length
+    ) {
+      container.innerHTML =
+        "<p>No orders found.</p>";
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Service</th>
+              <th>Order Link</th>
+              <th>Quantity</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            ${data.orders.map(order => {
+
+              const orderId =
+                escapeAdmin(
+                  order.id
+                );
+
+              const customer =
+                escapeAdmin(
+                  order.customer
+                );
+
+              const email =
+                escapeAdmin(
+                  order.email
+                );
+
+              const service =
+                escapeAdmin(
+                  order.service_name
+                );
+
+              const link =
+                String(
+                  order.link || ""
+                ).trim();
+
+              const safeLink =
+                escapeAdmin(
+                  link
+                );
+
+              const quantity =
+                Number(
+                  order.quantity || 0
+                );
+
+              const charge =
+                Number(
+                  order.charge || 0
+                );
+
+              const status =
+                String(
+                  order.status || "pending"
+                ).toLowerCase();
+
+              const createdAt =
+                escapeAdmin(
+                  order.created_at
+                );
+
+              return `
+
+                <tr>
+
+                  <td>
+                    <strong>
+                      ${orderId}
+                    </strong>
+                  </td>
+
+                  <td>
+                    ${customer}
+                  </td>
+
+                  <td>
+                    ${email}
+                  </td>
+
+                  <td>
+                    ${service}
+                  </td>
+
+                  <td>
+
+                    ${
+                      link
+                        ? `
+                          <a
+                            href="${safeLink}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn"
+                          >
+                            Open Link
+                          </a>
+
+                          <div style="
+                            margin-top:6px;
+                            max-width:220px;
+                            word-break:break-all;
+                            font-size:12px;
+                          ">
+                            ${safeLink}
+                          </div>
+                        `
+                        : `
+                          <span>
+                            No link
+                          </span>
+                        `
+                    }
+
+                  </td>
+
+                  <td>
+                    ${quantity}
+                  </td>
+
+                  <td>
+                    <strong>
+                      ${charge.toFixed(2)} BDT
+                    </strong>
+                  </td>
+
+                  <td>
+
+                    <select
+                      id="status-${orderId}"
+                      class="admin-order-status"
+                    >
+
+                      <option
+                        value="pending"
+                        ${
+                          status === "pending"
+                            ? "selected"
+                            : ""
+                        }
+                      >
+                        Pending
+                      </option>
+
+                      <option
+                        value="processing"
+                        ${
+                          status === "processing"
+                            ? "selected"
+                            : ""
+                        }
+                      >
+                        Processing
+                      </option>
+
+                      <option
+                        value="completed"
+                        ${
+                          status === "completed"
+                            ? "selected"
+                            : ""
+                        }
+                      >
+                        Completed
+                      </option>
+
+                      <option
+                        value="cancelled"
+                        ${
+                          status === "cancelled"
+                            ? "selected"
+                            : ""
+                        }
+                      >
+                        Cancelled
+                      </option>
+
+                    </select>
+
+                  </td>
+
+                  <td>
+                    ${createdAt}
+                  </td>
+
+                  <td>
+
+                    <button
+                      type="button"
+                      class="btn"
+                      onclick="updateOrderStatus('${orderId}')"
+                    >
+                      Update
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              `;
+
+            }).join("")}
+
+          </tbody>
+
+        </table>
+      </div>
+    `;
+
+  } catch (error) {
+
+    container.innerHTML =
+      `
+        <div class="alert error">
+          ${escapeAdmin(
+            error.message
+          )}
+        </div>
+      `;
+
+  }
+}
+
+
+/*
+ * =========================
+ * UPDATE ORDER STATUS
+ * =========================
+ */
+
+async function updateOrderStatus(orderId) {
+
+  const select =
+    document.getElementById(
+      `status-${orderId}`
+    );
+
+  if (!select) {
+    alert(
+      "Status selector not found."
+    );
+    return;
+  }
+
+  const status =
+    select.value;
+
+  const allowedStatuses = [
+    "pending",
+    "processing",
+    "completed",
+    "cancelled"
+  ];
+
+  if (
+    !allowedStatuses.includes(
+      status
+    )
+  ) {
+    alert(
+      "Invalid order status."
+    );
+    return;
+  }
+
+  try {
+
+    await adminApi(
+      "/api/admin/orders/update",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          id: orderId,
+          status: status
+        })
+      }
+    );
+
+    alert(
+      "Order status updated successfully."
+    );
+
+    await loadAdminOrders();
+    await loadStats();
+
+  } catch (error) {
+
+    alert(
+      error.message
+    );
+
+  }
+}
+
+
+/*
+ * =========================
+ * DEPOSITS
+ * =========================
+ */
+
+async function loadDeposits() {
+
+  const container =
+    document.getElementById(
+      "deposits"
+    );
+
+  if (!container) return;
+
+  try {
+
+    const data =
+      await adminApi(
+        "/api/admin/deposits"
+      );
+
+    if (
+      !data.deposits ||
+      !data.deposits.length
+    ) {
+
+      container.innerHTML =
+        "<p>No deposits found.</p>";
+
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Method</th>
+              <th>Amount</th>
+              <th>Transaction ID</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            ${data.deposits.map(d => `
+
+              <tr>
+
+                <td>
+                  ${escapeAdmin(
+                    d.name
+                  )}
+                </td>
+
+                <td>
+                  ${escapeAdmin(
+                    d.email
+                  )}
+                </td>
+
+                <td>
+                  ${escapeAdmin(
+                    d.method
+                  )}
+                </td>
+
+                <td>
+                  <strong>
+                    ${Number(
+                      d.amount || 0
+                    ).toFixed(2)} BDT
+                  </strong>
+                </td>
+
+                <td>
+                  ${escapeAdmin(
+                    d.transaction_id
+                  )}
+                </td>
+
+                <td>
+                  ${escapeAdmin(
+                    d.status
+                  )}
+                </td>
+
+                <td>
+                  ${escapeAdmin(
+                    d.created_at
+                  )}
+                </td>
+
+                <td>
+
+                  ${
+                    String(
+                      d.status
+                    ).toLowerCase() ===
+                    "pending"
+
+                      ? `
+
+                        <button
+                          type="button"
+                          class="btn"
+                          onclick="reviewDeposit(
+                            '${escapeAdmin(d.id)}',
+                            'approved'
+                          )"
+                        >
+                          Approve
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn"
+                          onclick="reviewDeposit(
+                            '${escapeAdmin(d.id)}',
+                            'rejected'
+                          )"
+                        >
+                          Reject
+                        </button>
+
+                      `
+
+                      : `
+                        -
+                      `
+                  }
+
+                </td>
+
+              </tr>
+
+            `).join("")}
+
+          </tbody>
+
+        </table>
+      </div>
+    `;
+
+  } catch (error) {
+
+    container.innerHTML =
+      `
+        <div class="alert error">
+          ${escapeAdmin(
+            error.message
+          )}
+        </div>
+      `;
+
+  }
+}
+
+
+/*
+ * =========================
+ * REVIEW DEPOSIT
+ * =========================
+ */
+
+async function reviewDeposit(
+  depositId,
+  status
+) {
+
+  const actionText =
+    status === "approved"
+      ? "approve"
+      : "reject";
+
+  const confirmed =
+    confirm(
+      `Are you sure you want to ${actionText} this deposit?`
+    );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+
+    await adminApi(
+      "/api/admin/deposits/review",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          id: depositId,
+          status: status
+        })
+      }
+    );
+
+    alert(
+      `Deposit ${status} successfully.`
+    );
+
+    await loadDeposits();
+    await loadStats();
+
+  } catch (error) {
+
+    alert(
+      error.message
+    );
+
+  }
+}
+
+
+/*
+ * =========================
+ * SUPPORT TICKETS
+ * =========================
+ */
+
+async function loadTickets() {
+
+  const container =
+    document.getElementById(
+      "adminTickets"
+    );
+
+  if (!container) return;
+
+  try {
+
+    const data =
+      await adminApi(
+        "/api/admin/tickets"
+      );
+
+    if (
+      !data.tickets ||
+      !data.tickets.length
+    ) {
+
+      container.innerHTML =
+        "<p>No support tickets found.</p>";
+
+      return;
+    }
+
+    container.innerHTML =
+      data.tickets.map(ticket => `
+
+        <div
+          class="card"
+          style="margin-bottom:15px;"
+        >
+
+          <h3>
+            ${escapeAdmin(
+              ticket.subject
+            )}
+          </h3>
+
+          <p>
+            <strong>
+              Customer:
+            </strong>
+            ${escapeAdmin(
+              ticket.name
+            )}
+          </p>
+
+          <p>
+            <strong>
+              Email:
+            </strong>
+            ${escapeAdmin(
+              ticket.email
+            )}
+          </p>
+
+          <p>
+            <strong>
+              Message:
+            </strong>
+          </p>
+
+          <p>
+            ${escapeAdmin(
+              ticket.message
+            )}
+          </p>
+
+          <p>
+            <strong>
+              Status:
+            </strong>
+            ${escapeAdmin(
+              ticket.status
+            )}
+          </p>
+
+          ${
+            ticket.admin_reply
+              ? `
+                <div class="alert">
+                  <strong>
+                    Admin Reply:
+                  </strong>
+
+                  <p>
+                    ${escapeAdmin(
+                      ticket.admin_reply
+                    )}
+                  </p>
+                </div>
+              `
+              : ""
+          }
+
+          <textarea
+            id="reply-${escapeAdmin(
+              ticket.id
+            )}"
+            rows="4"
+            placeholder="Write admin reply..."
+            style="width:100%;margin-top:10px;"
+          ></textarea>
+
+          <button
+            type="button"
+            class="btn"
+            style="margin-top:10px;"
+            onclick="replyToTicket(
+              '${escapeAdmin(
+                ticket.id
+              )}'
+            )"
+          >
+            ${
+              ticket.admin_reply
+                ? "Update Reply"
+                : "Send Reply"
+            }
+          </button>
+
+        </div>
+
+      `).join("");
+
+  } catch (error) {
+
+    container.innerHTML =
+      `
+        <div class="alert error">
+          ${escapeAdmin(
+            error.message
+          )}
+        </div>
+      `;
+
+  }
+}
+
+
+/*
+ * =========================
+ * REPLY TO TICKET
+ * =========================
+ */
+
+async function replyToTicket(
+  ticketId
+) {
+
+  const textarea =
+    document.getElementById(
+      `reply-${ticketId}`
+    );
+
+  if (!textarea) {
+    alert(
+      "Reply box not found."
+    );
+    return;
+  }
+
+  const reply =
+    textarea.value.trim();
+
+  if (!reply) {
+    alert(
+      "Please write a reply."
+    );
+    return;
+  }
+
+  try {
+
+    await adminApi(
+      "/api/admin/tickets/reply",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          id: ticketId,
+          reply: reply
+        })
+      }
+    );
+
+    alert(
+      "Reply sent successfully."
+    );
+
+    await loadTickets();
+    await loadStats();
+
+  } catch (error) {
+
+    alert(
+      error.message
+    );
+
+  }
+}
+
+
+/*
+ * =========================
+ * PAYMENT SETTINGS
+ * =========================
+ */
+
+function setInput(
+  id,
+  value
+) {
+
+  const element =
+    document.getElementById(id);
+
+  if (element) {
+    element.value =
+      value || "";
+  }
+}
+
+
+function getInput(id) {
+
+  const element =
+    document.getElementById(id);
+
+  return element
+    ? element.value.trim()
+    : "";
+}
+
+
+async function loadPaymentSettings() {
+
+  try {
+
+    const data =
+      await adminApi(
+        "/api/admin/payment-settings"
+      );
+
+    const settings =
+      data.settings || data;
+
+    setInput(
+      "bkashNumber",
+      settings.bkash_number
+    );
+
+    setInput(
+      "nagadNumber",
+      settings.nagad_number
+    );
+
+    setInput(
+      "banglaQr",
+      settings.bangla_qr
+    );
+
+    setInput(
+      "bankName",
+      settings.bank_name
+    );
+
+    setInput(
+      "bankAccountName",
+      settings.bank_account_name
+    );
+
+    setInput(
+      "bankAccountNumber",
+      settings.bank_account_number
+    );
+
+    setInput(
+      "bankBranch",
+      settings.bank_branch
+    );
+
+    setInput(
+      "bankRoutingNumber",
+      settings.bank_routing_number
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Payment settings error:",
+      error
+    );
+
+    const message =
+      document.getElementById(
+        "paymentSettingsMessage"
+      );
+
+    if (message) {
+
+      message.textContent =
+        error.message;
+
+      message.className =
+        "alert error";
+    }
+
+  }
+}
+
+
+/*
+ * =========================
+ * SAVE PAYMENT SETTINGS
+ * =========================
+ */
+
+async function savePaymentSettings(
+  event
+) {
+
+  event.preventDefault();
+
+  const message =
+    document.getElementById(
+      "paymentSettingsMessage"
+    );
+
+  try {
+
+    await adminApi(
+      "/api/admin/payment-settings",
+      {
+        method: "POST",
+        body: JSON.stringify({
+
+          bkash_number:
+            getInput(
+              "bkashNumber"
+            ),
+
+          nagad_number:
+            getInput(
+              "nagadNumber"
+            ),
+
+          bangla_qr:
+            getInput(
+              "banglaQr"
+            ),
+
+          bank_name:
+            getInput(
+              "bankName"
+            ),
+
+          bank_account_name:
+            getInput(
+              "bankAccountName"
+            ),
+
+          bank_account_number:
+            getInput(
+              "bankAccountNumber"
+            ),
+
+          bank_branch:
+            getInput(
+              "bankBranch"
+            ),
+
+          bank_routing_number:
+            getInput(
+              "bankRoutingNumber"
+            )
+
+        })
+      }
+    );
+
+    if (message) {
+
+      message.textContent =
+        "Payment settings saved successfully.";
+
+      message.className =
+        "alert success";
+    }
+
+  } catch (error) {
+
+    if (message) {
+
+      message.textContent =
+        error.message;
+
+      message.className =
+        "alert error";
+
+    } else {
+
+      alert(
+        error.message
+      );
+
+    }
+
+  }
+}
+
+
+/*
+ * =========================
+ * INITIALIZE ADMIN
+ * =========================
+ */
+
+document.addEventListener(
+  "DOMContentLoaded",
+  async () => {
+
+    const loginForm =
+      document.getElementById(
+        "adminLoginForm"
+      );
+
+    if (loginForm) {
+      loginForm.addEventListener(
+        "submit",
+        adminLogin
+      );
+    }
+
+
+    const logoutButton =
+      document.getElementById(
+        "logoutBtn"
+      );
+
+    if (logoutButton) {
+      logoutButton.addEventListener(
+        "click",
+        adminLogout
+      );
+    }
+
+
+    const paymentForm =
+      document.getElementById(
+        "paymentSettingsForm"
+      );
+
+    if (paymentForm) {
+
+      paymentForm.addEventListener(
+        "submit",
+        savePaymentSettings
+      );
+
+    }
+
+
+    const loggedIn =
+      await checkAdmin();
+
+    if (!loggedIn) {
+      return;
+    }
+
+
+    await loadStats();
+
+    await loadAdminOrders();
+
+    await loadDeposits();
+
+    await loadTickets();
+
+    await loadPaymentSettings();
+
+  }
+);
