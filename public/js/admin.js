@@ -59,7 +59,10 @@ function escapeAdmin(value) {
  */
 
 async function adminLogin(event) {
-  event.preventDefault();
+
+  if (event) {
+    event.preventDefault();
+  }
 
   const email =
     document.getElementById("adminEmail")?.value.trim();
@@ -70,7 +73,22 @@ async function adminLogin(event) {
   const message =
     document.getElementById("adminLoginMessage");
 
+  if (!email || !password) {
+    if (message) {
+      message.textContent =
+        "Please enter your admin email and password.";
+      message.className = "alert error";
+    } else {
+      alert(
+        "Please enter your admin email and password."
+      );
+    }
+
+    return;
+  }
+
   try {
+
     const response = await fetch(
       "/api/admin/login",
       {
@@ -79,18 +97,26 @@ async function adminLogin(event) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          email,
-          password
+          email: email,
+          password: password
         })
       }
     );
 
-    const data = await response.json();
+    const data =
+      await response.json().catch(() => ({}));
 
     if (!response.ok) {
       throw new Error(
         data.error ||
+        data.message ||
         "Admin login failed."
+      );
+    }
+
+    if (!data.admin_id) {
+      throw new Error(
+        "Admin login succeeded but no admin ID was returned."
       );
     }
 
@@ -99,16 +125,29 @@ async function adminLogin(event) {
       data.admin_id
     );
 
-    location.reload();
+    window.location.href = "/admin.html";
 
   } catch (error) {
+
+    console.error(
+      "Admin login error:",
+      error
+    );
+
     if (message) {
+
       message.textContent =
         error.message;
+
       message.className =
         "alert error";
+
     } else {
-      alert(error.message);
+
+      alert(
+        error.message
+      );
+
     }
   }
 }
@@ -121,8 +160,13 @@ async function adminLogin(event) {
  */
 
 function adminLogout() {
-  localStorage.removeItem("rhs_admin_id");
-  location.href = "/admin.html";
+
+  localStorage.removeItem(
+    "rhs_admin_id"
+  );
+
+  window.location.href =
+    "/admin.html";
 }
 
 
@@ -133,34 +177,65 @@ function adminLogout() {
  */
 
 async function checkAdmin() {
-  if (!adminId) {
+
+  const currentAdminId =
+    localStorage.getItem(
+      "rhs_admin_id"
+    );
+
+  if (!currentAdminId) {
+
     showAdminLogin();
+
     return false;
   }
 
   try {
-    const response = await fetch(
-      "/api/admin/stats",
-      {
-        headers: adminHeaders()
-      }
-    );
+
+    const response =
+      await fetch(
+        "/api/admin/stats",
+        {
+          headers: {
+            "Content-Type":
+              "application/json",
+
+            "x-admin-id":
+              currentAdminId
+          }
+        }
+      );
+
+    const data =
+      await response.json().catch(
+        () => ({})
+      );
 
     if (!response.ok) {
+
       throw new Error(
+        data.error ||
         "Admin session invalid."
       );
     }
 
     showAdminPanel();
+
     return true;
 
   } catch (error) {
+
+    console.error(
+      "Admin check error:",
+      error
+    );
+
     localStorage.removeItem(
       "rhs_admin_id"
     );
 
     showAdminLogin();
+
     return false;
   }
 }
@@ -173,6 +248,7 @@ async function checkAdmin() {
  */
 
 function showAdminLogin() {
+
   const loginPanel =
     document.getElementById(
       "adminLoginPanel"
@@ -184,11 +260,13 @@ function showAdminLogin() {
     );
 
   if (loginPanel) {
+
     loginPanel.style.display =
       "block";
   }
 
   if (adminPanel) {
+
     adminPanel.style.display =
       "none";
   }
@@ -202,6 +280,7 @@ function showAdminLogin() {
  */
 
 function showAdminPanel() {
+
   const loginPanel =
     document.getElementById(
       "adminLoginPanel"
@@ -213,11 +292,13 @@ function showAdminPanel() {
     );
 
   if (loginPanel) {
+
     loginPanel.style.display =
       "none";
   }
 
   if (adminPanel) {
+
     adminPanel.style.display =
       "block";
   }
@@ -231,7 +312,9 @@ function showAdminPanel() {
  */
 
 async function loadStats() {
+
   try {
+
     const data =
       await adminApi(
         "/api/admin/stats"
@@ -263,6 +346,7 @@ async function loadStats() {
     );
 
   } catch (error) {
+
     console.error(
       "Stats error:",
       error
@@ -278,10 +362,12 @@ async function loadStats() {
  */
 
 function setText(id, value) {
+
   const element =
     document.getElementById(id);
 
   if (element) {
+
     element.textContent =
       String(value);
   }
@@ -295,14 +381,18 @@ function setText(id, value) {
  */
 
 async function loadAdminOrders() {
+
   const container =
     document.getElementById(
       "adminOrders"
     );
 
-  if (!container) return;
+  if (!container) {
+    return;
+  }
 
   try {
+
     const data =
       await adminApi(
         "/api/admin/orders"
@@ -312,8 +402,10 @@ async function loadAdminOrders() {
       !data.orders ||
       !data.orders.length
     ) {
+
       container.innerHTML =
         "<p>No orders found.</p>";
+
       return;
     }
 
@@ -341,9 +433,7 @@ async function loadAdminOrders() {
             ${data.orders.map(order => {
 
               const orderId =
-                escapeAdmin(
-                  order.id
-                );
+                escapeAdmin(order.id);
 
               const customer =
                 escapeAdmin(
@@ -366,9 +456,7 @@ async function loadAdminOrders() {
                 ).trim();
 
               const safeLink =
-                escapeAdmin(
-                  link
-                );
+                escapeAdmin(link);
 
               const quantity =
                 Number(
@@ -382,7 +470,8 @@ async function loadAdminOrders() {
 
               const status =
                 String(
-                  order.status || "pending"
+                  order.status ||
+                  "pending"
                 ).toLowerCase();
 
               const createdAt =
@@ -391,7 +480,6 @@ async function loadAdminOrders() {
                 );
 
               return `
-
                 <tr>
 
                   <td>
@@ -526,7 +614,6 @@ async function loadAdminOrders() {
                   </td>
 
                 </tr>
-
               `;
 
             }).join("")}
@@ -539,15 +626,13 @@ async function loadAdminOrders() {
 
   } catch (error) {
 
-    container.innerHTML =
-      `
-        <div class="alert error">
-          ${escapeAdmin(
-            error.message
-          )}
-        </div>
-      `;
-
+    container.innerHTML = `
+      <div class="alert error">
+        ${escapeAdmin(
+          error.message
+        )}
+      </div>
+    `;
   }
 }
 
@@ -566,9 +651,11 @@ async function updateOrderStatus(orderId) {
     );
 
   if (!select) {
+
     alert(
       "Status selector not found."
     );
+
     return;
   }
 
@@ -587,9 +674,11 @@ async function updateOrderStatus(orderId) {
       status
     )
   ) {
+
     alert(
       "Invalid order status."
     );
+
     return;
   }
 
@@ -618,7 +707,6 @@ async function updateOrderStatus(orderId) {
     alert(
       error.message
     );
-
   }
 }
 
@@ -636,7 +724,9 @@ async function loadDeposits() {
       "deposits"
     );
 
-  if (!container) return;
+  if (!container) {
+    return;
+  }
 
   try {
 
@@ -682,21 +772,15 @@ async function loadDeposits() {
               <tr>
 
                 <td>
-                  ${escapeAdmin(
-                    d.name
-                  )}
+                  ${escapeAdmin(d.name)}
                 </td>
 
                 <td>
-                  ${escapeAdmin(
-                    d.email
-                  )}
+                  ${escapeAdmin(d.email)}
                 </td>
 
                 <td>
-                  ${escapeAdmin(
-                    d.method
-                  )}
+                  ${escapeAdmin(d.method)}
                 </td>
 
                 <td>
@@ -714,9 +798,7 @@ async function loadDeposits() {
                 </td>
 
                 <td>
-                  ${escapeAdmin(
-                    d.status
-                  )}
+                  ${escapeAdmin(d.status)}
                 </td>
 
                 <td>
@@ -759,9 +841,7 @@ async function loadDeposits() {
 
                       `
 
-                      : `
-                        -
-                      `
+                      : "-"
                   }
 
                 </td>
@@ -778,15 +858,13 @@ async function loadDeposits() {
 
   } catch (error) {
 
-    container.innerHTML =
-      `
-        <div class="alert error">
-          ${escapeAdmin(
-            error.message
-          )}
-        </div>
-      `;
-
+    container.innerHTML = `
+      <div class="alert error">
+        ${escapeAdmin(
+          error.message
+        )}
+      </div>
+    `;
   }
 }
 
@@ -841,7 +919,6 @@ async function reviewDeposit(
     alert(
       error.message
     );
-
   }
 }
 
@@ -859,7 +936,9 @@ async function loadTickets() {
       "adminTickets"
     );
 
-  if (!container) return;
+  if (!container) {
+    return;
+  }
 
   try {
 
@@ -894,27 +973,21 @@ async function loadTickets() {
           </h3>
 
           <p>
-            <strong>
-              Customer:
-            </strong>
+            <strong>Customer:</strong>
             ${escapeAdmin(
               ticket.name
             )}
           </p>
 
           <p>
-            <strong>
-              Email:
-            </strong>
+            <strong>Email:</strong>
             ${escapeAdmin(
               ticket.email
             )}
           </p>
 
           <p>
-            <strong>
-              Message:
-            </strong>
+            <strong>Message:</strong>
           </p>
 
           <p>
@@ -924,9 +997,7 @@ async function loadTickets() {
           </p>
 
           <p>
-            <strong>
-              Status:
-            </strong>
+            <strong>Status:</strong>
             ${escapeAdmin(
               ticket.status
             )}
@@ -936,6 +1007,7 @@ async function loadTickets() {
             ticket.admin_reply
               ? `
                 <div class="alert">
+
                   <strong>
                     Admin Reply:
                   </strong>
@@ -945,6 +1017,7 @@ async function loadTickets() {
                       ticket.admin_reply
                     )}
                   </p>
+
                 </div>
               `
               : ""
@@ -982,15 +1055,13 @@ async function loadTickets() {
 
   } catch (error) {
 
-    container.innerHTML =
-      `
-        <div class="alert error">
-          ${escapeAdmin(
-            error.message
-          )}
-        </div>
-      `;
-
+    container.innerHTML = `
+      <div class="alert error">
+        ${escapeAdmin(
+          error.message
+        )}
+      </div>
+    `;
   }
 }
 
@@ -1011,9 +1082,11 @@ async function replyToTicket(
     );
 
   if (!textarea) {
+
     alert(
       "Reply box not found."
     );
+
     return;
   }
 
@@ -1021,9 +1094,11 @@ async function replyToTicket(
     textarea.value.trim();
 
   if (!reply) {
+
     alert(
       "Please write a reply."
     );
+
     return;
   }
 
@@ -1052,7 +1127,6 @@ async function replyToTicket(
     alert(
       error.message
     );
-
   }
 }
 
@@ -1072,6 +1146,7 @@ function setInput(
     document.getElementById(id);
 
   if (element) {
+
     element.value =
       value || "";
   }
@@ -1161,7 +1236,6 @@ async function loadPaymentSettings() {
       message.className =
         "alert error";
     }
-
   }
 }
 
@@ -1176,7 +1250,9 @@ async function savePaymentSettings(
   event
 ) {
 
-  event.preventDefault();
+  if (event) {
+    event.preventDefault();
+  }
 
   const message =
     document.getElementById(
@@ -1189,6 +1265,7 @@ async function savePaymentSettings(
       "/api/admin/payment-settings",
       {
         method: "POST",
+
         body: JSON.stringify({
 
           bkash_number:
@@ -1259,9 +1336,89 @@ async function savePaymentSettings(
       alert(
         error.message
       );
+    }
+  }
+}
+
+
+/*
+ * =========================
+ * SERVICE MANAGEMENT
+ *
+ * UI ONLY FOR NOW
+ * Backend will be added
+ * separately after admin works.
+ * =========================
+ */
+
+function initializeServiceManager() {
+
+  const form =
+    document.getElementById(
+      "serviceForm"
+    );
+
+  if (!form) {
+    return;
+  }
+
+  form.addEventListener(
+    "submit",
+    function(event) {
+
+      event.preventDefault();
+
+      alert(
+        "Service Management backend is not connected yet. We will connect it safely in the next step."
+      );
 
     }
+  );
 
+  const cancelButton =
+    document.getElementById(
+      "serviceCancelButton"
+    );
+
+  if (cancelButton) {
+
+    cancelButton.addEventListener(
+      "click",
+      function() {
+
+        form.reset();
+
+        const id =
+          document.getElementById(
+            "serviceId"
+          );
+
+        if (id) {
+          id.value = "";
+        }
+
+        const title =
+          document.getElementById(
+            "serviceFormTitle"
+          );
+
+        if (title) {
+          title.textContent =
+            "Add New Service";
+        }
+
+        const saveButton =
+          document.getElementById(
+            "serviceSaveButton"
+          );
+
+        if (saveButton) {
+          saveButton.textContent =
+            "Add Service";
+        }
+
+      }
+    );
   }
 }
 
@@ -1274,66 +1431,67 @@ async function savePaymentSettings(
 
 document.addEventListener(
   "DOMContentLoaded",
-  async () => {
+  async function() {
 
-    const loginForm =
-      document.getElementById(
-        "adminLoginForm"
+    try {
+
+      const loginForm =
+        document.getElementById(
+          "adminLoginForm"
+        );
+
+      if (loginForm) {
+
+        loginForm.addEventListener(
+          "submit",
+          adminLogin
+        );
+      }
+
+
+      const paymentForm =
+        document.getElementById(
+          "paymentSettingsForm"
+        );
+
+      if (paymentForm) {
+
+        paymentForm.addEventListener(
+          "submit",
+          savePaymentSettings
+        );
+      }
+
+
+      initializeServiceManager();
+
+
+      const loggedIn =
+        await checkAdmin();
+
+      if (!loggedIn) {
+        return;
+      }
+
+
+      await loadStats();
+
+      await loadAdminOrders();
+
+      await loadDeposits();
+
+      await loadTickets();
+
+      await loadPaymentSettings();
+
+    } catch (error) {
+
+      console.error(
+        "Admin initialization error:",
+        error
       );
 
-    if (loginForm) {
-      loginForm.addEventListener(
-        "submit",
-        adminLogin
-      );
     }
-
-
-    const logoutButton =
-      document.getElementById(
-        "logoutBtn"
-      );
-
-    if (logoutButton) {
-      logoutButton.addEventListener(
-        "click",
-        adminLogout
-      );
-    }
-
-
-    const paymentForm =
-      document.getElementById(
-        "paymentSettingsForm"
-      );
-
-    if (paymentForm) {
-
-      paymentForm.addEventListener(
-        "submit",
-        savePaymentSettings
-      );
-
-    }
-
-
-    const loggedIn =
-      await checkAdmin();
-
-    if (!loggedIn) {
-      return;
-    }
-
-
-    await loadStats();
-
-    await loadAdminOrders();
-
-    await loadDeposits();
-
-    await loadTickets();
-
-    await loadPaymentSettings();
 
   }
 );
