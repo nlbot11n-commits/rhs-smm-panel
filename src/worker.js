@@ -254,6 +254,53 @@ export default {
 
 
     /*
+     * CUSTOMER PAYMENT SETTINGS
+     * Public information only.
+     */
+    if (
+      path === "/api/payment-settings" &&
+      method === "GET"
+    ) {
+      const rows =
+        await env.DB.prepare(
+          "SELECT key,value FROM settings WHERE key IN (?,?,?,?,?,?,?,?)"
+        )
+          .bind(
+            "bkash_number",
+            "nagad_number",
+            "bangla_qr",
+            "bank_name",
+            "bank_account_name",
+            "bank_account_number",
+            "bank_branch",
+            "bank_routing_number"
+          )
+          .all();
+
+      const settings = {
+        bkash_number: "",
+        nagad_number: "",
+        bangla_qr: "",
+        bank_name: "",
+        bank_account_name: "",
+        bank_account_number: "",
+        bank_branch: "",
+        bank_routing_number: ""
+      };
+
+      for (const row of rows.results || []) {
+        if (Object.prototype.hasOwnProperty.call(settings, row.key)) {
+          settings[row.key] = row.value || "";
+        }
+      }
+
+      return json({
+        settings
+      });
+    }
+
+
+    /*
      * CUSTOMER ORDERS - GET
      */
     if (
@@ -912,6 +959,135 @@ export default {
 
       return json({
         ok: true
+      });
+    }
+
+
+    /*
+     * ADMIN PAYMENT SETTINGS - GET
+     */
+    if (
+      path === "/api/admin/payment-settings" &&
+      method === "GET"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const rows =
+        await env.DB.prepare(
+          "SELECT key,value FROM settings WHERE key IN (?,?,?,?,?,?,?,?)"
+        )
+          .bind(
+            "bkash_number",
+            "nagad_number",
+            "bangla_qr",
+            "bank_name",
+            "bank_account_name",
+            "bank_account_number",
+            "bank_branch",
+            "bank_routing_number"
+          )
+          .all();
+
+      const settings = {
+        bkash_number: "",
+        nagad_number: "",
+        bangla_qr: "",
+        bank_name: "",
+        bank_account_name: "",
+        bank_account_number: "",
+        bank_branch: "",
+        bank_routing_number: ""
+      };
+
+      for (const row of rows.results || []) {
+        if (Object.prototype.hasOwnProperty.call(settings, row.key)) {
+          settings[row.key] = row.value || "";
+        }
+      }
+
+      return json({
+        settings
+      });
+    }
+
+
+    /*
+     * ADMIN PAYMENT SETTINGS - SAVE
+     */
+    if (
+      path === "/api/admin/payment-settings" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const settings = {
+        bkash_number: String(
+          b.bkash_number || ""
+        ).trim(),
+
+        nagad_number: String(
+          b.nagad_number || ""
+        ).trim(),
+
+        bangla_qr: String(
+          b.bangla_qr || ""
+        ).trim(),
+
+        bank_name: String(
+          b.bank_name || ""
+        ).trim(),
+
+        bank_account_name: String(
+          b.bank_account_name || ""
+        ).trim(),
+
+        bank_account_number: String(
+          b.bank_account_number || ""
+        ).trim(),
+
+        bank_branch: String(
+          b.bank_branch || ""
+        ).trim(),
+
+        bank_routing_number: String(
+          b.bank_routing_number || ""
+        ).trim()
+      };
+
+      const statements = Object.entries(settings).map(
+        ([key, value]) =>
+          env.DB.prepare(
+            "INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)"
+          ).bind(
+            key,
+            value
+          )
+      );
+
+      await env.DB.batch(statements);
+
+      return json({
+        ok: true,
+        settings
       });
     }
 
