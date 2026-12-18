@@ -1,1 +1,543 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Register — RHS SMM</title><link rel="stylesheet" href="/css/style.css"></head><body><main class="center"><form class="card form" id="registerForm"><div class="brand">RHS SMM</div><h2>Create account</h2><input id="name" placeholder="Full name" required><input id="email" type="email" placeholder="Email" required><input id="password" type="password" minlength="6" placeholder="Password (6+)" required><button class="btn">Register</button><p id="msg"></p><a href="/login.html">Already have an account?</a></form></main><script src="/js/auth.js"></script></body></html>
+<!doctype html><html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create Account — RHS SMM Panel</title>  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0,255,200,.10), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(100,80,255,.12), transparent 35%),
+        #07090d;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      font-weight: 900;
+      background: linear-gradient(135deg,#00e0a4,#00a87c);
+      color: #03140f;
+      box-shadow: 0 15px 40px rgba(0,224,164,.20);
+    }
+
+    .brand h1 {
+      font-size: 25px;
+    }
+
+    .brand p {
+      color: #89929e;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: rgba(16,20,27,.94);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 24px;
+      padding: 27px;
+      box-shadow: 0 25px 70px rgba(0,0,0,.45);
+      backdrop-filter: blur(18px);
+    }
+
+    .title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #8d96a3;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #aab2bd;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #252c35;
+      background: #0c1016;
+      color: #fff;
+      border-radius: 13px;
+      padding: 14px 15px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: #00dba1;
+      box-shadow: 0 0 0 3px rgba(0,219,161,.08);
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #68717d;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .register-btn {
+      background: linear-gradient(135deg,#00e0a4,#00b983);
+      color: #03140f;
+      margin-top: 5px;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 13px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.error {
+      background: rgba(255,75,95,.09);
+      border: 1px solid rgba(255,75,95,.20);
+      color: #ff9ba7;
+    }
+
+    .message.success {
+      background: rgba(0,224,164,.08);
+      border: 1px solid rgba(0,224,164,.20);
+      color: #71f3cb;
+    }
+
+    .verify-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .verify-screen.show {
+      display: block;
+    }
+
+    .verify-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,224,164,.10);
+      border: 1px solid rgba(0,224,164,.22);
+      font-size: 34px;
+    }
+
+    .verify-screen h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .verify-screen p {
+      color: #9099a5;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .email-highlight {
+      color: #00dfa4;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .tip {
+      padding: 14px;
+      border-radius: 13px;
+      background: #0c1016;
+      border: 1px solid rgba(255,255,255,.06);
+      text-align: left;
+      color: #8f98a4;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 17px;
+    }
+
+    .login-btn {
+      background: #171d25;
+      color: #00dfa4;
+      border: 1px solid rgba(0,223,164,.15);
+    }
+
+    .bottom {
+      text-align: center;
+      margin-top: 20px;
+      color: #727b87;
+      font-size: 12px;
+    }
+
+    .bottom a {
+      color: #00dca2;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .security {
+      margin-top: 20px;
+      padding-top: 17px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      text-align: center;
+      color: #69727d;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media(max-width:480px) {
+      .card {
+        padding: 22px;
+        border-radius: 21px;
+      }
+    }
+  </style></head><body><div class="container">  <div class="brand">
+    <div class="logo">R</div>
+    <h1>RHS SMM Panel</h1>
+    <p>Professional social media services</p>
+  </div>  <div class="card"><!-- REGISTER FORM -->
+
+<div id="registerSection">
+
+  <div class="title">Create your account</div>
+
+  <div class="subtitle">
+    Register with your real email address. Email verification is required
+    before you can use the panel.
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <form id="registerForm">
+
+    <div class="field">
+      <label for="name">FULL NAME</label>
+      <input
+        id="name"
+        type="text"
+        autocomplete="name"
+        placeholder="Enter your full name"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="email">EMAIL ADDRESS</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        placeholder="Enter your Gmail or email"
+        required
+      >
+      <div class="hint">
+        Use an email address you can access.
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password">PASSWORD</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Create a password"
+        minlength="6"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">CONFIRM PASSWORD</label>
+      <input
+        id="confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        placeholder="Enter password again"
+        minlength="6"
+        required
+      >
+    </div>
+
+    <button
+      id="registerBtn"
+      class="register-btn"
+      type="submit"
+    >
+      Create Account
+    </button>
+
+  </form>
+
+  <div class="security">
+    By creating an account, you agree to use the panel responsibly.
+    Your email is used for verification, password recovery and
+    important account notifications.
+  </div>
+
+</div>
+
+
+<!-- EMAIL VERIFICATION SCREEN -->
+
+<div id="verifyScreen" class="verify-screen">
+
+  <div class="verify-icon">✉</div>
+
+  <h2>Check your email</h2>
+
+  <p>
+    Your account has been created successfully.
+    We sent a verification link to:
+    <br><br>
+    <span id="registeredEmail" class="email-highlight"></span>
+  </p>
+
+  <div class="tip">
+    <strong>What to do next?</strong><br>
+    Open your email inbox and click the verification button.
+    After your email is verified, return here and log in normally.
+    <br><br>
+    If you don't see the email, check your <strong>Spam</strong> or
+    <strong>Promotions</strong> folder.
+  </div>
+
+  <button
+    id="resendBtn"
+    class="login-btn"
+    type="button"
+  >
+    Resend Verification Email
+  </button>
+
+</div>
+
+  </div>  <div class="bottom">
+    Already have an account?
+    <a href="login.html">Login</a>
+  </div></div><script>
+
+  const registerForm = document.getElementById("registerForm");
+  const registerBtn = document.getElementById("registerBtn");
+
+  const message = document.getElementById("message");
+
+  const registerSection = document.getElementById("registerSection");
+  const verifyScreen = document.getElementById("verifyScreen");
+
+  const registeredEmail = document.getElementById("registeredEmail");
+  const resendBtn = document.getElementById("resendBtn");
+
+  let lastRegisteredEmail = "";
+
+
+  function showMessage(text, type = "error") {
+    message.textContent = text;
+    message.className = "message show " + type;
+  }
+
+
+  registerForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    message.className = "message";
+    message.textContent = "";
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword =
+      document.getElementById("confirmPassword").value;
+
+
+    if (!name || !email || !password || !confirmPassword) {
+      showMessage("Please complete all fields.");
+      return;
+    }
+
+
+    if (password.length < 6) {
+      showMessage("Password must be at least 6 characters.");
+      return;
+    }
+
+
+    if (password !== confirmPassword) {
+      showMessage("Passwords do not match.");
+      return;
+    }
+
+
+    registerBtn.disabled = true;
+    registerBtn.textContent = "Creating Account...";
+
+
+    try {
+
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password
+        })
+      });
+
+
+      const data = await response.json().catch(() => ({}));
+
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Registration failed."
+        );
+      }
+
+
+      lastRegisteredEmail = email;
+
+      registeredEmail.textContent = email;
+
+      registerSection.style.display = "none";
+      verifyScreen.classList.add("show");
+
+
+    } catch (error) {
+
+      showMessage(
+        error.message || "Unable to create account."
+      );
+
+    } finally {
+
+      registerBtn.disabled = false;
+      registerBtn.textContent = "Create Account";
+
+    }
+
+  });
+
+
+  resendBtn.addEventListener("click", async () => {
+
+    if (!lastRegisteredEmail) {
+      return;
+    }
+
+    resendBtn.disabled = true;
+    resendBtn.textContent = "Sending...";
+
+
+    try {
+
+      const response = await fetch(
+        "/api/auth/resend-verification",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: lastRegisteredEmail
+          })
+        }
+      );
+
+
+      const data = await response.json().catch(() => ({}));
+
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Could not resend email."
+        );
+      }
+
+
+      resendBtn.textContent = "Email Sent ✓";
+
+
+      setTimeout(() => {
+        resendBtn.textContent =
+          "Resend Verification Email";
+        resendBtn.disabled = false;
+      }, 3000);
+
+
+    } catch (error) {
+
+      resendBtn.disabled = false;
+      resendBtn.textContent =
+        "Resend Verification Email";
+
+      alert(
+        error.message ||
+        "Could not resend verification email."
+      );
+
+    }
+
+  });
+
+</script></body>
+</html>
