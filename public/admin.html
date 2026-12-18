@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+
   <meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -9,33 +10,32 @@
 
   <title>RHS SMM Admin</title>
 
-  <link rel="stylesheet" href="/css/style.css">
+  <link
+    rel="stylesheet"
+    href="/css/style.css"
+  >
 
   <style>
-    /* =========================
-       ADMIN MODERN ADDITIONS
-       ========================= */
-
     .admin-section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
     }
 
     .admin-section-header h2 {
-      margin: 0;
+      margin:0;
     }
 
     .admin-section-header p {
-      margin: 6px 0 0;
-      opacity: .75;
+      margin:6px 0 0;
+      opacity:.75;
     }
 
     .service-manager {
-      margin-top: 25px;
+      margin-top:25px;
     }
 
     .service-form-card {
@@ -46,52 +46,51 @@
           rgba(255,255,255,.02)
         );
 
-      border: 1px solid rgba(214,179,106,.18);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 25px;
+      border:1px solid rgba(214,179,106,.18);
+      border-radius:18px;
+      padding:22px;
+      margin-bottom:25px;
     }
 
     .service-form-grid {
-      display: grid;
+      display:grid;
       grid-template-columns:
         repeat(
           auto-fit,
-          minmax(220px, 1fr)
+          minmax(220px,1fr)
         );
-
-      gap: 15px;
+      gap:15px;
     }
 
     .service-form-grid .full {
-      grid-column: 1 / -1;
+      grid-column:1 / -1;
     }
 
     .service-form-card input,
     .service-form-card select,
     .service-form-card textarea {
-      width: 100%;
-      box-sizing: border-box;
+      width:100%;
+      box-sizing:border-box;
     }
 
     .service-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:18px;
     }
 
     .service-cancel-btn {
-      display: none;
+      display:none;
     }
 
     .service-list {
-      display: grid;
-      gap: 15px;
+      display:grid;
+      gap:15px;
     }
 
     .service-item {
-      border: 1px solid rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.08);
       background:
         linear-gradient(
           145deg,
@@ -99,122 +98,121 @@
           rgba(255,255,255,.018)
         );
 
-      border-radius: 18px;
-      padding: 20px;
+      border-radius:18px;
+      padding:20px;
     }
 
     .service-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 15px;
-      flex-wrap: wrap;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:15px;
+      flex-wrap:wrap;
     }
 
     .service-item h3 {
-      margin: 0 0 6px;
+      margin:0 0 6px;
     }
 
     .service-category {
-      font-size: 12px;
-      opacity: .7;
-      text-transform: uppercase;
-      letter-spacing: .08em;
+      font-size:12px;
+      opacity:.7;
+      text-transform:uppercase;
+      letter-spacing:.08em;
     }
 
     .service-description {
-      margin: 12px 0;
-      opacity: .78;
-      line-height: 1.6;
+      margin:12px 0;
+      opacity:.78;
+      line-height:1.6;
     }
 
     .service-meta {
-      display: grid;
+      display:grid;
       grid-template-columns:
         repeat(
           auto-fit,
-          minmax(120px, 1fr)
+          minmax(120px,1fr)
         );
-
-      gap: 10px;
-      margin-top: 15px;
+      gap:10px;
+      margin-top:15px;
     }
 
     .service-meta-box {
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,.035);
-      border: 1px solid rgba(255,255,255,.06);
+      padding:12px;
+      border-radius:12px;
+      background:rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.06);
     }
 
     .service-meta-box span {
-      display: block;
-      font-size: 11px;
-      opacity: .6;
-      margin-bottom: 4px;
-      text-transform: uppercase;
+      display:block;
+      font-size:11px;
+      opacity:.6;
+      margin-bottom:4px;
+      text-transform:uppercase;
     }
 
     .service-meta-box strong {
-      font-size: 14px;
+      font-size:14px;
     }
 
     .service-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:7px 11px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
     }
 
     .service-status.active {
-      background: rgba(60,180,110,.12);
-      color: #63d391;
-      border: 1px solid rgba(60,180,110,.2);
+      background:rgba(60,180,110,.12);
+      color:#63d391;
+      border:1px solid rgba(60,180,110,.2);
     }
 
     .service-status.inactive {
-      background: rgba(220,80,80,.1);
-      color: #ff8585;
-      border: 1px solid rgba(220,80,80,.18);
+      background:rgba(220,80,80,.1);
+      color:#ff8585;
+      border:1px solid rgba(220,80,80,.18);
     }
 
     .service-item-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 18px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:18px;
     }
 
     .service-item-actions button {
-      cursor: pointer;
+      cursor:pointer;
     }
 
     .service-message {
-      margin-top: 15px;
+      margin-top:15px;
     }
 
     .service-empty {
-      padding: 25px;
-      text-align: center;
-      opacity: .7;
-      border: 1px dashed rgba(255,255,255,.12);
-      border-radius: 15px;
+      padding:25px;
+      text-align:center;
+      opacity:.7;
+      border:1px dashed rgba(255,255,255,.12);
+      border-radius:15px;
     }
 
-    @media (max-width: 600px) {
+    @media(max-width:600px) {
       .service-form-card {
-        padding: 16px;
+        padding:16px;
       }
 
       .service-item {
-        padding: 16px;
+        padding:16px;
       }
 
       .service-meta {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns:1fr 1fr;
       }
     }
   </style>
@@ -223,6 +221,7 @@
 <body>
 
 <nav class="nav">
+
   <div class="nav-inner">
 
     <div
@@ -233,21 +232,31 @@
     </div>
 
     <div class="nav-links">
-      <a href="/">Home</a>
-      <a href="/dashboard.html">Customer Panel</a>
+
+      <a href="/">
+        Home
+      </a>
+
+      <a href="/dashboard.html">
+        Customer Panel
+      </a>
+
       <a
         href="#"
         onclick="adminLogout();return false;"
       >
         Logout
       </a>
+
     </div>
 
   </div>
+
 </nav>
 
 
 <main class="container">
+
 
   <!-- =========================
        ADMIN LOGIN
@@ -259,62 +268,62 @@
     style="margin:40px auto;"
   >
 
-    <h1>Admin Login</h1>
+    <h1>
+      Admin Login
+    </h1>
 
     <p style="margin-bottom:20px;">
       Login to manage the RHS SMM Panel.
     </p>
 
-    <form id="adminLoginForm">
 
-      <div class="form-group">
+    <div class="form-group">
 
-        <label for="adminEmail">
-          Email
-        </label>
+      <label for="adminEmail">
+        Email
+      </label>
 
-        <input
-          type="email"
-          id="adminEmail"
-          placeholder="Admin email"
-          autocomplete="email"
-          required
-        >
-
-      </div>
-
-
-      <div class="form-group">
-
-        <label for="adminPassword">
-          Password
-        </label>
-
-        <input
-          type="password"
-          id="adminPassword"
-          placeholder="Admin password"
-          autocomplete="current-password"
-          required
-        >
-
-      </div>
-
-
-      <button
-        class="btn"
-        type="submit"
+      <input
+        type="email"
+        id="adminEmail"
+        placeholder="Admin email"
+        autocomplete="email"
+        required
       >
-        Login
-      </button>
+
+    </div>
 
 
-      <div
-        id="adminLoginMessage"
-        style="margin-top:15px;"
-      ></div>
+    <div class="form-group">
 
-    </form>
+      <label for="adminPassword">
+        Password
+      </label>
+
+      <input
+        type="password"
+        id="adminPassword"
+        placeholder="Admin password"
+        autocomplete="current-password"
+        required
+      >
+
+    </div>
+
+
+    <button
+      class="btn"
+      type="button"
+      onclick="adminLogin()"
+    >
+      Login
+    </button>
+
+
+    <div
+      id="adminLoginMessage"
+      style="margin-top:15px;"
+    ></div>
 
   </section>
 
@@ -328,67 +337,92 @@
     style="display:none;"
   >
 
-    <h1>Admin Dashboard</h1>
+    <h1>
+      Admin Dashboard
+    </h1>
 
 
-    <!-- =========================
-         STATISTICS
-         ========================= -->
+    <!-- STATISTICS -->
 
     <div class="grid">
 
       <div class="panel">
-        <p>Total Users</p>
+
+        <p>
+          Total Users
+        </p>
+
         <div
           class="stat"
           id="users"
         >
           0
         </div>
+
       </div>
 
 
       <div class="panel">
-        <p>Total Orders</p>
+
+        <p>
+          Total Orders
+        </p>
+
         <div
           class="stat"
           id="orders"
         >
           0
         </div>
+
       </div>
 
 
       <div class="panel">
-        <p>Pending Orders</p>
+
+        <p>
+          Pending Orders
+        </p>
+
         <div
           class="stat"
           id="pendingOrders"
         >
           0
         </div>
+
       </div>
 
 
       <div class="panel">
-        <p>Pending Deposits</p>
+
+        <p>
+          Pending Deposits
+        </p>
+
         <div
           class="stat"
           id="pendingDeposits"
         >
           0
         </div>
+
       </div>
 
 
       <div class="panel">
-        <p>Open Tickets</p>
+
+        <p>
+          Open Tickets
+        </p>
+
         <div
           class="stat"
           id="openTickets"
         >
           0
         </div>
+
       </div>
 
     </div>
@@ -405,6 +439,7 @@
       <div class="admin-section-header">
 
         <div>
+
           <h2>
             Service Management
           </h2>
@@ -413,6 +448,7 @@
             Add, edit and control the services
             customers see on the New Order page.
           </p>
+
         </div>
 
       </div>
@@ -427,9 +463,8 @@
         </h3>
 
         <p style="opacity:.7;">
-          Changes are saved to the database
-          and automatically appear on the
-          customer New Order page.
+          Changes will be stored in the database
+          and will appear on the customer New Order page.
         </p>
 
 
@@ -443,6 +478,7 @@
 
 
           <div class="service-form-grid">
+
 
             <div class="form-group">
 
@@ -600,7 +636,7 @@
       </div>
 
 
-      <!-- SERVICE LIST -->
+      <!-- EXISTING SERVICES -->
 
       <div>
 
@@ -608,13 +644,14 @@
           Existing Services
         </h3>
 
+
         <div
           id="adminServices"
           class="service-list"
         >
 
           <div class="service-empty">
-            Loading services...
+            Services will appear here.
           </div>
 
         </div>
@@ -644,6 +681,7 @@
 
 
       <form id="paymentSettingsForm">
+
 
         <h3 style="margin-top:20px;">
           Mobile Financial Services
@@ -811,6 +849,7 @@
         Customer Deposits
       </h2>
 
+
       <div id="deposits">
 
         <p>
@@ -835,6 +874,7 @@
         Customer Orders
       </h2>
 
+
       <div id="adminOrders">
 
         <p>
@@ -858,6 +898,7 @@
       <h2>
         Support Tickets
       </h2>
+
 
       <div id="adminTickets">
 
