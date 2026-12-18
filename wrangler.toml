@@ -1,0 +1,11 @@
+name = "rhs-smm-panel"
+main = "src/worker.js"
+compatibility_date = "2026-12-18"
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rhs-smm-panel-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
