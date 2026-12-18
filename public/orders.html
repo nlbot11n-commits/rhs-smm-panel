@@ -5,14 +5,362 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>Orders — RHS SMM</title>
+  <title>My Orders — RHS SMM</title>
 
   <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    /* =========================
+       MODERN ORDERS PAGE
+    ========================= */
+
+    .orders-header {
+      margin-bottom: 22px;
+    }
+
+    .orders-header h1 {
+      margin-bottom: 6px;
+    }
+
+    .orders-header p {
+      margin: 0;
+      opacity: 0.65;
+    }
+
+    .orders-wrapper {
+      display: grid;
+      gap: 16px;
+    }
+
+    .order-card {
+      position: relative;
+      overflow: hidden;
+
+      background: rgba(255, 255, 255, 0.96);
+
+      border: 1px solid rgba(0, 0, 0, 0.07);
+
+      border-radius: 18px;
+
+      padding: 18px;
+
+      box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.06);
+
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-2px);
+
+      box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.09);
+    }
+
+    .order-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+
+      gap: 12px;
+
+      margin-bottom: 18px;
+    }
+
+    .order-id-label {
+      font-size: 12px;
+
+      opacity: 0.55;
+
+      margin-bottom: 4px;
+    }
+
+    .order-id {
+      font-size: 15px;
+
+      font-weight: 700;
+
+      word-break: break-all;
+    }
+
+    .order-service {
+      font-size: 17px;
+
+      font-weight: 700;
+
+      margin-top: 3px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+
+      align-items: center;
+
+      padding: 6px 10px;
+
+      border-radius: 999px;
+
+      font-size: 12px;
+
+      font-weight: 700;
+
+      white-space: nowrap;
+
+      background: #eef2f7;
+
+      color: #475569;
+    }
+
+    .status-badge.processing {
+      background: #fff4d6;
+      color: #946200;
+    }
+
+    .status-badge.completed {
+      background: #e5f8ed;
+      color: #137333;
+    }
+
+    .status-badge.pending {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .status-badge.cancelled {
+      background: #feecec;
+      color: #c62828;
+    }
+
+    .order-grid {
+      display: grid;
+
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+      gap: 10px;
+
+      margin-bottom: 16px;
+    }
+
+    .order-info {
+      padding: 12px;
+
+      border-radius: 12px;
+
+      background: #f7f8fa;
+    }
+
+    .order-info-label {
+      display: block;
+
+      font-size: 11px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 0.04em;
+
+      opacity: 0.55;
+
+      margin-bottom: 4px;
+    }
+
+    .order-info-value {
+      font-size: 14px;
+
+      font-weight: 700;
+    }
+
+    .order-link-box {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      padding: 12px 14px;
+
+      border-radius: 13px;
+
+      background: #f7f8fa;
+
+      margin-bottom: 14px;
+    }
+
+    .order-link-text {
+      min-width: 0;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+      white-space: nowrap;
+
+      font-size: 13px;
+
+      opacity: 0.75;
+    }
+
+    .open-link {
+      flex-shrink: 0;
+
+      text-decoration: none;
+
+      font-size: 13px;
+
+      font-weight: 700;
+
+      padding: 7px 11px;
+
+      border-radius: 9px;
+
+      background: #0b3b35;
+
+      color: white;
+
+      transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .open-link:hover {
+      opacity: 0.88;
+
+      transform: translateY(-1px);
+    }
+
+    .order-footer {
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 10px;
+
+      padding-top: 12px;
+
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .order-date {
+      font-size: 12px;
+
+      opacity: 0.55;
+    }
+
+    .order-amount {
+      font-size: 17px;
+
+      font-weight: 800;
+    }
+
+    .empty-orders {
+      text-align: center;
+
+      padding: 45px 20px;
+
+      border-radius: 18px;
+
+      background: rgba(255, 255, 255, 0.96);
+
+      border: 1px solid rgba(0, 0, 0, 0.07);
+
+      box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-orders-icon {
+      width: 54px;
+
+      height: 54px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      margin: 0 auto 14px;
+
+      border-radius: 16px;
+
+      background: #eef5f3;
+
+      font-size: 24px;
+    }
+
+    .empty-orders h3 {
+      margin: 0 0 6px;
+    }
+
+    .empty-orders p {
+      margin: 0;
+
+      opacity: 0.6;
+
+      font-size: 14px;
+    }
+
+    .error {
+      padding: 16px;
+
+      border-radius: 14px;
+
+      background: #fff1f1;
+
+      color: #b42318;
+
+      border: 1px solid #ffd5d5;
+    }
+
+    @media (max-width: 600px) {
+
+      .order-card {
+        padding: 15px;
+      }
+
+      .order-top {
+        flex-direction: column;
+      }
+
+      .status-badge {
+        align-self: flex-start;
+      }
+
+      .order-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .order-link-box {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .open-link {
+        width: 100%;
+
+        text-align: center;
+      }
+
+      .order-footer {
+        align-items: flex-start;
+
+        flex-direction: column;
+      }
+
+    }
+  </style>
+
 </head>
 
 <body>
 
   <nav>
+
     <b>RHS SMM</b>
 
     <div>
@@ -21,13 +369,24 @@
       <a href="/orders.html">Orders</a>
       <a href="/funds.html">Funds</a>
     </div>
+
   </nav>
+
 
   <main class="container">
 
-    <h1>My Orders</h1>
+    <div class="orders-header">
 
-    <div id="ordersList">
+      <h1>My Orders</h1>
+
+      <p>
+        Track your orders, status and delivery details.
+      </p>
+
+    </div>
+
+
+    <div id="ordersList" class="orders-wrapper">
 
       <div class="card">
         Loading orders...
@@ -37,7 +396,260 @@
 
   </main>
 
+
   <script src="/js/app.js"></script>
+
+
+  <script>
+
+    /*
+      We only transform the existing order data
+      into a modern card design.
+
+      No API or backend changes.
+    */
+
+    function modernizeOrders() {
+
+      const container =
+        document.getElementById("ordersList");
+
+      if (!container) return;
+
+      const cards =
+        container.querySelectorAll(".card");
+
+      if (!cards.length) return;
+
+      cards.forEach(card => {
+
+        const text =
+          card.innerHTML;
+
+        if (
+          text.includes("Order #") &&
+          !card.classList.contains("order-card")
+        ) {
+
+          const orderId =
+            card.querySelector("h3")
+              ?.textContent
+              ?.replace("Order #", "")
+              ?.trim() || "";
+
+          const paragraphs =
+            [...card.querySelectorAll("p")];
+
+          let service = "";
+          let quantity = "";
+          let charge = "";
+          let status = "";
+          let date = "";
+          let link = "";
+
+          paragraphs.forEach(p => {
+
+            const value =
+              p.textContent.trim();
+
+            if (
+              value.startsWith("Service:")
+            ) {
+              service =
+                value.replace(
+                  "Service:",
+                  ""
+                ).trim();
+            }
+
+            if (
+              value.startsWith("Quantity:")
+            ) {
+              quantity =
+                value.replace(
+                  "Quantity:",
+                  ""
+                ).trim();
+            }
+
+            if (
+              value.startsWith("Charge:")
+            ) {
+              charge =
+                value.replace(
+                  "Charge:",
+                  ""
+                ).trim();
+            }
+
+            if (
+              value.startsWith("Status:")
+            ) {
+              status =
+                value.replace(
+                  "Status:",
+                  ""
+                ).trim();
+            }
+
+            if (
+              !value.startsWith("Service:") &&
+              !value.startsWith("Quantity:") &&
+              !value.startsWith("Charge:") &&
+              !value.startsWith("Status:") &&
+              value.match(/\d{4}-\d{2}/)
+            ) {
+              date = value;
+            }
+
+          });
+
+          const linkElement =
+            card.querySelector("a");
+
+          if (linkElement) {
+            link =
+              linkElement.href || "";
+          }
+
+          const statusClass =
+            status
+              .toLowerCase()
+              .replace(/\s+/g, "-");
+
+          card.className =
+            "order-card";
+
+          card.innerHTML = `
+
+            <div class="order-top">
+
+              <div>
+
+                <div class="order-id-label">
+                  ORDER ID
+                </div>
+
+                <div class="order-id">
+                  #${escapeHtml(orderId)}
+                </div>
+
+                <div class="order-service">
+                  ${escapeHtml(service)}
+                </div>
+
+              </div>
+
+              <span class="status-badge ${escapeHtml(statusClass)}">
+                ${escapeHtml(
+                  status || "Pending"
+                )}
+              </span>
+
+            </div>
+
+
+            <div class="order-grid">
+
+              <div class="order-info">
+
+                <span class="order-info-label">
+                  Quantity
+                </span>
+
+                <span class="order-info-value">
+                  ${escapeHtml(quantity)}
+                </span>
+
+              </div>
+
+
+              <div class="order-info">
+
+                <span class="order-info-label">
+                  Amount
+                </span>
+
+                <span class="order-info-value">
+                  ${escapeHtml(charge)}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            ${
+              link
+                ? `
+                  <div class="order-link-box">
+
+                    <div
+                      class="order-link-text"
+                      title="${escapeHtml(link)}"
+                    >
+                      ${escapeHtml(link)}
+                    </div>
+
+                    <a
+                      class="open-link"
+                      href="${escapeHtml(link)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open Link
+                    </a>
+
+                  </div>
+                `
+                : ""
+            }
+
+
+            <div class="order-footer">
+
+              <div class="order-date">
+                ${escapeHtml(date)}
+              </div>
+
+              <div class="order-amount">
+                ${escapeHtml(charge)}
+              </div>
+
+            </div>
+
+          `;
+
+        }
+
+      });
+
+    }
+
+
+    /*
+      app.js loads the orders asynchronously,
+      so check for the cards for a few seconds.
+    */
+
+    let orderDesignChecks = 0;
+
+    const orderDesignTimer =
+      setInterval(() => {
+
+        modernizeOrders();
+
+        orderDesignChecks++;
+
+        if (orderDesignChecks >= 30) {
+          clearInterval(
+            orderDesignTimer
+          );
+        }
+
+      }, 300);
+
+  </script>
 
 </body>
 
