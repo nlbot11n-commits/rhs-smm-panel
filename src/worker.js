@@ -2800,12 +2800,6 @@ export default {
         )
         .run();
 
-      /*
-       * Send completion email only when
-       * order becomes completed for the
-       * first time.
-       */
-
       if (
         status === "completed" &&
         oldStatus !== "completed" &&
@@ -2908,10 +2902,6 @@ export default {
             `
           });
 
-        /*
-         * Email failure does not cancel
-         * or reverse the order status.
-         */
         await sendBrevoEmail(
           env,
           {
@@ -3330,9 +3320,6 @@ export default {
             )
         ]);
 
-        /*
-         * Get updated balance for receipt.
-         */
         const updatedUser =
           await env.DB.prepare(`
             SELECT
@@ -3451,10 +3438,6 @@ export default {
               `
             });
 
-          /*
-           * Email failure does not undo
-           * the approved deposit.
-           */
           await sendBrevoEmail(
             env,
             {
@@ -3496,9 +3479,25 @@ export default {
      * =========================================
      */
 
-    return env.ASSETS.fetch(
-      request
-    );
+    try {
+      return await env.ASSETS.fetch(request);
+    } catch (error) {
+      console.error(
+        "Static asset error:",
+        error
+      );
+
+      return new Response(
+        "Static asset could not be loaded.",
+        {
+          status: 500,
+          headers: {
+            "content-type":
+              "text/plain; charset=utf-8"
+          }
+        }
+      );
+    }
   }
 };
 
