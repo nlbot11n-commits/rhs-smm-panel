@@ -8,7 +8,7 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
 
-  <meta name="theme-color" content="#0b3b35">
+  <meta name="theme-color" content="#071412">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,6 +19,10 @@
   <title>Orders — RHS SMM Panel</title>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     html {
       background: #071412;
     }
@@ -26,173 +30,558 @@
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: 88px;
+      margin: 0;
+      padding: 0 0 104px;
+      overflow-x: hidden;
+
       background:
         radial-gradient(
-          circle at top,
-          rgba(11, 59, 53, 0.55),
-          transparent 40%
+          circle at 88% -5%,
+          rgba(214,179,106,0.12),
+          transparent 27%
+        ),
+        radial-gradient(
+          circle at 0% 15%,
+          rgba(11,59,53,0.55),
+          transparent 36%
         ),
         #071412;
-      color: #ffffff;
+
+      color: #fff;
+      font-family: Arial, sans-serif;
     }
+
+    button {
+      font: inherit;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
 
     .app-header {
       position: sticky;
       top: 0;
       z-index: 50;
+
       padding:
-        max(14px, env(safe-area-inset-top))
-        18px
-        14px;
-      background: rgba(7, 20, 18, 0.88);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(18px);
+        max(12px, env(safe-area-inset-top))
+        17px
+        12px;
+
+      background: rgba(7,20,18,0.82);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
     }
 
     .header-inner {
       max-width: 900px;
       margin: auto;
+
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand-mini {
       display: flex;
       align-items: center;
       gap: 11px;
+      min-width: 0;
     }
 
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
+      position: relative;
+
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0b3b35;
-      color: #d6b36a;
-      font-size: 13px;
-      font-weight: 800;
+
+      overflow: hidden;
+
+      border-radius: 15px 8px 15px 8px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #154d45,
+          #0b3b35 55%,
+          #092b27
+        );
+
+      color: #e4c681;
+
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        0 8px 22px rgba(0,0,0,0.25);
+    }
+
+    .brand-icon::before {
+      content: "";
+
+      position: absolute;
+
+      width: 23px;
+      height: 23px;
+
+      border: 1px solid rgba(214,179,106,0.30);
+      border-radius: 50%;
+
+      transform: rotate(25deg);
+    }
+
+    .brand-icon::after {
+      content: "";
+
+      position: absolute;
+
+      width: 5px;
+      height: 5px;
+
+      right: 6px;
+      top: 6px;
+
+      border-radius: 50%;
+
+      background: #d6b36a;
+
+      box-shadow:
+        0 0 12px rgba(214,179,106,0.7);
+    }
+
+    .brand-text {
+      min-width: 0;
     }
 
     .brand-text strong {
       display: block;
-      font-size: 15px;
+
+      font-size: 14px;
+
+      white-space: nowrap;
     }
 
     .brand-text span {
       display: block;
-      margin-top: 2px;
-      color: rgba(255, 255, 255, 0.45);
+
+      margin-top: 3px;
+
+      color: rgba(255,255,255,0.42);
       font-size: 10px;
     }
 
     .logout-top {
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.06);
-      color: #ffffff;
-      padding: 9px 13px;
-      border-radius: 11px;
+      min-height: 38px;
+
+      padding: 0 13px;
+
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px;
+
+      background: rgba(255,255,255,0.055);
+      color: rgba(255,255,255,0.82);
+
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
+
+      font-size: 11px;
+      font-weight: 800;
+
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease;
     }
+
+    .logout-top:active {
+      transform: scale(0.95);
+    }
+
+    /* =========================
+       PAGE
+    ========================= */
 
     .orders-wrap {
       width: 100%;
       max-width: 900px;
+
       margin: auto;
-      padding: 25px 18px 30px;
+
+      padding: 22px 17px 28px;
     }
 
     .page-heading {
-      margin-bottom: 20px;
+      position: relative;
+
+      margin: 4px 2px 20px;
+      padding-left: 14px;
+    }
+
+    .page-heading::before {
+      content: "";
+
+      position: absolute;
+
+      left: 0;
+      top: 4px;
+      bottom: 3px;
+
+      width: 3px;
+
+      border-radius: 10px;
+
+      background:
+        linear-gradient(
+          to bottom,
+          #d6b36a,
+          rgba(214,179,106,0.15)
+        );
     }
 
     .page-heading small {
-      color: rgba(255, 255, 255, 0.45);
-      font-size: 12px;
+      display: block;
+
+      color: #d6b36a;
+
+      font-size: 10px;
+      font-weight: 800;
+
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
     }
 
     .page-heading h1 {
-      margin-top: 5px;
-      font-size: 28px;
+      margin: 5px 0 0;
+
+      font-size: clamp(27px, 7vw, 35px);
+      line-height: 1.08;
+
+      letter-spacing: -0.8px;
     }
 
+    .page-heading p {
+      margin: 8px 0 0;
+
+      color: rgba(255,255,255,0.43);
+
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    /* =========================
+       ORDERS CONTAINER
+    ========================= */
+
     .orders-card {
-      padding: 18px;
-      border-radius: 23px;
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+
+      padding: 16px;
+
+      border-radius: 26px;
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,0.075),
+          rgba(255,255,255,0.035)
+        );
+
+      border: 1px solid rgba(255,255,255,0.085);
+
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+
+      animation: cardIn 0.55s ease both;
+    }
+
+    .orders-card::before {
+      content: "";
+
+      position: absolute;
+
+      width: 170px;
+      height: 170px;
+
+      right: -90px;
+      top: -90px;
+
+      border-radius: 50%;
+
+      border: 1px solid rgba(214,179,106,0.12);
+
+      box-shadow:
+        0 0 0 18px rgba(214,179,106,0.025),
+        0 0 0 38px rgba(214,179,106,0.015);
+
+      pointer-events: none;
+    }
+
+    .orders-card::after {
+      content: "";
+
+      position: absolute;
+
+      width: 150px;
+      height: 150px;
+
+      left: -75px;
+      bottom: -90px;
+
+      border-radius: 40%;
+
+      background: rgba(11,59,53,0.15);
+
+      transform: rotate(25deg);
+
+      pointer-events: none;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     #ordersList {
+      position: relative;
+      z-index: 2;
+
       width: 100%;
+      min-height: 70px;
     }
 
     #ordersList:empty::after {
       content: "Loading your orders...";
+
       display: block;
-      padding: 30px 10px;
+
+      padding: 36px 10px;
+
       text-align: center;
-      color: rgba(255, 255, 255, 0.45);
-      font-size: 13px;
+
+      color: rgba(255,255,255,0.42);
+
+      font-size: 12px;
     }
+
+    /*
+      These styles are intentionally generic so they
+      can improve cards generated by app.js without
+      changing its JavaScript.
+    */
+
+    #ordersList > * {
+      animation: orderIn 0.4s ease both;
+    }
+
+    @keyframes orderIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #ordersList a {
+      color: #d6b36a;
+    }
+
+    /* =========================
+       BOTTOM NAV
+    ========================= */
 
     .bottom-nav {
       position: fixed;
+
       left: 0;
       right: 0;
       bottom: 0;
+
       z-index: 100;
+
       padding:
-        8px
-        12px
+        7px
+        10px
         max(8px, env(safe-area-inset-bottom));
-      background: rgba(7, 20, 18, 0.94);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
+
+      background: rgba(7,20,18,0.91);
+
+      border-top: 1px solid rgba(255,255,255,0.075);
+
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+
+      box-shadow:
+        0 -10px 35px rgba(0,0,0,0.16);
     }
 
     .bottom-nav-inner {
       max-width: 650px;
+
       margin: auto;
+
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+
+      grid-template-columns:
+        repeat(5, 1fr);
+
+      gap: 5px;
     }
 
     .bottom-nav a {
-      min-height: 54px;
+      position: relative;
+
+      min-height: 56px;
+
       display: flex;
+
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      color: rgba(255, 255, 255, 0.48);
+
+      gap: 5px;
+
+      color: rgba(255,255,255,0.43);
+
       text-decoration: none;
-      border-radius: 13px;
+
+      border-radius: 16px;
+
       font-size: 9px;
-      font-weight: 700;
+      font-weight: 800;
+
+      transition:
+        color 0.2s ease,
+        transform 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .bottom-nav a:active {
+      transform: scale(0.92);
     }
 
     .bottom-nav a.active {
       color: #d6b36a;
-      background: rgba(214, 179, 106, 0.08);
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(214,179,106,0.12),
+          rgba(214,179,106,0.045)
+        );
+    }
+
+    .bottom-nav a.active::before {
+      content: "";
+
+      position: absolute;
+
+      top: -1px;
+      left: 50%;
+
+      width: 22px;
+      height: 3px;
+
+      transform: translateX(-50%);
+
+      border-radius: 0 0 8px 8px;
+
+      background: #d6b36a;
+
+      box-shadow:
+        0 0 12px rgba(214,179,106,0.35);
     }
 
     .nav-icon {
-      font-size: 16px;
+      width: 27px;
+      height: 27px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border: 1px solid rgba(255,255,255,0.07);
+
+      border-radius: 9px 5px 9px 5px;
+
+      background: rgba(255,255,255,0.035);
+
+      font-size: 14px;
       line-height: 1;
+
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .bottom-nav a.active .nav-icon {
+      border-color: rgba(214,179,106,0.18);
+
+      background: rgba(214,179,106,0.09);
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (min-width: 700px) {
+      .orders-wrap {
+        padding-top: 30px;
+      }
+
+      .orders-card {
+        padding: 22px;
+      }
     }
 
     @media (max-width: 600px) {
       .orders-card {
         padding: 13px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .orders-wrap {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .brand-text strong {
+        font-size: 13px;
+      }
+
+      .logout-top {
+        padding: 0 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
       }
     }
   </style>
@@ -204,12 +593,16 @@
     <div class="header-inner">
 
       <div class="brand-mini">
-        <div class="brand-icon">RHS</div>
+
+        <div class="brand-icon">
+          RHS
+        </div>
 
         <div class="brand-text">
           <strong>RHS SMM Panel</strong>
           <span>Order History</span>
         </div>
+
       </div>
 
       <button
@@ -223,12 +616,25 @@
     </div>
   </header>
 
+
   <main class="orders-wrap">
 
     <section class="page-heading">
-      <small>Account Activity</small>
-      <h1>My Orders</h1>
+
+      <small>
+        Account Activity
+      </small>
+
+      <h1>
+        My Orders
+      </h1>
+
+      <p>
+        Track your recent social media service orders.
+      </p>
+
     </section>
+
 
     <section class="orders-card">
 
@@ -237,6 +643,7 @@
     </section>
 
   </main>
+
 
   <nav class="bottom-nav">
 
@@ -274,18 +681,23 @@
 
   </nav>
 
+
   <script src="/js/app.js"></script>
 
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
+
         navigator.serviceWorker.register("/service-worker.js")
           .catch(error => {
+
             console.error(
               "RHS PWA registration failed:",
               error
             );
+
           });
+
       });
     }
   </script>
