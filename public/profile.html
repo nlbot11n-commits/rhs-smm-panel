@@ -1,14 +1,11 @@
-<!doctype html>
-<html lang="en">
+<!doctype html><html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-
-  <title>Profile — RHS SMM</title>
-
-  <link rel="stylesheet" href="/css/style.css">
-
-  <style>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">  <title>Profile — RHS SMM</title>  <meta name="theme-color" content="#0b3b35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/style.css">  <style>
     * {
       box-sizing: border-box;
     }
@@ -20,58 +17,42 @@
     body {
       margin: 0;
       min-height: 100vh;
+      padding-bottom: 82px;
       background:
         radial-gradient(
-          circle at 15% 10%,
-          rgba(255,255,255,.08),
-          transparent 28%
-        ),
-        radial-gradient(
-          circle at 85% 80%,
-          rgba(255,255,255,.055),
+          circle at 15% 0%,
+          rgba(214,179,106,.10),
           transparent 30%
         ),
         linear-gradient(
-          135deg,
-          #030303 0%,
-          #090909 45%,
-          #111111 100%
+          180deg,
+          #071412 0%,
+          #091b18 45%,
+          #07100f 100%
         );
-      color: #ffffff;
+      color: #fff;
       font-family: Arial, sans-serif;
     }
 
-    /* =========================
-       NAVIGATION
-    ========================= */
+    /* APP HEADER */
 
-    nav {
+    .app-header {
       position: sticky;
       top: 0;
       z-index: 100;
 
-      min-height: 66px;
-
-      background: rgba(5,5,5,.82);
-      border-bottom: 1px solid rgba(255,255,255,.09);
-
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-
-      box-shadow:
-        0 8px 30px rgba(0,0,0,.35);
-    }
-
-    .nav-inner {
-      width: min(100% - 28px, 1120px);
-      min-height: 66px;
-      margin: auto;
+      min-height: 64px;
+      padding: 10px 16px;
 
       display: flex;
       align-items: center;
       justify-content: space-between;
 
-      gap: 18px;
+      background: rgba(7,20,18,.92);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
 
     .brand {
@@ -79,149 +60,128 @@
       align-items: center;
       gap: 10px;
 
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 900;
-
-      white-space: nowrap;
+      min-width: 0;
     }
 
     .brand-mark {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
+
+      flex: 0 0 38px;
 
       display: flex;
       align-items: center;
       justify-content: center;
 
-      border-radius: 11px;
+      border-radius: 12px;
 
-      background:
-        linear-gradient(
-          135deg,
-          #ffffff,
-          #8f8f8f
-        );
+      background: linear-gradient(
+        135deg,
+        #d6b36a,
+        #f4d995
+      );
 
-      color: #050505;
+      color: #071412;
 
-      font-size: 15px;
+      font-size: 12px;
       font-weight: 900;
 
       box-shadow:
-        0 6px 20px rgba(255,255,255,.12);
+        0 7px 20px rgba(214,179,106,.18);
     }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-
-      gap: 4px;
-      flex-wrap: wrap;
+    .brand-text {
+      min-width: 0;
     }
 
-    .nav-links a {
-      text-decoration: none;
+    .brand-name {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
 
-      color: #a9a9a9;
-
-      font-size: 12px;
+    .brand-subtitle {
+      margin-top: 3px;
+      color: #84908e;
+      font-size: 10px;
       font-weight: 700;
-
-      padding: 8px 10px;
-
-      border-radius: 9px;
-
-      transition:
-        background .2s ease,
-        color .2s ease,
-        transform .2s ease;
     }
 
-    .nav-links a:hover {
-      background: rgba(255,255,255,.08);
-      color: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    /* =========================
-       MAIN
-    ========================= */
-
-    .container {
-      width: min(100% - 28px, 900px);
-      margin: auto;
-
-      padding:
-        42px 0
-        70px;
-    }
-
-    .page-header {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .page-header .mini-title {
-      display: inline-block;
-
-      margin-bottom: 10px;
-
-      padding: 6px 11px;
-
-      border: 1px solid rgba(255,255,255,.13);
-      border-radius: 999px;
-
+    .logout-top {
+      border: 1px solid rgba(255,255,255,.09);
       background: rgba(255,255,255,.045);
 
-      color: #a8a8a8;
+      color: #cbd2d0;
 
-      font-size: 10px;
+      min-height: 36px;
+      padding: 0 12px;
+
+      border-radius: 10px;
+
+      font-size: 11px;
       font-weight: 800;
 
-      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    /* MAIN */
+
+    .container {
+      width: min(100% - 24px, 680px);
+      margin: 0 auto;
+      padding: 24px 0 30px;
+    }
+
+    .page-heading {
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+
+      padding: 6px 10px;
+      margin-bottom: 9px;
+
+      border-radius: 999px;
+
+      background: rgba(214,179,106,.10);
+      border: 1px solid rgba(214,179,106,.16);
+
+      color: #d6b36a;
+
+      font-size: 9px;
+      font-weight: 900;
+
+      letter-spacing: 1.2px;
       text-transform: uppercase;
     }
 
-    .page-header h1 {
-      margin: 0 0 9px;
-
-      font-size: 38px;
-      line-height: 1.1;
-
-      font-weight: 900;
-      letter-spacing: -1px;
-
-      background:
-        linear-gradient(
-          180deg,
-          #ffffff 0%,
-          #9d9d9d 100%
-        );
-
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .page-header p {
+    .page-heading h1 {
       margin: 0;
 
-      color: #888888;
+      color: #fff;
 
-      font-size: 13px;
-      line-height: 1.6;
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 900;
     }
 
-    /* =========================
-       PROFILE CARD
-    ========================= */
+    .page-heading p {
+      margin: 7px 0 0;
+
+      color: #87918f;
+
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    /* PROFILE CARD */
 
     .profile-card {
-      position: relative;
-
       overflow: hidden;
+
+      border-radius: 22px;
 
       background:
         linear-gradient(
@@ -230,503 +190,434 @@
           rgba(255,255,255,.025)
         );
 
-      border: 1px solid rgba(255,255,255,.12);
-
-      border-radius: 25px;
-
-      padding: 28px;
+      border: 1px solid rgba(255,255,255,.09);
 
       box-shadow:
-        0 25px 80px rgba(0,0,0,.48),
-        inset 0 1px 0 rgba(255,255,255,.05);
+        0 20px 55px rgba(0,0,0,.30);
 
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
     }
 
-    .profile-card::before {
-      content: "";
+    /* ACCOUNT TOP */
 
-      position: absolute;
-
-      width: 250px;
-      height: 250px;
-
-      top: -140px;
-      right: -90px;
-
-      border-radius: 50%;
-
-      background: rgba(255,255,255,.055);
-
-      filter: blur(2px);
-
-      pointer-events: none;
-    }
-
-    .profile-card::after {
-      content: "";
-
-      position: absolute;
-
-      width: 180px;
-      height: 180px;
-
-      bottom: -110px;
-      left: -70px;
-
-      border-radius: 50%;
-
-      background: rgba(255,255,255,.035);
-
-      pointer-events: none;
-    }
-
-    /* =========================
-       PROFILE TOP
-    ========================= */
-
-    .profile-top {
-      position: relative;
-      z-index: 2;
+    .account-top {
+      padding: 20px;
 
       display: flex;
       align-items: center;
+      gap: 14px;
 
-      gap: 18px;
-
-      padding-bottom: 24px;
-      margin-bottom: 22px;
-
-      border-bottom:
-        1px solid
-        rgba(255,255,255,.09);
+      border-bottom: 1px solid rgba(255,255,255,.07);
     }
 
     .avatar {
-      width: 72px;
-      height: 72px;
+      width: 64px;
+      height: 64px;
 
-      flex: 0 0 72px;
+      flex: 0 0 64px;
 
       display: flex;
       align-items: center;
       justify-content: center;
 
-      border-radius: 22px;
+      border-radius: 19px;
 
       background:
         linear-gradient(
           145deg,
-          #ffffff,
-          #6e6e6e
+          #d6b36a,
+          #f2d991
         );
 
-      color: #050505;
+      color: #071412;
 
-      font-size: 27px;
+      font-size: 25px;
       font-weight: 900;
 
       box-shadow:
-        0 12px 35px rgba(255,255,255,.10);
+        0 10px 28px rgba(214,179,106,.18);
     }
 
-    .profile-heading {
+    .account-info {
       min-width: 0;
     }
 
-    .profile-heading h2 {
-      margin: 0 0 6px;
+    .account-info h2 {
+      margin: 0 0 5px;
 
-      color: #ffffff;
+      color: #fff;
 
-      font-size: 21px;
+      font-size: 18px;
       font-weight: 900;
     }
 
-    .profile-heading p {
+    .account-info p {
       margin: 0;
 
-      color: #858585;
+      color: #84908e;
 
-      font-size: 12px;
+      font-size: 11px;
+
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .account-status {
+    .active-status {
       display: inline-flex;
-
       align-items: center;
-
       gap: 6px;
 
-      margin-top: 9px;
-
+      margin-top: 8px;
       padding: 5px 9px;
 
       border-radius: 999px;
 
-      background: rgba(255,255,255,.06);
+      background: rgba(54,211,153,.08);
+      border: 1px solid rgba(54,211,153,.14);
 
-      border: 1px solid rgba(255,255,255,.08);
+      color: #79d8b3;
 
-      color: #bcbcbc;
+      font-size: 9px;
+      font-weight: 900;
 
-      font-size: 10px;
-      font-weight: 800;
-
+      letter-spacing: .6px;
       text-transform: uppercase;
-      letter-spacing: .8px;
     }
 
-    .status-dot {
+    .active-dot {
       width: 6px;
       height: 6px;
 
       border-radius: 50%;
 
-      background: #ffffff;
-
-      box-shadow:
-        0 0 10px rgba(255,255,255,.6);
+      background: #53d49c;
+      box-shadow: 0 0 9px rgba(83,212,156,.65);
     }
 
-    /* =========================
-       INFORMATION
-    ========================= */
+    /* CONTENT */
 
-    .profile-info {
-      position: relative;
-      z-index: 2;
-
-      display: grid;
-
-      grid-template-columns:
-        1fr 1fr;
-
-      gap: 14px;
-    }
-
-    .info-box {
-      min-width: 0;
-
+    .profile-content {
       padding: 18px;
-
-      border-radius: 16px;
-
-      background:
-        rgba(255,255,255,.035);
-
-      border:
-        1px solid
-        rgba(255,255,255,.075);
-
-      transition:
-        transform .2s ease,
-        background .2s ease,
-        border-color .2s ease;
     }
 
-    .info-box:hover {
-      transform: translateY(-2px);
+    /* BALANCE */
 
-      background:
-        rgba(255,255,255,.055);
-
-      border-color:
-        rgba(255,255,255,.13);
-    }
-
-    .info-label {
-      margin-bottom: 8px;
-
-      color: #777777;
-
-      font-size: 10px;
-      font-weight: 800;
-
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .info-value {
-      color: #eeeeee;
-
-      font-size: 16px;
-      font-weight: 800;
-
-      word-break: break-word;
-    }
-
-    /* =========================
-       BALANCE
-    ========================= */
-
-    .balance-box {
+    .balance-card {
       position: relative;
-
-      grid-column: 1 / -1;
-
       overflow: hidden;
 
-      padding: 23px;
+      padding: 20px;
 
       border-radius: 18px;
 
       background:
         linear-gradient(
           135deg,
-          #181818,
-          #090909
+          #0e2d28,
+          #0a1917
         );
 
-      border:
-        1px solid
-        rgba(255,255,255,.13);
+      border: 1px solid rgba(214,179,106,.16);
 
       box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.05);
+        inset 0 1px 0 rgba(255,255,255,.04);
     }
 
-    .balance-box::after {
+    .balance-card::after {
       content: "৳";
 
       position: absolute;
 
-      right: 22px;
-      bottom: -15px;
+      right: 18px;
+      bottom: -22px;
 
-      color: rgba(255,255,255,.035);
+      color: rgba(214,179,106,.07);
 
-      font-size: 105px;
+      font-size: 110px;
       font-weight: 900;
+
+      pointer-events: none;
     }
 
-    .balance-box .info-label {
-      color: #777777;
-    }
-
-    .balance-box .info-value {
+    .balance-label {
       position: relative;
       z-index: 2;
 
-      color: #ffffff;
+      color: #9ca9a6;
 
-      font-size: 32px;
+      font-size: 10px;
+      font-weight: 800;
+
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .balance-value {
+      position: relative;
+      z-index: 2;
+
+      margin-top: 8px;
+
+      color: #f7e2a7;
+
+      font-size: 30px;
       font-weight: 900;
 
       letter-spacing: -.5px;
     }
 
-    /* =========================
-       ACTIONS
-    ========================= */
+    /* INFO */
 
-    .profile-actions {
-      position: relative;
-      z-index: 2;
-
+    .info-grid {
       display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
 
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 10px;
-
-      margin-top: 20px;
+      margin-top: 12px;
     }
 
-    .profile-btn {
+    .info-box {
+      min-width: 0;
+
+      padding: 15px;
+
+      border-radius: 15px;
+
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.065);
+    }
+
+    .info-label {
+      margin-bottom: 7px;
+
+      color: #707c79;
+
+      font-size: 9px;
+      font-weight: 900;
+
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .info-value {
+      color: #e9eeec;
+
+      font-size: 14px;
+      font-weight: 800;
+
+      word-break: break-word;
+    }
+
+    /* ACTIONS */
+
+    .actions-title {
+      margin: 20px 0 10px;
+
+      color: #a8b1af;
+
+      font-size: 11px;
+      font-weight: 900;
+
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .action-btn {
       min-height: 48px;
 
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
 
-      padding: 0 14px;
+      padding: 0 10px;
 
       border-radius: 12px;
 
       text-decoration: none;
 
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 11px;
+      font-weight: 900;
 
-      transition:
-        transform .2s ease,
-        background .2s ease,
-        border-color .2s ease;
+      transition: transform .18s ease;
     }
 
-    .profile-btn:hover {
-      transform: translateY(-2px);
+    .action-btn:active {
+      transform: scale(.97);
     }
 
-    .profile-btn.primary {
-      background: #ffffff;
-      color: #050505;
-
-      box-shadow:
-        0 8px 25px rgba(255,255,255,.08);
+    .action-primary {
+      background: #d6b36a;
+      color: #071412;
     }
 
-    .profile-btn.primary:hover {
-      background: #e7e7e7;
-    }
-
-    .profile-btn.secondary {
+    .action-secondary {
       background: rgba(255,255,255,.045);
-
-      border:
-        1px solid
-        rgba(255,255,255,.10);
-
-      color: #dddddd;
+      border: 1px solid rgba(255,255,255,.08);
+      color: #d8dfdd;
     }
 
-    .profile-btn.secondary:hover {
-      background: rgba(255,255,255,.09);
-      border-color: rgba(255,255,255,.16);
-    }
-
-    /* =========================
-       BRAND FOOTER
-    ========================= */
+    /* BRAND FOOTER */
 
     .brand-footer {
-      margin-top: 24px;
-
-      padding: 25px 20px;
+      padding: 22px 10px 4px;
 
       text-align: center;
 
-      border-top:
-        1px solid
-        rgba(255,255,255,.08);
-
-      color: #666666;
+      color: #64706d;
     }
 
     .brand-footer .studio {
-      margin-bottom: 8px;
+      color: #87918e;
 
-      color: #a5a5a5;
-
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 9px;
+      font-weight: 900;
 
       letter-spacing: 1.5px;
-      text-transform: uppercase;
     }
 
     .brand-footer .developer {
-      color: #ffffff;
+      margin-top: 6px;
 
-      font-size: 15px;
+      color: #d8dddb;
+
+      font-size: 13px;
       font-weight: 900;
-
-      letter-spacing: .2px;
     }
 
     .brand-footer .project {
-      margin-top: 6px;
+      margin-top: 4px;
 
-      color: #777777;
+      color: #68736f;
 
-      font-size: 11px;
-      font-weight: 700;
-
-      letter-spacing: 1px;
+      font-size: 9px;
     }
 
     .business {
       display: inline-flex;
-
       align-items: center;
-      justify-content: center;
+      gap: 7px;
 
-      gap: 8px;
-
-      margin-top: 16px;
-
-      padding: 9px 14px;
+      margin-top: 12px;
+      padding: 8px 12px;
 
       border-radius: 999px;
 
-      background: rgba(255,255,255,.045);
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.06);
 
-      border:
-        1px solid
-        rgba(255,255,255,.08);
+      color: #7d8885;
 
-      color: #bdbdbd;
-
-      font-size: 11px;
+      font-size: 9px;
       font-weight: 800;
     }
 
     .business strong {
-      color: #ffffff;
-      font-size: 12px;
-    }
-
-    .copyright {
-      margin-top: 16px;
-
-      color: #444444;
-
+      color: #c5ccca;
       font-size: 10px;
     }
 
-    /* =========================
-       MOBILE
-    ========================= */
+    .copyright {
+      margin-top: 12px;
 
-    @media (max-width: 760px) {
+      color: #46504e;
 
-      .nav-inner {
-        min-height: auto;
+      font-size: 8px;
+    }
 
-        padding: 11px 0;
+    /* BOTTOM NAV */
 
-        align-items: flex-start;
-      }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
 
-      .brand {
-        font-size: 17px;
-      }
+      z-index: 200;
 
-      .brand-mark {
-        width: 32px;
-        height: 32px;
-      }
+      height: 70px;
 
-      .nav-links {
-        gap: 2px;
-      }
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
 
-      .nav-links a {
-        font-size: 10px;
-        padding: 7px 6px;
-      }
+      padding:
+        7px
+        8px
+        calc(7px + env(safe-area-inset-bottom));
+
+      background: rgba(5,15,13,.96);
+
+      border-top: 1px solid rgba(255,255,255,.08);
+
+      box-shadow:
+        0 -10px 30px rgba(0,0,0,.25);
+
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .bottom-nav a {
+      min-width: 0;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      gap: 4px;
+
+      color: #6f7b78;
+
+      text-decoration: none;
+
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .bottom-nav .nav-icon {
+      width: 30px;
+      height: 30px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 10px;
+
+      font-size: 16px;
+    }
+
+    .bottom-nav a.active {
+      color: #d6b36a;
+    }
+
+    .bottom-nav a.active .nav-icon {
+      background: rgba(214,179,106,.10);
+      color: #d6b36a;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 500px) {
 
       .container {
-        width: min(100% - 20px, 900px);
-
-        padding-top: 30px;
+        width: min(100% - 18px, 680px);
+        padding-top: 20px;
       }
 
-      .page-header h1 {
-        font-size: 31px;
+      .page-heading h1 {
+        font-size: 25px;
       }
 
-      .profile-card {
-        padding: 19px;
-
-        border-radius: 20px;
-      }
-
-      .profile-top {
-        gap: 13px;
+      .account-top {
+        padding: 17px;
       }
 
       .avatar {
@@ -734,323 +625,309 @@
         height: 58px;
         flex-basis: 58px;
 
-        border-radius: 18px;
-
+        border-radius: 17px;
         font-size: 22px;
       }
 
-      .profile-heading h2 {
-        font-size: 18px;
+      .profile-content {
+        padding: 14px;
       }
 
-      .profile-info {
+      .info-grid {
         grid-template-columns: 1fr;
       }
 
-      .balance-box {
-        grid-column: auto;
-      }
-
-      .balance-box .info-value {
-        font-size: 27px;
-      }
-
-      .profile-actions {
+      .action-grid {
         grid-template-columns: 1fr;
       }
 
-      .profile-btn {
-        width: 100%;
+      .action-btn {
+        min-height: 45px;
       }
     }
 
-    @media (max-width: 430px) {
+    @media (max-width: 360px) {
 
-      .nav-inner {
-        display: block;
+      .brand-subtitle {
+        display: none;
       }
 
-      .brand {
-        margin-bottom: 9px;
+      .logout-top {
+        padding: 0 9px;
       }
 
-      .nav-links {
-        justify-content: flex-start;
-      }
-
-      .nav-links a {
-        padding-left: 6px;
-        padding-right: 6px;
+      .bottom-nav a {
+        font-size: 8px;
       }
     }
-  </style>
-</head>
+  </style></head><body>  <!-- APP HEADER -->  <header class="app-header"><div class="brand">
 
-<body>
+  <div class="brand-mark">
+    RHS
+  </div>
 
-  <!-- =========================
-       NAVIGATION
-  ========================== -->
+  <div class="brand-text">
+    <div class="brand-name">
+      RHS SMM
+    </div>
 
-  <nav>
+    <div class="brand-subtitle">
+      Social Media Marketing
+    </div>
+  </div>
 
-    <div class="nav-inner">
+</div>
 
-      <div class="brand">
+<button
+  class="logout-top"
+  id="logoutBtn"
+  type="button"
+>
+  Logout
+</button>
 
-        <div class="brand-mark">
-          RHS
-        </div>
+  </header>  <!-- MAIN -->  <main class="container"><section class="page-heading">
 
-        <span>
-          RHS SMM
-        </span>
+  <div class="eyebrow">
+    Customer Account
+  </div>
 
-      </div>
+  <h1>
+    My Profile
+  </h1>
+
+  <p>
+    View your RHS SMM account information and balance.
+  </p>
+
+</section>
 
 
-      <div class="nav-links">
+<!-- PROFILE CARD -->
 
-        <a href="/dashboard.html">
-          Dashboard
-        </a>
+<section class="profile-card">
 
-        <a href="/services.html">
-          New Order
-        </a>
+  <!-- ACCOUNT HEADER -->
 
-        <a href="/orders.html">
-          Orders
-        </a>
+  <div class="account-top">
 
-        <a href="/funds.html">
-          Add Funds
-        </a>
+    <div class="avatar">
 
-        <a href="/profile.html">
-          Profile
-        </a>
+      <span id="avatarLetter">
+        U
+      </span>
 
-        <a href="/support.html">
-          Support
-        </a>
+    </div>
 
-        <a href="#" id="logoutBtn">
-          Logout
-        </a>
+    <div class="account-info">
+
+      <h2>
+        Account Information
+      </h2>
+
+      <p>
+        Your personal RHS SMM customer account
+      </p>
+
+      <div class="active-status">
+
+        <span class="active-dot"></span>
+
+        Account Active
 
       </div>
 
     </div>
 
-  </nav>
+  </div>
 
 
-  <!-- =========================
-       MAIN
-  ========================== -->
+  <div class="profile-content">
 
-  <main class="container">
+    <!-- BALANCE -->
 
-    <header class="page-header">
+    <div class="balance-card">
 
-      <div class="mini-title">
-        Customer Account
+      <div class="balance-label">
+        Available Balance
       </div>
 
-      <h1>
-        My Profile
-      </h1>
-
-      <p>
-        Manage and view your RHS SMM account information.
-      </p>
-
-    </header>
-
-
-    <!-- =========================
-         PROFILE
-    ========================== -->
-
-    <section class="profile-card">
-
-
-      <div class="profile-top">
-
-        <div class="avatar">
-
-          <span id="avatarLetter">
-            U
-          </span>
-
-        </div>
-
-
-        <div class="profile-heading">
-
-          <h2>
-            Account Information
-          </h2>
-
-          <p>
-            Your personal RHS SMM customer account
-          </p>
-
-          <div class="account-status">
-
-            <span class="status-dot"></span>
-
-            Account Active
-
-          </div>
-
-        </div>
-
+      <div
+        class="balance-value"
+        id="balance"
+      >
+        ৳0.00
       </div>
 
-
-      <!-- INFORMATION -->
-
-      <div class="profile-info">
+    </div>
 
 
-        <!-- NAME -->
+    <!-- INFORMATION -->
 
-        <div class="info-box">
+    <div class="info-grid">
 
-          <div class="info-label">
-            Full Name
-          </div>
+      <div class="info-box">
 
-          <div
-            class="info-value"
-            id="name"
-          >
-            —
-          </div>
-
+        <div class="info-label">
+          Full Name
         </div>
 
-
-        <!-- EMAIL -->
-
-        <div class="info-box">
-
-          <div class="info-label">
-            Email Address
-          </div>
-
-          <div
-            class="info-value"
-            id="email"
-          >
-            —
-          </div>
-
-        </div>
-
-
-        <!-- BALANCE -->
-
-        <div class="balance-box">
-
-          <div class="info-label">
-            Available Balance
-          </div>
-
-          <div
-            class="info-value"
-            id="balance"
-          >
-            ৳0.00
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <!-- ACTIONS -->
-
-      <div class="profile-actions">
-
-        <a
-          href="/funds.html"
-          class="profile-btn primary"
+        <div
+          class="info-value"
+          id="name"
         >
-          Add Funds
-        </a>
-
-        <a
-          href="/services.html"
-          class="profile-btn secondary"
-        >
-          New Order
-        </a>
-
-        <a
-          href="/support.html"
-          class="profile-btn secondary"
-        >
-          Contact Support
-        </a>
+          —
+        </div>
 
       </div>
 
 
-      <!-- =========================
-           BRANDING
-      ========================== -->
+      <div class="info-box">
 
-      <footer class="brand-footer">
-
-        <div class="studio">
-          PROJECT OF
+        <div class="info-label">
+          Email Address
         </div>
 
-        <div class="developer">
-          RHS STUDIO
+        <div
+          class="info-value"
+          id="email"
+        >
+          —
         </div>
 
-        <div class="project">
-          Developed by RIFAT HASAN SRIJON
-        </div>
+      </div>
+
+    </div>
 
 
-        <div class="business">
+    <!-- ACTIONS -->
 
-          <span>
-            Business Number
-          </span>
+    <div class="actions-title">
+      Quick Actions
+    </div>
 
-          <strong>
-            01353895907
-          </strong>
+    <div class="action-grid">
 
-        </div>
+      <a
+        href="/funds.html"
+        class="action-btn action-primary"
+      >
+        Add Funds
+      </a>
+
+      <a
+        href="/services.html"
+        class="action-btn action-secondary"
+      >
+        New Order
+      </a>
+
+      <a
+        href="/support.html"
+        class="action-btn action-secondary"
+      >
+        Support
+      </a>
+
+    </div>
 
 
-        <div class="copyright">
-          © RHS SMM — All Rights Reserved
-        </div>
+    <!-- BRANDING -->
 
-      </footer>
+    <footer class="brand-footer">
+
+      <div class="studio">
+        PROJECT OF
+      </div>
+
+      <div class="developer">
+        RHS STUDIO
+      </div>
+
+      <div class="project">
+        Developed by RIFAT HASAN SRIJON
+      </div>
+
+      <div class="business">
+
+        <span>
+          Business Number
+        </span>
+
+        <strong>
+          01353895907
+        </strong>
+
+      </div>
+
+      <div class="copyright">
+        © RHS SMM — All Rights Reserved
+      </div>
+
+    </footer>
+
+  </div>
+
+</section>
+
+  </main>  <!-- MOBILE APP NAV -->  <nav class="bottom-nav"><a href="/dashboard.html">
+
+  <span class="nav-icon">
+    ⌂
+  </span>
+
+  Home
+
+</a>
 
 
-    </section>
+<a href="/services.html">
 
-  </main>
+  <span class="nav-icon">
+    ＋
+  </span>
+
+  Order
+
+</a>
 
 
-  <!-- EXISTING SYSTEM -->
+<a href="/orders.html">
 
-  <script src="/js/app.js"></script>
+  <span class="nav-icon">
+    ≡
+  </span>
+
+  Orders
+
+</a>
 
 
-  <!-- PROFILE AVATAR -->
+<a href="/funds.html">
 
-  <script>
+  <span class="nav-icon">
+    ৳
+  </span>
+
+  Funds
+
+</a>
+
+
+<a
+  href="/profile.html"
+  class="active"
+>
+
+  <span class="nav-icon">
+    ●
+  </span>
+
+  Profile
+
+</a>
+
+  </nav>  <!-- EXISTING SYSTEM -->  <script src="/js/app.js"></script>  <!-- PROFILE AVATAR -->  <script>
 
     function updateAvatarLetter() {
 
@@ -1060,7 +937,6 @@
       const avatarElement =
         document.getElementById("avatarLetter");
 
-
       if (
         !nameElement ||
         !avatarElement
@@ -1068,10 +944,8 @@
         return;
       }
 
-
       const name =
         nameElement.textContent.trim();
-
 
       if (
         name &&
@@ -1109,7 +983,22 @@
       }
     );
 
-  </script>
+  </script>  <!-- PWA -->  <script>
 
-</body>
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener(
+        "load",
+        function () {
+
+          navigator.serviceWorker
+            .register("/service-worker.js")
+            .catch(function () {});
+
+        }
+      );
+
+    }
+
+  </script></body>
 </html>
