@@ -1,4 +1,4 @@
-const CACHE_NAME = "rhs-smm-app-v1";
+const CACHE_NAME = "rhs-smm-app-v2";
 
 const APP_SHELL = [
   "/",
@@ -13,14 +13,22 @@ const APP_SHELL = [
   "/funds.html",
   "/support.html",
   "/profile.html",
-  "/css/style.css",
+  "/manifest.json",
+  "/icon-192.png",
+  "/icon-512.png",
   "/js/app.js"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(APP_SHELL);
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const url of APP_SHELL) {
+        try {
+          await cache.add(url);
+        } catch (error) {
+          console.warn("Could not cache:", url);
+        }
+      }
     })
   );
 
@@ -50,13 +58,12 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  // Never cache API/customer data.
-  if (url.pathname.startsWith("/api/")) {
+  if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Only handle same-origin requests.
-  if (url.origin !== self.location.origin) {
+  // Never cache API responses.
+  if (url.pathname.startsWith("/api/")) {
     return;
   }
 
