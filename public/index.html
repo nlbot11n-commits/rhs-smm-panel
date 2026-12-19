@@ -11,7 +11,10 @@
   <meta name="theme-color" content="#0b3b35">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta
+    name="apple-mobile-web-app-status-bar-style"
+    content="black-translucent"
+  >
 
   <meta
     name="description"
@@ -24,18 +27,125 @@
   <title>RHS SMM Panel</title>
 
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html {
       min-height: 100%;
       background: #071412;
     }
 
     body {
+      margin: 0;
       min-height: 100vh;
       min-height: 100dvh;
+      overflow-x: hidden;
       background:
-        radial-gradient(circle at top, rgba(11, 59, 53, 0.55), transparent 45%),
+        radial-gradient(
+          circle at 50% -10%,
+          rgba(11, 59, 53, 0.95),
+          transparent 48%
+        ),
+        radial-gradient(
+          circle at 100% 100%,
+          rgba(214, 179, 106, 0.08),
+          transparent 35%
+        ),
         #071412;
+      font-family: Arial, Helvetica, sans-serif;
     }
+
+    /* =========================================
+       APP SPLASH
+       ========================================= */
+
+    #appSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(
+          circle at 50% 35%,
+          rgba(11, 59, 53, 0.9),
+          transparent 45%
+        ),
+        #071412;
+      transition:
+        opacity 0.45s ease,
+        visibility 0.45s ease;
+    }
+
+    #appSplash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-content {
+      width: 100%;
+      max-width: 360px;
+      padding: 30px;
+      text-align: center;
+      animation: splashAppear 0.7s ease both;
+    }
+
+    .splash-logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 24px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(
+          145deg,
+          #0e4b43,
+          #0b3b35
+        );
+      border: 1px solid rgba(214, 179, 106, 0.25);
+      color: #d6b36a;
+      font-size: 31px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.45),
+        0 0 45px rgba(11, 59, 53, 0.35);
+      animation: logoFloat 2.2s ease-in-out infinite;
+    }
+
+    .splash-title {
+      margin: 0;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .splash-subtitle {
+      margin: 9px 0 28px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 14px;
+    }
+
+    .splash-loader {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #d6b36a;
+      animation: spin 0.85s linear infinite;
+    }
+
+    /* =========================================
+       LANDING PAGE
+       ========================================= */
 
     .pwa-landing {
       min-height: 100vh;
@@ -43,47 +153,63 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        20px
+        max(24px, env(safe-area-inset-bottom));
     }
 
     .pwa-card {
       width: 100%;
       max-width: 520px;
-      padding: 38px 26px;
+      padding: 38px 26px 28px;
       text-align: center;
-      border-radius: 28px;
+      border-radius: 30px;
       background: rgba(255, 255, 255, 0.055);
       border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(18px);
+      box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: cardAppear 0.7s ease both;
     }
 
     .pwa-logo {
-      width: 82px;
-      height: 82px;
+      width: 86px;
+      height: 86px;
       margin: 0 auto 20px;
-      border-radius: 24px;
+      border-radius: 26px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0b3b35;
+      background:
+        linear-gradient(
+          145deg,
+          #0e4b43,
+          #0b3b35
+        );
       color: #d6b36a;
       font-size: 28px;
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: 1px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(214, 179, 106, 0.18);
+      box-shadow:
+        0 14px 38px rgba(0, 0, 0, 0.32);
     }
 
     .pwa-card h1 {
+      margin: 0 0 10px;
       color: #ffffff;
-      font-size: 32px;
-      margin-bottom: 10px;
+      font-size: 31px;
+      line-height: 1.2;
     }
 
     .pwa-card p {
-      color: rgba(255, 255, 255, 0.72);
+      margin: 0 0 28px;
+      color: rgba(255, 255, 255, 0.68);
       line-height: 1.7;
-      margin-bottom: 28px;
+      font-size: 14px;
     }
 
     .pwa-actions {
@@ -92,57 +218,198 @@
     }
 
     .pwa-button {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
+      min-height: 52px;
       padding: 15px 18px;
-      border-radius: 14px;
+      border-radius: 16px;
       text-decoration: none;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 15px;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition:
+        transform 0.18s ease,
+        opacity 0.18s ease,
+        box-shadow 0.18s ease;
+      user-select: none;
     }
 
     .pwa-button:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .pwa-primary {
       background: #d6b36a;
       color: #071412;
+      box-shadow:
+        0 10px 25px rgba(214, 179, 106, 0.16);
+    }
+
+    .pwa-primary:hover {
+      box-shadow:
+        0 14px 30px rgba(214, 179, 106, 0.22);
     }
 
     .pwa-secondary {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.075);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .pwa-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
     }
 
     #installAppBtn {
       display: none;
       border: 0;
+      outline: none;
       cursor: pointer;
       background: #ffffff;
       color: #0b3b35;
+      font-family: inherit;
+      box-shadow:
+        0 10px 25px rgba(255, 255, 255, 0.08);
     }
 
     .pwa-footer {
       margin-top: 25px;
-      color: rgba(255, 255, 255, 0.42);
-      font-size: 12px;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+
+    /* =========================================
+       ANIMATIONS
+       ========================================= */
+
+    @keyframes splashAppear {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes logoFloat {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       SMALL SCREENS
+       ========================================= */
+
+    @media (max-width: 380px) {
+      .pwa-card {
+        padding: 30px 20px 24px;
+        border-radius: 26px;
+      }
+
+      .pwa-card h1 {
+        font-size: 27px;
+      }
+
+      .pwa-logo {
+        width: 76px;
+        height: 76px;
+        border-radius: 23px;
+      }
+
+      .pwa-button {
+        min-height: 50px;
+      }
+    }
+
+    /* =========================================
+       REDUCED MOTION
+       ========================================= */
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 
 <body>
 
+  <!-- =========================================
+       APP SPLASH SCREEN
+       ========================================= -->
+
+  <div id="appSplash" aria-hidden="true">
+
+    <div class="splash-content">
+
+      <div class="splash-logo">
+        RHS
+      </div>
+
+      <h1 class="splash-title">
+        RHS SMM Panel
+      </h1>
+
+      <p class="splash-subtitle">
+        Social Media Marketing Services
+      </p>
+
+      <div class="splash-loader"></div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       MAIN LANDING PAGE
+       ========================================= -->
+
   <main class="pwa-landing">
+
     <section class="pwa-card">
 
       <div class="pwa-logo">
         RHS
       </div>
 
-      <h1>RHS SMM Panel</h1>
+      <h1>
+        RHS SMM Panel
+      </h1>
 
       <p>
         Social Media Marketing Services
@@ -181,54 +448,151 @@
       </div>
 
     </section>
+
   </main>
 
+
+  <!-- =========================================
+       PWA / SPLASH SCRIPT
+       ========================================= -->
+
   <script>
-    let deferredInstallPrompt = null;
 
-    const installButton = document.getElementById("installAppBtn");
+    /*
+     * =========================================
+     * SPLASH SCREEN
+     * =========================================
+     */
 
-    window.addEventListener("beforeinstallprompt", event => {
-      event.preventDefault();
+    const appSplash = document.getElementById("appSplash");
 
-      deferredInstallPrompt = event;
+    window.addEventListener("load", () => {
 
-      if (installButton) {
-        installButton.style.display = "block";
-      }
-    });
+      setTimeout(() => {
 
-    if (installButton) {
-      installButton.addEventListener("click", async () => {
-        if (!deferredInstallPrompt) {
-          return;
+        if (appSplash) {
+          appSplash.classList.add("hide");
         }
 
-        deferredInstallPrompt.prompt();
+      }, 900);
 
-        await deferredInstallPrompt.userChoice;
-
-        deferredInstallPrompt = null;
-        installButton.style.display = "none";
-      });
-    }
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-
-      if (installButton) {
-        installButton.style.display = "none";
-      }
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/service-worker.js")
-          .catch(error => {
-            console.error("RHS PWA registration failed:", error);
-          });
-      });
+
+    /*
+     * =========================================
+     * PWA INSTALL
+     * =========================================
+     */
+
+    let deferredInstallPrompt = null;
+
+    const installButton =
+      document.getElementById("installAppBtn");
+
+
+    window.addEventListener(
+      "beforeinstallprompt",
+      event => {
+
+        event.preventDefault();
+
+        deferredInstallPrompt = event;
+
+        if (installButton) {
+          installButton.style.display = "flex";
+        }
+
+      }
+    );
+
+
+    if (installButton) {
+
+      installButton.addEventListener(
+        "click",
+        async () => {
+
+          if (!deferredInstallPrompt) {
+            return;
+          }
+
+          deferredInstallPrompt.prompt();
+
+          try {
+            await deferredInstallPrompt.userChoice;
+          } catch (error) {
+            console.error(
+              "RHS install prompt error:",
+              error
+            );
+          }
+
+          deferredInstallPrompt = null;
+
+          installButton.style.display = "none";
+
+        }
+      );
+
     }
+
+
+    /*
+     * =========================================
+     * APP INSTALLED
+     * =========================================
+     */
+
+    window.addEventListener(
+      "appinstalled",
+      () => {
+
+        deferredInstallPrompt = null;
+
+        if (installButton) {
+          installButton.style.display = "none";
+        }
+
+      }
+    );
+
+
+    /*
+     * =========================================
+     * SERVICE WORKER
+     * =========================================
+     */
+
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener(
+        "load",
+        () => {
+
+          navigator.serviceWorker
+            .register("/service-worker.js")
+            .then(() => {
+
+              console.log(
+                "RHS SMM Service Worker registered."
+              );
+
+            })
+            .catch(error => {
+
+              console.error(
+                "RHS PWA registration failed:",
+                error
+              );
+
+            });
+
+        }
+      );
+
+    }
+
   </script>
 
 </body>
