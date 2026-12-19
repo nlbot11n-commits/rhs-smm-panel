@@ -1,656 +1,294 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>My Orders — RHS SMM</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
 
+  <meta name="theme-color" content="#0b3b35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/css/style.css">
 
+  <title>Orders — RHS SMM Panel</title>
+
   <style>
-    /* =========================
-       MODERN ORDERS PAGE
-    ========================= */
-
-    .orders-header {
-      margin-bottom: 22px;
+    html {
+      background: #071412;
     }
 
-    .orders-header h1 {
-      margin-bottom: 6px;
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: 88px;
+      background:
+        radial-gradient(
+          circle at top,
+          rgba(11, 59, 53, 0.55),
+          transparent 40%
+        ),
+        #071412;
+      color: #ffffff;
     }
 
-    .orders-header p {
-      margin: 0;
-      opacity: 0.65;
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        18px
+        14px;
+      background: rgba(7, 20, 18, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
     }
 
-    .orders-wrapper {
-      display: grid;
-      gap: 16px;
-    }
-
-    .order-card {
-      position: relative;
-      overflow: hidden;
-
-      background: rgba(255, 255, 255, 0.96);
-
-      border: 1px solid rgba(0, 0, 0, 0.07);
-
-      border-radius: 18px;
-
-      padding: 18px;
-
-      box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.06);
-
-      transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-    }
-
-    .order-card:hover {
-      transform: translateY(-2px);
-
-      box-shadow:
-        0 12px 35px rgba(0, 0, 0, 0.09);
-    }
-
-    .order-top {
+    .header-inner {
+      max-width: 900px;
+      margin: auto;
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-
-      gap: 12px;
-
-      margin-bottom: 18px;
-    }
-
-    .order-id-label {
-      font-size: 12px;
-
-      opacity: 0.55;
-
-      margin-bottom: 4px;
-    }
-
-    .order-id {
-      font-size: 15px;
-
-      font-weight: 700;
-
-      word-break: break-all;
-    }
-
-    .order-service {
-      font-size: 17px;
-
-      font-weight: 700;
-
-      margin-top: 3px;
-    }
-
-    .status-badge {
-      display: inline-flex;
-
       align-items: center;
-
-      padding: 6px 10px;
-
-      border-radius: 999px;
-
-      font-size: 12px;
-
-      font-weight: 700;
-
-      white-space: nowrap;
-
-      background: #eef2f7;
-
-      color: #475569;
+      justify-content: space-between;
+      gap: 14px;
     }
 
-    .status-badge.processing {
-      background: #fff4d6;
-      color: #946200;
-    }
-
-    .status-badge.completed {
-      background: #e5f8ed;
-      color: #137333;
-    }
-
-    .status-badge.pending {
-      background: #eef2ff;
-      color: #4f46e5;
-    }
-
-    .status-badge.cancelled {
-      background: #feecec;
-      color: #c62828;
-    }
-
-    .order-grid {
-      display: grid;
-
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
-      gap: 10px;
-
-      margin-bottom: 16px;
-    }
-
-    .order-info {
-      padding: 12px;
-
-      border-radius: 12px;
-
-      background: #f7f8fa;
-    }
-
-    .order-info-label {
-      display: block;
-
-      font-size: 11px;
-
-      text-transform: uppercase;
-
-      letter-spacing: 0.04em;
-
-      opacity: 0.55;
-
-      margin-bottom: 4px;
-    }
-
-    .order-info-value {
-      font-size: 14px;
-
-      font-weight: 700;
-    }
-
-    .order-link-box {
+    .brand-mini {
       display: flex;
-
       align-items: center;
+      gap: 11px;
+    }
 
-      justify-content: space-between;
-
-      gap: 12px;
-
-      padding: 12px 14px;
-
+    .brand-icon {
+      width: 42px;
+      height: 42px;
       border-radius: 13px;
-
-      background: #f7f8fa;
-
-      margin-bottom: 14px;
-    }
-
-    .order-link-text {
-      min-width: 0;
-
-      overflow: hidden;
-
-      text-overflow: ellipsis;
-
-      white-space: nowrap;
-
-      font-size: 13px;
-
-      opacity: 0.75;
-    }
-
-    .open-link {
-      flex-shrink: 0;
-
-      text-decoration: none;
-
-      font-size: 13px;
-
-      font-weight: 700;
-
-      padding: 7px 11px;
-
-      border-radius: 9px;
-
-      background: #0b3b35;
-
-      color: white;
-
-      transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
-    }
-
-    .open-link:hover {
-      opacity: 0.88;
-
-      transform: translateY(-1px);
-    }
-
-    .order-footer {
       display: flex;
-
       align-items: center;
-
-      justify-content: space-between;
-
-      gap: 10px;
-
-      padding-top: 12px;
-
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
-    }
-
-    .order-date {
-      font-size: 12px;
-
-      opacity: 0.55;
-    }
-
-    .order-amount {
-      font-size: 17px;
-
+      justify-content: center;
+      background: #0b3b35;
+      color: #d6b36a;
+      font-size: 13px;
       font-weight: 800;
     }
 
-    .empty-orders {
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .brand-text span {
+      display: block;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 10px;
+    }
+
+    .logout-top {
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .orders-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: auto;
+      padding: 25px 18px 30px;
+    }
+
+    .page-heading {
+      margin-bottom: 20px;
+    }
+
+    .page-heading small {
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 12px;
+    }
+
+    .page-heading h1 {
+      margin-top: 5px;
+      font-size: 28px;
+    }
+
+    .orders-card {
+      padding: 18px;
+      border-radius: 23px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+    }
+
+    #ordersList {
+      width: 100%;
+    }
+
+    #ordersList:empty::after {
+      content: "Loading your orders...";
+      display: block;
+      padding: 30px 10px;
       text-align: center;
-
-      padding: 45px 20px;
-
-      border-radius: 18px;
-
-      background: rgba(255, 255, 255, 0.96);
-
-      border: 1px solid rgba(0, 0, 0, 0.07);
-
-      box-shadow:
-        0 8px 30px rgba(0, 0, 0, 0.05);
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 13px;
     }
 
-    .empty-orders-icon {
-      width: 54px;
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      padding:
+        8px
+        12px
+        max(8px, env(safe-area-inset-bottom));
+      background: rgba(7, 20, 18, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+    }
 
-      height: 54px;
+    .bottom-nav-inner {
+      max-width: 650px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
 
+    .bottom-nav a {
+      min-height: 54px;
       display: flex;
-
+      flex-direction: column;
       align-items: center;
-
       justify-content: center;
-
-      margin: 0 auto 14px;
-
-      border-radius: 16px;
-
-      background: #eef5f3;
-
-      font-size: 24px;
+      gap: 4px;
+      color: rgba(255, 255, 255, 0.48);
+      text-decoration: none;
+      border-radius: 13px;
+      font-size: 9px;
+      font-weight: 700;
     }
 
-    .empty-orders h3 {
-      margin: 0 0 6px;
+    .bottom-nav a.active {
+      color: #d6b36a;
+      background: rgba(214, 179, 106, 0.08);
     }
 
-    .empty-orders p {
-      margin: 0;
-
-      opacity: 0.6;
-
-      font-size: 14px;
-    }
-
-    .error {
-      padding: 16px;
-
-      border-radius: 14px;
-
-      background: #fff1f1;
-
-      color: #b42318;
-
-      border: 1px solid #ffd5d5;
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
     }
 
     @media (max-width: 600px) {
-
-      .order-card {
-        padding: 15px;
+      .orders-card {
+        padding: 13px;
       }
-
-      .order-top {
-        flex-direction: column;
-      }
-
-      .status-badge {
-        align-self: flex-start;
-      }
-
-      .order-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .order-link-box {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .open-link {
-        width: 100%;
-
-        text-align: center;
-      }
-
-      .order-footer {
-        align-items: flex-start;
-
-        flex-direction: column;
-      }
-
     }
   </style>
-
 </head>
 
 <body>
 
-  <nav>
+  <header class="app-header">
+    <div class="header-inner">
 
-    <b>RHS SMM</b>
+      <div class="brand-mini">
+        <div class="brand-icon">RHS</div>
 
-    <div>
-      <a href="/dashboard.html">Dashboard</a>
-      <a href="/services.html">New Order</a>
-      <a href="/orders.html">Orders</a>
-      <a href="/funds.html">Funds</a>
+        <div class="brand-text">
+          <strong>RHS SMM Panel</strong>
+          <span>Order History</span>
+        </div>
+      </div>
+
+      <button
+        id="logoutBtn"
+        class="logout-top"
+        type="button"
+      >
+        Logout
+      </button>
+
+    </div>
+  </header>
+
+  <main class="orders-wrap">
+
+    <section class="page-heading">
+      <small>Account Activity</small>
+      <h1>My Orders</h1>
+    </section>
+
+    <section class="orders-card">
+
+      <div id="ordersList"></div>
+
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+
+    <div class="bottom-nav-inner">
+
+      <a href="/dashboard.html">
+        <span class="nav-icon">⌂</span>
+        <span>Home</span>
+      </a>
+
+      <a href="/services.html">
+        <span class="nav-icon">+</span>
+        <span>Order</span>
+      </a>
+
+      <a
+        href="/orders.html"
+        class="active"
+      >
+        <span class="nav-icon">↗</span>
+        <span>Orders</span>
+      </a>
+
+      <a href="/funds.html">
+        <span class="nav-icon">৳</span>
+        <span>Funds</span>
+      </a>
+
+      <a href="/profile.html">
+        <span class="nav-icon">●</span>
+        <span>Profile</span>
+      </a>
+
     </div>
 
   </nav>
 
-
-  <main class="container">
-
-    <div class="orders-header">
-
-      <h1>My Orders</h1>
-
-      <p>
-        Track your orders, status and delivery details.
-      </p>
-
-    </div>
-
-
-    <div id="ordersList" class="orders-wrapper">
-
-      <div class="card">
-        Loading orders...
-      </div>
-
-    </div>
-
-  </main>
-
-
   <script src="/js/app.js"></script>
 
-
   <script>
-
-    /*
-      We only transform the existing order data
-      into a modern card design.
-
-      No API or backend changes.
-    */
-
-    function modernizeOrders() {
-
-      const container =
-        document.getElementById("ordersList");
-
-      if (!container) return;
-
-      const cards =
-        container.querySelectorAll(".card");
-
-      if (!cards.length) return;
-
-      cards.forEach(card => {
-
-        const text =
-          card.innerHTML;
-
-        if (
-          text.includes("Order #") &&
-          !card.classList.contains("order-card")
-        ) {
-
-          const orderId =
-            card.querySelector("h3")
-              ?.textContent
-              ?.replace("Order #", "")
-              ?.trim() || "";
-
-          const paragraphs =
-            [...card.querySelectorAll("p")];
-
-          let service = "";
-          let quantity = "";
-          let charge = "";
-          let status = "";
-          let date = "";
-          let link = "";
-
-          paragraphs.forEach(p => {
-
-            const value =
-              p.textContent.trim();
-
-            if (
-              value.startsWith("Service:")
-            ) {
-              service =
-                value.replace(
-                  "Service:",
-                  ""
-                ).trim();
-            }
-
-            if (
-              value.startsWith("Quantity:")
-            ) {
-              quantity =
-                value.replace(
-                  "Quantity:",
-                  ""
-                ).trim();
-            }
-
-            if (
-              value.startsWith("Charge:")
-            ) {
-              charge =
-                value.replace(
-                  "Charge:",
-                  ""
-                ).trim();
-            }
-
-            if (
-              value.startsWith("Status:")
-            ) {
-              status =
-                value.replace(
-                  "Status:",
-                  ""
-                ).trim();
-            }
-
-            if (
-              !value.startsWith("Service:") &&
-              !value.startsWith("Quantity:") &&
-              !value.startsWith("Charge:") &&
-              !value.startsWith("Status:") &&
-              value.match(/\d{4}-\d{2}/)
-            ) {
-              date = value;
-            }
-
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+          .catch(error => {
+            console.error(
+              "RHS PWA registration failed:",
+              error
+            );
           });
-
-          const linkElement =
-            card.querySelector("a");
-
-          if (linkElement) {
-            link =
-              linkElement.href || "";
-          }
-
-          const statusClass =
-            status
-              .toLowerCase()
-              .replace(/\s+/g, "-");
-
-          card.className =
-            "order-card";
-
-          card.innerHTML = `
-
-            <div class="order-top">
-
-              <div>
-
-                <div class="order-id-label">
-                  ORDER ID
-                </div>
-
-                <div class="order-id">
-                  #${escapeHtml(orderId)}
-                </div>
-
-                <div class="order-service">
-                  ${escapeHtml(service)}
-                </div>
-
-              </div>
-
-              <span class="status-badge ${escapeHtml(statusClass)}">
-                ${escapeHtml(
-                  status || "Pending"
-                )}
-              </span>
-
-            </div>
-
-
-            <div class="order-grid">
-
-              <div class="order-info">
-
-                <span class="order-info-label">
-                  Quantity
-                </span>
-
-                <span class="order-info-value">
-                  ${escapeHtml(quantity)}
-                </span>
-
-              </div>
-
-
-              <div class="order-info">
-
-                <span class="order-info-label">
-                  Amount
-                </span>
-
-                <span class="order-info-value">
-                  ${escapeHtml(charge)}
-                </span>
-
-              </div>
-
-            </div>
-
-
-            ${
-              link
-                ? `
-                  <div class="order-link-box">
-
-                    <div
-                      class="order-link-text"
-                      title="${escapeHtml(link)}"
-                    >
-                      ${escapeHtml(link)}
-                    </div>
-
-                    <a
-                      class="open-link"
-                      href="${escapeHtml(link)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Open Link
-                    </a>
-
-                  </div>
-                `
-                : ""
-            }
-
-
-            <div class="order-footer">
-
-              <div class="order-date">
-                ${escapeHtml(date)}
-              </div>
-
-              <div class="order-amount">
-                ${escapeHtml(charge)}
-              </div>
-
-            </div>
-
-          `;
-
-        }
-
       });
-
     }
-
-
-    /*
-      app.js loads the orders asynchronously,
-      so check for the cards for a few seconds.
-    */
-
-    let orderDesignChecks = 0;
-
-    const orderDesignTimer =
-      setInterval(() => {
-
-        modernizeOrders();
-
-        orderDesignChecks++;
-
-        if (orderDesignChecks >= 30) {
-          clearInterval(
-            orderDesignTimer
-          );
-        }
-
-      }, 300);
-
   </script>
 
 </body>
-
 </html>
