@@ -2,48 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+
   <meta
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   >
 
-  <title>Profile — RHS SMM</title>
-
-  <meta name="theme-color" content="#071412">
+  <meta name="theme-color" content="#050505">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta
-    name="apple-mobile-web-app-status-bar-style"
-    content="black-translucent"
-  >
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/css/style.css">
 
+  <title>Profile — RHS SMM Panel</title>
+
   <style>
     :root {
-      --bg: #071412;
-      --bg-2: #091b18;
-      --card: #10231f;
-      --card-2: #0d1d1a;
-
-      --green: #0b3b35;
-      --green-light: #174f47;
-
-      --gold: #d6b36a;
-      --gold-light: #f3dc9d;
-
-      --white: #f6f8f7;
-      --text: #e7edeb;
-      --muted: #899793;
-      --muted-2: #65736f;
-
-      --line: rgba(255,255,255,.08);
+      --bg: #050505;
+      --card: rgba(255,255,255,.055);
+      --card2: rgba(255,255,255,.075);
+      --border: rgba(255,255,255,.09);
+      --text: #fff;
+      --muted: rgba(255,255,255,.56);
+      --danger: #ff6666;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
     }
 
     html {
@@ -51,297 +40,371 @@
     }
 
     body {
-      margin: 0;
       min-height: 100vh;
-      padding-bottom: 94px;
-
+      padding-bottom: 105px;
       background:
         radial-gradient(
-          circle at 90% 0%,
-          rgba(214,179,106,.09),
-          transparent 28%
+          circle at 50% -10%,
+          rgba(255,255,255,.09),
+          transparent 32%
         ),
-        radial-gradient(
-          circle at 0% 35%,
-          rgba(18,89,78,.12),
-          transparent 30%
-        ),
-        linear-gradient(
-          180deg,
-          var(--bg) 0%,
-          var(--bg-2) 50%,
-          #050d0c 100%
-        );
-
+        #050505;
       color: var(--text);
-      font-family: Arial, sans-serif;
+      font-family: Inter, Arial, sans-serif;
+      overflow-x: hidden;
     }
 
     button,
+    input {
+      font: inherit;
+    }
+
     a {
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
       -webkit-tap-highlight-color: transparent;
     }
 
     /* =========================
-       HEADER
-    ========================== */
+       TOP BAR
+    ========================= */
 
-    .app-header {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 80;
 
-      min-height: 68px;
-      padding:
-        9px
-        max(14px, env(safe-area-inset-left))
-        9px
-        max(14px, env(safe-area-inset-right));
+      height: 70px;
 
       display: flex;
       align-items: center;
       justify-content: space-between;
+
+      padding: 0 17px;
+
+      background: rgba(5,5,5,.8);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+
+      border-bottom: 1px solid rgba(255,255,255,.055);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
       gap: 12px;
+    }
 
-      background: rgba(7,20,18,.88);
+    .icon-btn {
+      width: 44px;
+      height: 44px;
 
-      border-bottom: 1px solid var(--line);
+      display: grid;
+      place-items: center;
 
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+
+      background: rgba(255,255,255,.055);
+      color: #fff;
+
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(.93);
+    }
+
+    .menu-lines {
+      width: 19px;
+
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-lines span {
+      width: 100%;
+      height: 2px;
+
+      border-radius: 10px;
+      background: #fff;
     }
 
     .brand {
-      min-width: 0;
-
-      display: flex;
-      align-items: center;
-      gap: 11px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -.4px;
     }
 
-    .brand-mark {
-      position: relative;
+    .brand small {
+      display: block;
+      margin-top: 2px;
 
-      width: 42px;
-      height: 42px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
 
-      flex: 0 0 42px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
 
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .top-profile {
+      width: 43px;
+      height: 43px;
 
-      border-radius: 15px 9px 15px 9px;
+      display: grid;
+      place-items: center;
+
+      border-radius: 15px;
 
       background:
         linear-gradient(
           145deg,
-          var(--green-light),
-          var(--green)
+          #272727,
+          #0d0d0d
         );
 
-      color: var(--gold);
+      border: 1px solid rgba(255,255,255,.12);
 
-      font-size: 13px;
-      font-weight: 950;
-      letter-spacing: -.4px;
-
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.08),
-        0 8px 23px rgba(0,0,0,.22);
+      font-weight: 900;
     }
 
-    .brand-mark::after {
-      content: "";
+    /* =========================
+       DRAWER
+    ========================= */
 
-      position: absolute;
+    #drawerOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
 
-      width: 6px;
-      height: 6px;
+      background: rgba(0,0,0,.68);
 
-      right: 5px;
-      bottom: 5px;
+      opacity: 0;
+      visibility: hidden;
 
-      border-radius: 50%;
-
-      background: var(--gold);
-
-      box-shadow:
-        0 0 10px rgba(214,179,106,.7);
+      transition: .25s ease;
     }
 
-    .brand-text {
-      min-width: 0;
+    #drawerOverlay.show {
+      opacity: 1;
+      visibility: visible;
     }
 
-    .brand-name {
-      color: #fff;
+    #sideDrawer {
+      position: fixed;
 
-      font-size: 16px;
-      font-weight: 950;
+      top: 0;
+      left: 0;
+      bottom: 0;
 
-      line-height: 1.1;
+      z-index: 110;
+
+      width: min(330px,86vw);
+
+      padding: 20px;
+
+      background:
+        linear-gradient(
+          180deg,
+          rgba(24,24,24,.98),
+          rgba(6,6,6,.99)
+        );
+
+      border-right: 1px solid rgba(255,255,255,.09);
+
+      transform: translateX(-105%);
+      transition:
+        transform .3s cubic-bezier(.22,.8,.24,1);
+
+      box-shadow: 25px 0 80px rgba(0,0,0,.55);
+
+      overflow-y: auto;
     }
 
-    .brand-subtitle {
-      margin-top: 4px;
+    #sideDrawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      margin-bottom: 25px;
+    }
+
+    .drawer-user {
+      padding: 18px;
+
+      border-radius: 24px;
+
+      background: rgba(255,255,255,.055);
+      border: 1px solid var(--border);
+
+      margin-bottom: 20px;
+    }
+
+    .drawer-user-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    #drawerAvatar {
+      width: 53px;
+      height: 53px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 18px;
+
+      background: #fff;
+      color: #000;
+
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    #drawerName {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    #drawerBalance {
+      margin-top: 5px;
 
       color: var(--muted);
-
-      font-size: 9px;
-      font-weight: 800;
-
-      letter-spacing: .35px;
+      font-size: 12px;
     }
 
-    .logout-top {
-      min-height: 38px;
-
-      padding: 0 13px;
-
-      border: 1px solid var(--line);
-      border-radius: 12px;
-
-      background: rgba(255,255,255,.045);
-
-      color: #d2dad7;
-
-      font-size: 11px;
-      font-weight: 900;
-
-      cursor: pointer;
-
-      transition: transform .18s ease;
+    .drawer-nav {
+      display: grid;
+      gap: 8px;
     }
 
-    .logout-top:active {
-      transform: scale(.95);
+    .drawer-link {
+      min-height: 52px;
+
+      display: flex;
+      align-items: center;
+      gap: 14px;
+
+      padding: 0 15px;
+
+      border-radius: 17px;
+
+      color: rgba(255,255,255,.76);
+
+      transition: .2s ease;
+    }
+
+    .drawer-link:active {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+    }
+
+    .drawer-icon {
+      width: 31px;
+      height: 31px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 11px;
+
+      background: rgba(255,255,255,.07);
+
+      font-size: 15px;
+    }
+
+    .logout-link {
+      color: var(--danger);
+      margin-top: 12px;
     }
 
     /* =========================
        MAIN
-    ========================== */
+    ========================= */
 
-    .container {
-      width: min(100% - 22px, 700px);
+    main {
+      width: min(720px,100%);
+      margin: 0 auto;
 
-      margin: auto;
-
-      padding: 23px 0 28px;
+      padding: 25px 17px 35px;
     }
 
-    .page-heading {
-      margin-bottom: 17px;
-
-      animation:
-        fadeUp .45s ease both;
+    .page-title {
+      animation: fadeUp .4s ease both;
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+    .page-kicker {
+      color: var(--muted);
 
-      margin-bottom: 8px;
-      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 800;
 
-      border-radius: 999px;
-
-      background: rgba(214,179,106,.08);
-
-      border: 1px solid rgba(214,179,106,.15);
-
-      color: var(--gold);
-
-      font-size: 9px;
-      font-weight: 950;
-
-      letter-spacing: 1.15px;
-
+      letter-spacing: 2px;
       text-transform: uppercase;
     }
 
-    .eyebrow-dot {
-      width: 5px;
-      height: 5px;
+    .page-title h1 {
+      margin-top: 7px;
 
-      border-radius: 50%;
+      font-size: 32px;
+      line-height: 1;
 
-      background: var(--gold);
-
-      box-shadow:
-        0 0 9px rgba(214,179,106,.65);
+      letter-spacing: -1.3px;
+      font-weight: 900;
     }
 
-    .page-heading h1 {
-      margin: 0;
-
-      color: #fff;
-
-      font-size: 29px;
-      line-height: 1.12;
-
-      font-weight: 950;
-
-      letter-spacing: -.8px;
-    }
-
-    .page-heading p {
-      max-width: 570px;
-
-      margin: 7px 0 0;
+    .page-title p {
+      margin-top: 9px;
 
       color: var(--muted);
 
       font-size: 12px;
-      line-height: 1.6;
+      line-height: 1.5;
     }
 
     /* =========================
-       PROFILE CARD
-    ========================== */
+       PROFILE HERO
+    ========================= */
 
     .profile-card {
       position: relative;
       overflow: hidden;
 
-      border-radius: 25px 15px 25px 15px;
+      margin-top: 22px;
+      padding: 25px;
+
+      border-radius: 30px;
 
       background:
+        radial-gradient(
+          circle at 90% 0%,
+          rgba(255,255,255,.12),
+          transparent 30%
+        ),
         linear-gradient(
           145deg,
-          rgba(20,43,38,.98),
-          rgba(10,24,21,.98)
+          #1a1a1a,
+          #090909 70%
         );
 
-      border: 1px solid var(--line);
+      border: 1px solid rgba(255,255,255,.1);
 
       box-shadow:
-        0 22px 55px rgba(0,0,0,.30),
-        inset 0 1px 0 rgba(255,255,255,.025);
+        0 25px 70px rgba(0,0,0,.42);
 
-      animation:
-        fadeUp .5s ease .05s both;
-    }
-
-    .profile-card::before {
-      content: "";
-
-      position: absolute;
-
-      width: 190px;
-      height: 190px;
-
-      right: -110px;
-      top: -100px;
-
-      border: 1px solid rgba(214,179,106,.08);
-
-      border-radius: 45% 55% 48% 52%;
-
-      transform: rotate(28deg);
-
-      pointer-events: none;
+      animation: fadeUp .5s ease both;
     }
 
     .profile-card::after {
@@ -349,601 +412,460 @@
 
       position: absolute;
 
-      width: 100px;
-      height: 100px;
+      width: 180px;
+      height: 180px;
 
-      left: -65px;
-      bottom: 80px;
-
-      border: 1px solid rgba(255,255,255,.035);
+      right: -80px;
+      bottom: -90px;
 
       border-radius: 50%;
 
-      pointer-events: none;
+      border: 1px solid rgba(255,255,255,.08);
+
+      box-shadow:
+        0 0 0 25px rgba(255,255,255,.025),
+        0 0 0 55px rgba(255,255,255,.012);
     }
 
-    /* =========================
-       ACCOUNT TOP
-    ========================== */
-
-    .account-top {
+    .profile-main {
       position: relative;
       z-index: 2;
 
-      padding: 20px;
-
       display: flex;
       align-items: center;
-      gap: 14px;
-
-      border-bottom: 1px solid var(--line);
+      gap: 17px;
     }
 
-    .avatar {
-      position: relative;
+    #avatarLetter {
+      width: 78px;
+      height: 78px;
 
-      width: 66px;
-      height: 66px;
+      flex: 0 0 78px;
 
-      flex: 0 0 66px;
+      display: grid;
+      place-items: center;
 
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border-radius: 25px;
 
-      border-radius: 21px 12px 21px 12px;
+      background: #fff;
+      color: #000;
 
-      background:
-        linear-gradient(
-          145deg,
-          var(--gold),
-          var(--gold-light)
-        );
-
-      color: #071412;
-
-      font-size: 26px;
-      font-weight: 950;
+      font-size: 30px;
+      font-weight: 900;
 
       box-shadow:
-        0 12px 28px rgba(214,179,106,.18),
-        inset 0 1px 0 rgba(255,255,255,.35);
+        0 12px 35px rgba(255,255,255,.09);
     }
 
-    .avatar::after {
-      content: "";
-
-      position: absolute;
-
-      width: 10px;
-      height: 10px;
-
-      right: -3px;
-      bottom: -3px;
-
-      border-radius: 50%;
-
-      background: #59d69d;
-
-      border: 3px solid #10231f;
-
-      box-shadow:
-        0 0 10px rgba(89,214,157,.5);
-    }
-
-    .account-info {
+    .profile-info {
       min-width: 0;
     }
 
-    .account-info h2 {
-      margin: 0 0 5px;
+    #name {
+      font-size: 20px;
+      font-weight: 900;
 
-      color: #fff;
-
-      font-size: 18px;
-      font-weight: 950;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .account-info p {
-      margin: 0;
+    #email {
+      margin-top: 6px;
 
       color: var(--muted);
 
-      font-size: 10px;
+      font-size: 11px;
 
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .active-status {
+    .verified-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
 
-      margin-top: 8px;
-      padding: 5px 9px;
+      margin-top: 10px;
+      padding: 6px 9px;
 
-      border-radius: 999px;
+      border-radius: 10px;
 
-      background: rgba(83,214,156,.07);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.08);
 
-      border: 1px solid rgba(83,214,156,.13);
+      color: rgba(255,255,255,.8);
 
-      color: #7ad8b3;
-
-      font-size: 8px;
-      font-weight: 950;
-
-      letter-spacing: .65px;
+      font-size: 9px;
+      font-weight: 800;
 
       text-transform: uppercase;
-    }
-
-    .active-dot {
-      width: 6px;
-      height: 6px;
-
-      border-radius: 50%;
-
-      background: #53d49c;
-
-      box-shadow:
-        0 0 9px rgba(83,212,156,.65);
-    }
-
-    /* =========================
-       CONTENT
-    ========================== */
-
-    .profile-content {
-      position: relative;
-      z-index: 2;
-
-      padding: 18px;
+      letter-spacing: .8px;
     }
 
     /* =========================
        BALANCE
-    ========================== */
+    ========================= */
 
     .balance-card {
-      position: relative;
-      overflow: hidden;
+      margin-top: 14px;
 
-      min-height: 132px;
+      padding: 21px;
 
-      padding: 20px;
+      border-radius: 25px;
 
-      border-radius: 21px 12px 21px 12px;
+      background: rgba(255,255,255,.055);
+      border: 1px solid var(--border);
 
-      background:
-        linear-gradient(
-          135deg,
-          #123d36,
-          #0a211d 60%,
-          #081714
-        );
-
-      border: 1px solid rgba(214,179,106,.17);
-
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.05),
-        0 12px 25px rgba(0,0,0,.12);
-    }
-
-    .balance-card::before {
-      content: "";
-
-      position: absolute;
-
-      width: 135px;
-      height: 135px;
-
-      right: -42px;
-      top: -55px;
-
-      border: 1px solid rgba(214,179,106,.12);
-
-      border-radius: 50%;
-    }
-
-    .balance-card::after {
-      content: "৳";
-
-      position: absolute;
-
-      right: 14px;
-      bottom: -29px;
-
-      color: rgba(214,179,106,.07);
-
-      font-size: 112px;
-      font-weight: 950;
-
-      pointer-events: none;
+      animation: fadeUp .55s ease both;
     }
 
     .balance-label {
-      position: relative;
-      z-index: 2;
+      color: var(--muted);
+      font-size: 11px;
+    }
 
-      color: #9eada8;
+    #balance {
+      margin-top: 7px;
+
+      font-size: 32px;
+      font-weight: 900;
+
+      letter-spacing: -1.4px;
+    }
+
+    .balance-btn {
+      display: block;
+
+      margin-top: 15px;
+
+      padding: 12px;
+
+      border-radius: 14px;
+
+      background: #fff;
+      color: #000;
+
+      text-align: center;
+
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* =========================
+       ACCOUNT INFO
+    ========================= */
+
+    .section {
+      margin-top: 27px;
+    }
+
+    .section-title {
+      margin-bottom: 12px;
+
+      font-size: 16px;
+      font-weight: 900;
+
+      letter-spacing: -.3px;
+    }
+
+    .info-card {
+      overflow: hidden;
+
+      border-radius: 23px;
+
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(255,255,255,.075);
+    }
+
+    .info-row {
+      min-height: 67px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      gap: 15px;
+
+      padding: 13px 17px;
+
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .info-row:last-child {
+      border-bottom: 0;
+    }
+
+    .info-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      min-width: 0;
+    }
+
+    .info-icon {
+      width: 37px;
+      height: 37px;
+
+      flex: 0 0 37px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 13px;
+
+      background: rgba(255,255,255,.07);
+
+      font-size: 15px;
+    }
+
+    .info-label {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .info-value {
+      margin-top: 3px;
+
+      font-size: 12px;
+      font-weight: 800;
+
+      max-width: 220px;
+
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status {
+      padding: 6px 9px;
+
+      border-radius: 10px;
+
+      background: rgba(255,255,255,.08);
 
       font-size: 9px;
       font-weight: 900;
 
-      letter-spacing: 1.15px;
-
       text-transform: uppercase;
-    }
-
-    .balance-value {
-      position: relative;
-      z-index: 2;
-
-      margin-top: 8px;
-
-      color: var(--gold-light);
-
-      font-size: 31px;
-      font-weight: 950;
-
-      letter-spacing: -.8px;
-    }
-
-    .balance-caption {
-      position: relative;
-      z-index: 2;
-
-      margin-top: 7px;
-
-      color: #71847e;
-
-      font-size: 9px;
-      font-weight: 700;
+      letter-spacing: .7px;
     }
 
     /* =========================
-       INFORMATION
-    ========================== */
+       QUICK LINKS
+    ========================= */
 
-    .info-grid {
+    .quick-grid {
       display: grid;
-
-      grid-template-columns: 1fr 1fr;
-
+      grid-template-columns: repeat(2,1fr);
       gap: 11px;
-
-      margin-top: 12px;
     }
 
-    .info-box {
-      position: relative;
+    .quick-link {
+      min-height: 105px;
 
-      min-width: 0;
+      padding: 17px;
 
-      padding: 15px;
+      border-radius: 21px;
 
-      border-radius: 16px 10px 16px 10px;
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,.07),
+          rgba(255,255,255,.025)
+        );
 
-      background: rgba(255,255,255,.028);
+      border: 1px solid rgba(255,255,255,.075);
+
+      transition: .2s ease;
+    }
+
+    .quick-link:active {
+      transform: scale(.97);
+    }
+
+    .quick-icon {
+      width: 37px;
+      height: 37px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 13px;
+
+      background: rgba(255,255,255,.075);
+
+      margin-bottom: 11px;
+
+      font-size: 16px;
+    }
+
+    .quick-link strong {
+      display: block;
+
+      font-size: 12px;
+    }
+
+    .quick-link span {
+      display: block;
+
+      margin-top: 4px;
+
+      color: var(--muted);
+
+      font-size: 9px;
+      line-height: 1.4;
+    }
+
+    /* =========================
+       LOGOUT
+    ========================= */
+
+    .logout-card {
+      margin-top: 27px;
+
+      padding: 18px;
+
+      border-radius: 23px;
+
+      background: rgba(255,255,255,.035);
 
       border: 1px solid rgba(255,255,255,.065);
     }
 
-    .info-box::before {
-      content: "";
-
-      position: absolute;
-
-      left: 0;
-      top: 12px;
-      bottom: 12px;
-
-      width: 2px;
-
-      border-radius: 5px;
-
-      background: rgba(214,179,106,.65);
-    }
-
-    .info-label {
-      margin-bottom: 7px;
-      padding-left: 7px;
-
-      color: #697873;
-
-      font-size: 8px;
-      font-weight: 950;
-
-      letter-spacing: 1px;
-
-      text-transform: uppercase;
-    }
-
-    .info-value {
-      padding-left: 7px;
-
-      color: #e7edeb;
-
-      font-size: 13px;
-      font-weight: 850;
-
-      line-height: 1.45;
-
-      word-break: break-word;
-    }
-
-    /* =========================
-       ACTIONS
-    ========================== */
-
-    .actions-title {
-      margin: 21px 0 10px;
-
-      color: #9aa7a3;
-
-      font-size: 10px;
-      font-weight: 950;
-
-      letter-spacing: 1px;
-
-      text-transform: uppercase;
-    }
-
-    .action-grid {
-      display: grid;
-
-      grid-template-columns: repeat(3, 1fr);
-
-      gap: 9px;
-    }
-
-    .action-btn {
-      position: relative;
-      overflow: hidden;
+    #logoutBtn {
+      width: 100%;
 
       min-height: 52px;
 
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid rgba(255,95,95,.16);
+      border-radius: 16px;
 
-      padding: 0 9px;
+      background: rgba(255,80,80,.07);
 
-      border-radius: 14px 8px 14px 8px;
+      color: #ff7474;
 
-      text-decoration: none;
+      font-size: 12px;
+      font-weight: 900;
 
-      font-size: 10px;
-      font-weight: 950;
+      cursor: pointer;
 
-      transition:
-        transform .18s ease,
-        border-color .18s ease;
+      transition: .2s ease;
     }
 
-    .action-btn:active {
-      transform: scale(.96);
+    #logoutBtn:active {
+      transform: scale(.98);
+      background: rgba(255,80,80,.12);
     }
 
-    .action-primary {
-      background:
-        linear-gradient(
-          135deg,
-          var(--gold),
-          #b9914a
-        );
-
-      color: #071412;
-
-      box-shadow:
-        0 8px 22px rgba(214,179,106,.12);
-    }
-
-    .action-secondary {
-      background: rgba(255,255,255,.04);
-
-      border: 1px solid rgba(255,255,255,.075);
-
-      color: #d7dfdc;
-    }
-
-    .action-secondary:hover {
-      border-color: rgba(214,179,106,.25);
-    }
-
-    /* =========================
-       BRAND FOOTER
-    ========================== */
-
-    .brand-footer {
-      padding: 24px 8px 4px;
+    .logout-note {
+      margin-top: 10px;
 
       text-align: center;
-    }
 
-    .brand-footer .studio {
-      color: #66746f;
-
-      font-size: 8px;
-      font-weight: 950;
-
-      letter-spacing: 1.8px;
-    }
-
-    .brand-footer .developer {
-      margin-top: 6px;
-
-      color: #d4dbd8;
-
-      font-size: 13px;
-      font-weight: 950;
-    }
-
-    .brand-footer .project {
-      margin-top: 4px;
-
-      color: #66736f;
+      color: rgba(255,255,255,.35);
 
       font-size: 9px;
-    }
-
-    .business {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-
-      margin-top: 12px;
-      padding: 8px 12px;
-
-      border-radius: 999px;
-
-      background: rgba(255,255,255,.028);
-
-      border: 1px solid rgba(255,255,255,.06);
-
-      color: #707d79;
-
-      font-size: 8px;
-      font-weight: 800;
-    }
-
-    .business strong {
-      color: #c5ceca;
-
-      font-size: 9px;
-    }
-
-    .copyright {
-      margin-top: 11px;
-
-      color: #46524e;
-
-      font-size: 8px;
     }
 
     /* =========================
        BOTTOM NAV
-    ========================== */
+    ========================= */
 
     .bottom-nav {
       position: fixed;
 
-      left: 50%;
-      bottom: 9px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
 
-      transform: translateX(-50%);
+      z-index: 70;
 
-      z-index: 200;
-
-      width: min(calc(100% - 18px), 540px);
-
-      height: 68px;
+      height: 66px;
 
       display: grid;
+      grid-template-columns: repeat(5,1fr);
 
-      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
 
-      padding: 5px;
+      padding: 6px;
 
-      background: rgba(9,25,22,.93);
+      border-radius: 23px;
 
-      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(18,18,18,.88);
 
-      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.1);
+
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
 
       box-shadow:
-        0 15px 40px rgba(0,0,0,.38),
-        inset 0 1px 0 rgba(255,255,255,.04);
-
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+        0 15px 50px rgba(0,0,0,.55);
     }
 
-    .bottom-nav a {
-      position: relative;
-
-      min-width: 0;
-      height: 58px;
+    .bottom-link {
+      height: 53px;
 
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
 
-      gap: 3px;
+      gap: 4px;
 
-      border-radius: 16px;
+      border-radius: 17px;
 
-      color: #70807b;
+      color: rgba(255,255,255,.48);
 
-      text-decoration: none;
-
-      font-size: 8px;
-      font-weight: 900;
-
-      transition: .2s ease;
+      font-size: 9px;
+      font-weight: 700;
     }
 
-    .bottom-nav .nav-icon {
-      width: 31px;
-      height: 26px;
+    .bottom-link.active {
+      color: #fff;
+      background: rgba(255,255,255,.07);
+    }
 
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border-radius: 10px 6px 10px 6px;
-
+    .bottom-icon {
       font-size: 17px;
+      line-height: 1;
     }
 
-    .bottom-nav a.active {
-      color: var(--gold-light);
-
-      background:
-        linear-gradient(
-          145deg,
-          rgba(214,179,106,.12),
-          rgba(214,179,106,.025)
-        );
+    .bottom-new {
+      position: relative;
+      margin-top: -25px;
     }
 
-    .bottom-nav a.active .nav-icon {
-      background: rgba(214,179,106,.11);
+    .bottom-new .bottom-icon {
+      width: 48px;
+      height: 48px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 17px;
+
+      background: #fff;
+      color: #000;
+
+      border: 5px solid #050505;
+
+      font-size: 20px;
 
       box-shadow:
-        inset 0 0 0 1px rgba(214,179,106,.10);
-    }
-
-    .bottom-nav a.active::after {
-      content: "";
-
-      position: absolute;
-
-      bottom: 3px;
-
-      width: 17px;
-      height: 2px;
-
-      border-radius: 10px;
-
-      background: var(--gold);
-
-      box-shadow:
-        0 0 9px rgba(214,179,106,.6);
+        0 10px 28px rgba(0,0,0,.45);
     }
 
     /* =========================
        ANIMATION
-    ========================== */
+    ========================= */
 
     @keyframes fadeUp {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(12px);
       }
 
       to {
@@ -952,130 +874,195 @@
       }
     }
 
-    /* =========================
-       MOBILE
-    ========================== */
+    @media (min-width:650px) {
 
-    @media (max-width: 560px) {
-
-      .container {
-        width: min(100% - 18px, 700px);
-        padding-top: 20px;
+      main {
+        padding-left: 25px;
+        padding-right: 25px;
       }
 
-      .brand-subtitle {
-        display: none;
+      .quick-grid {
+        grid-template-columns: repeat(4,1fr);
       }
 
-      .page-heading h1 {
-        font-size: 26px;
-      }
-
-      .account-top {
-        padding: 17px;
-      }
-
-      .avatar {
-        width: 59px;
-        height: 59px;
-        flex-basis: 59px;
-
-        border-radius: 19px 11px 19px 11px;
-
-        font-size: 23px;
-      }
-
-      .profile-content {
-        padding: 15px;
-      }
-
-      .info-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .action-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .action-btn {
-        min-height: 47px;
-      }
-    }
-
-    @media (max-width: 370px) {
-
-      .logout-top {
-        padding: 0 9px;
-      }
-
-      .bottom-nav a {
-        font-size: 7px;
-      }
-    }
-
-    @media (min-width: 701px) {
-
-      body {
-        padding-bottom: 25px;
-      }
-
-      .bottom-nav {
-        display: none;
-      }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- HEADER -->
+  <!-- =========================
+       DRAWER OVERLAY
+  ========================= -->
 
-  <header class="app-header">
+  <div id="drawerOverlay"></div>
 
-    <div class="brand">
+  <!-- =========================
+       SIDE DRAWER
+  ========================= -->
 
-      <div class="brand-mark">
-        RHS
+  <aside id="sideDrawer">
+
+    <div class="drawer-head">
+
+      <div class="brand">
+        RHS SMM
+        <small>Customer Panel</small>
       </div>
 
-      <div class="brand-text">
+      <button
+        id="drawerClose"
+        class="icon-btn"
+        type="button"
+        aria-label="Close menu"
+      >
+        ✕
+      </button>
 
-        <div class="brand-name">
-          RHS SMM
+    </div>
+
+    <div class="drawer-user">
+
+      <div class="drawer-user-top">
+
+        <div id="drawerAvatar">
+          R
         </div>
 
-        <div class="brand-subtitle">
-          SOCIAL MEDIA MARKETING
+        <div>
+
+          <div id="drawerName">
+            Customer
+          </div>
+
+          <div id="drawerBalance">
+            Balance: 0.00
+          </div>
+
         </div>
 
       </div>
 
     </div>
 
+    <nav class="drawer-nav">
 
-    <button
-      class="logout-top"
-      id="logoutBtn"
-      type="button"
+      <a
+        class="drawer-link"
+        href="/dashboard.html"
+      >
+        <span class="drawer-icon">⌂</span>
+        Dashboard
+      </a>
+
+      <a
+        class="drawer-link"
+        href="/services.html"
+      >
+        <span class="drawer-icon">✦</span>
+        Services
+      </a>
+
+      <a
+        class="drawer-link"
+        href="/orders.html"
+      >
+        <span class="drawer-icon">◴</span>
+        My Orders
+      </a>
+
+      <a
+        class="drawer-link"
+        href="/funds.html"
+      >
+        <span class="drawer-icon">＋</span>
+        Add Funds
+      </a>
+
+      <a
+        class="drawer-link"
+        href="/support.html"
+      >
+        <span class="drawer-icon">?</span>
+        Support
+      </a>
+
+      <a
+        class="drawer-link"
+        href="/profile.html"
+      >
+        <span class="drawer-icon">♙</span>
+        Profile
+      </a>
+
+      <button
+        id="drawerLogoutBtn"
+        class="drawer-link logout-link"
+        type="button"
+        style="
+          width:100%;
+          border:0;
+          background:transparent;
+          text-align:left;
+          cursor:pointer;
+        "
+      >
+        <span class="drawer-icon">↪</span>
+        Logout
+      </button>
+
+    </nav>
+
+  </aside>
+
+  <!-- =========================
+       TOP BAR
+  ========================= -->
+
+  <header class="topbar">
+
+    <div class="top-left">
+
+      <button
+        id="menuButton"
+        class="icon-btn"
+        type="button"
+        aria-label="Open menu"
+      >
+        <span class="menu-lines">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <div class="brand">
+        RHS SMM
+        <small>Panel</small>
+      </div>
+
+    </div>
+
+    <a
+      href="/profile.html"
+      class="top-profile"
+      id="topAvatar"
     >
-      Logout
-    </button>
+      R
+    </a>
 
   </header>
 
+  <!-- =========================
+       MAIN
+  ========================= -->
 
-  <!-- MAIN -->
+  <main>
 
-  <main class="container">
+    <section class="page-title">
 
-    <section class="page-heading">
-
-      <div class="eyebrow">
-
-        <span class="eyebrow-dot"></span>
-
-        Customer Account
-
+      <div class="page-kicker">
+        Account
       </div>
 
       <h1>
@@ -1083,46 +1070,156 @@
       </h1>
 
       <p>
-        Manage and view your RHS SMM account information,
-        balance and quick actions.
+        Manage your RHS SMM account and account information.
       </p>
 
     </section>
 
-
-    <!-- PROFILE CARD -->
+    <!-- PROFILE -->
 
     <section class="profile-card">
 
-      <!-- ACCOUNT TOP -->
+      <div class="profile-main">
 
-      <div class="account-top">
+        <div id="avatarLetter">
+          R
+        </div>
 
-        <div class="avatar">
+        <div class="profile-info">
 
-          <span id="avatarLetter">
-            U
+          <div id="name">
+            Customer
+          </div>
+
+          <div id="email">
+            Loading email...
+          </div>
+
+          <div class="verified-badge">
+            ✓ Verified Account
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- BALANCE -->
+
+    <section class="balance-card">
+
+      <div class="balance-label">
+        Available Balance
+      </div>
+
+      <div id="balance">
+        0.00
+      </div>
+
+      <a
+        class="balance-btn"
+        href="/funds.html"
+      >
+        + Add Funds
+      </a>
+
+    </section>
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <section class="section">
+
+      <h2 class="section-title">
+        Account Information
+      </h2>
+
+      <div class="info-card">
+
+        <div class="info-row">
+
+          <div class="info-left">
+
+            <div class="info-icon">
+              ♙
+            </div>
+
+            <div>
+
+              <div class="info-label">
+                Account Name
+              </div>
+
+              <div
+                class="info-value"
+                id="accountNameValue"
+              >
+                Customer
+              </div>
+
+            </div>
+
+          </div>
+
+          <span class="status">
+            Active
           </span>
 
         </div>
 
+        <div class="info-row">
 
-        <div class="account-info">
+          <div class="info-left">
 
-          <h2>
-            Account Information
-          </h2>
+            <div class="info-icon">
+              @
+            </div>
 
-          <p>
-            Your personal RHS SMM customer account
-          </p>
+            <div>
 
+              <div class="info-label">
+                Email Address
+              </div>
 
-          <div class="active-status">
+              <div
+                class="info-value"
+                id="accountEmailValue"
+              >
+                Loading...
+              </div>
 
-            <span class="active-dot"></span>
+            </div>
 
-            Account Active
+          </div>
+
+          <span class="status">
+            Verified
+          </span>
+
+        </div>
+
+        <div class="info-row">
+
+          <div class="info-left">
+
+            <div class="info-icon">
+              $
+            </div>
+
+            <div>
+
+              <div class="info-label">
+                Current Balance
+              </div>
+
+              <div
+                class="info-value"
+                id="accountBalanceValue"
+              >
+                0.00
+              </div>
+
+            </div>
 
           </div>
 
@@ -1130,306 +1227,443 @@
 
       </div>
 
+    </section>
 
-      <div class="profile-content">
+    <!-- QUICK LINKS -->
 
-        <!-- BALANCE -->
+    <section class="section">
 
-        <div class="balance-card">
+      <h2 class="section-title">
+        Quick Access
+      </h2>
 
-          <div class="balance-label">
-            Available Balance
+      <div class="quick-grid">
+
+        <a
+          class="quick-link"
+          href="/orders.html"
+        >
+
+          <div class="quick-icon">
+            ◴
           </div>
 
-          <div
-            class="balance-value"
-            id="balance"
-          >
-            ৳0.00
+          <strong>
+            My Orders
+          </strong>
+
+          <span>
+            View your order history.
+          </span>
+
+        </a>
+
+        <a
+          class="quick-link"
+          href="/funds.html"
+        >
+
+          <div class="quick-icon">
+            $
           </div>
 
-          <div class="balance-caption">
-            Ready to use for your next order
-          </div>
-
-        </div>
-
-
-        <!-- INFORMATION -->
-
-        <div class="info-grid">
-
-          <div class="info-box">
-
-            <div class="info-label">
-              Full Name
-            </div>
-
-            <div
-              class="info-value"
-              id="name"
-            >
-              —
-            </div>
-
-          </div>
-
-
-          <div class="info-box">
-
-            <div class="info-label">
-              Email Address
-            </div>
-
-            <div
-              class="info-value"
-              id="email"
-            >
-              —
-            </div>
-
-          </div>
-
-        </div>
-
-
-        <!-- QUICK ACTIONS -->
-
-        <div class="actions-title">
-          Quick Actions
-        </div>
-
-
-        <div class="action-grid">
-
-          <a
-            href="/funds.html"
-            class="action-btn action-primary"
-          >
+          <strong>
             Add Funds
-          </a>
+          </strong>
 
+          <span>
+            Add balance to your account.
+          </span>
 
-          <a
-            href="/services.html"
-            class="action-btn action-secondary"
-          >
-            New Order
-          </a>
+        </a>
 
+        <a
+          class="quick-link"
+          href="/services.html"
+        >
 
-          <a
-            href="/support.html"
-            class="action-btn action-secondary"
-          >
+          <div class="quick-icon">
+            ✦
+          </div>
+
+          <strong>
+            Services
+          </strong>
+
+          <span>
+            Explore available services.
+          </span>
+
+        </a>
+
+        <a
+          class="quick-link"
+          href="/support.html"
+        >
+
+          <div class="quick-icon">
+            ?
+          </div>
+
+          <strong>
             Support
-          </a>
+          </strong>
 
-        </div>
+          <span>
+            Get help from support.
+          </span>
 
+        </a>
 
-        <!-- BRANDING -->
+      </div>
 
-        <footer class="brand-footer">
+    </section>
 
-          <div class="studio">
-            PROJECT OF
-          </div>
+    <!-- LOGOUT -->
 
-          <div class="developer">
-            RHS STUDIO
-          </div>
+    <section class="logout-card">
 
-          <div class="project">
-            Developed by RIFAT HASAN SRIJON
-          </div>
+      <button
+        id="logoutBtn"
+        type="button"
+      >
+        Logout from RHS SMM Panel
+      </button>
 
-
-          <div class="business">
-
-            <span>
-              Business Number
-            </span>
-
-            <strong>
-              01353895907
-            </strong>
-
-          </div>
-
-
-          <div class="copyright">
-            © RHS SMM — All Rights Reserved
-          </div>
-
-        </footer>
-
+      <div class="logout-note">
+        You can log in again anytime using your verified email.
       </div>
 
     </section>
 
   </main>
 
-
-  <!-- MOBILE APP NAV -->
+  <!-- =========================
+       BOTTOM NAV
+  ========================= -->
 
   <nav class="bottom-nav">
 
-    <a href="/dashboard.html">
-
-      <span class="nav-icon">
-        ⌂
-      </span>
-
-      <span>
-        Home
-      </span>
-
+    <a
+      class="bottom-link"
+      href="/dashboard.html"
+    >
+      <span class="bottom-icon">⌂</span>
+      Home
     </a>
-
-
-    <a href="/services.html">
-
-      <span class="nav-icon">
-        ＋
-      </span>
-
-      <span>
-        Order
-      </span>
-
-    </a>
-
-
-    <a href="/orders.html">
-
-      <span class="nav-icon">
-        ≡
-      </span>
-
-      <span>
-        Orders
-      </span>
-
-    </a>
-
-
-    <a href="/funds.html">
-
-      <span class="nav-icon">
-        ৳
-      </span>
-
-      <span>
-        Funds
-      </span>
-
-    </a>
-
 
     <a
-      href="/profile.html"
-      class="active"
+      class="bottom-link"
+      href="/orders.html"
     >
+      <span class="bottom-icon">◴</span>
+      Orders
+    </a>
 
-      <span class="nav-icon">
-        ●
-      </span>
+    <a
+      class="bottom-link bottom-new"
+      href="/services.html"
+      aria-label="New order"
+    >
+      <span class="bottom-icon">＋</span>
+      <span>Order</span>
+    </a>
 
-      <span>
-        Profile
-      </span>
+    <a
+      class="bottom-link"
+      href="/funds.html"
+    >
+      <span class="bottom-icon">$</span>
+      Funds
+    </a>
 
+    <a
+      class="bottom-link active"
+      href="/profile.html"
+    >
+      <span class="bottom-icon">♙</span>
+      Profile
     </a>
 
   </nav>
 
-
-  <!-- EXISTING SYSTEM -->
+  <!-- EXISTING APP.JS -->
 
   <script src="/js/app.js"></script>
 
-
-  <!-- PROFILE AVATAR -->
+  <!-- =========================
+       PROFILE UI
+  ========================= -->
 
   <script>
+    (() => {
 
-    function updateAvatarLetter() {
+      const menuButton =
+        document.getElementById("menuButton");
+
+      const drawer =
+        document.getElementById("sideDrawer");
+
+      const overlay =
+        document.getElementById("drawerOverlay");
+
+      const drawerClose =
+        document.getElementById("drawerClose");
+
+      const drawerLogout =
+        document.getElementById("drawerLogoutBtn");
+
+      function openDrawer() {
+
+        drawer.classList.add("open");
+        overlay.classList.add("show");
+
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeDrawer() {
+
+        drawer.classList.remove("open");
+        overlay.classList.remove("show");
+
+        document.body.style.overflow = "";
+      }
+
+      if (menuButton) {
+        menuButton.addEventListener(
+          "click",
+          openDrawer
+        );
+      }
+
+      if (drawerClose) {
+        drawerClose.addEventListener(
+          "click",
+          closeDrawer
+        );
+      }
+
+      if (overlay) {
+        overlay.addEventListener(
+          "click",
+          closeDrawer
+        );
+      }
+
+      document.addEventListener(
+        "keydown",
+        event => {
+
+          if (event.key === "Escape") {
+            closeDrawer();
+          }
+
+        }
+      );
+
+      /*
+       * The main logout button is handled by app.js.
+       * The drawer button triggers the same existing
+       * logout button instead of creating a second
+       * logout system.
+       */
+
+      if (drawerLogout) {
+
+        drawerLogout.addEventListener(
+          "click",
+          () => {
+
+            const mainLogout =
+              document.getElementById("logoutBtn");
+
+            if (mainLogout) {
+              mainLogout.click();
+            }
+
+          }
+        );
+
+      }
+
+      function syncProfileUI() {
+
+        const name =
+          document.getElementById("name");
+
+        const email =
+          document.getElementById("email");
+
+        const balance =
+          document.getElementById("balance");
+
+        const avatar =
+          document.getElementById("avatarLetter");
+
+        const topAvatar =
+          document.getElementById("topAvatar");
+
+        const drawerAvatar =
+          document.getElementById("drawerAvatar");
+
+        const drawerName =
+          document.getElementById("drawerName");
+
+        const drawerBalance =
+          document.getElementById("drawerBalance");
+
+        const accountName =
+          document.getElementById("accountNameValue");
+
+        const accountEmail =
+          document.getElementById("accountEmailValue");
+
+        const accountBalance =
+          document.getElementById(
+            "accountBalanceValue"
+          );
+
+        const currentName =
+          name?.textContent.trim() ||
+          "Customer";
+
+        const currentEmail =
+          email?.textContent.trim() ||
+          "Loading...";
+
+        const currentBalance =
+          balance?.textContent.trim() ||
+          "0.00";
+
+        const letter =
+          currentName
+            .charAt(0)
+            .toUpperCase();
+
+        if (avatar) {
+          avatar.textContent = letter;
+        }
+
+        if (topAvatar) {
+          topAvatar.textContent = letter;
+        }
+
+        if (drawerAvatar) {
+          drawerAvatar.textContent = letter;
+        }
+
+        if (drawerName) {
+          drawerName.textContent =
+            currentName;
+        }
+
+        if (drawerBalance) {
+          drawerBalance.textContent =
+            "Balance: " + currentBalance;
+        }
+
+        if (accountName) {
+          accountName.textContent =
+            currentName;
+        }
+
+        if (accountEmail) {
+          accountEmail.textContent =
+            currentEmail;
+        }
+
+        if (accountBalance) {
+          accountBalance.textContent =
+            currentBalance;
+        }
+
+      }
+
+      syncProfileUI();
 
       const nameElement =
         document.getElementById("name");
 
-      const avatarElement =
-        document.getElementById("avatarLetter");
+      const emailElement =
+        document.getElementById("email");
 
-      if (
-        !nameElement ||
-        !avatarElement
-      ) {
-        return;
-      }
+      const balanceElement =
+        document.getElementById("balance");
 
-      const name =
-        nameElement.textContent.trim();
+      if (nameElement) {
 
-      if (
-        name &&
-        name !== "—" &&
-        name !== "Loading..."
-      ) {
-
-        avatarElement.textContent =
-          name.charAt(0).toUpperCase();
-
-      }
-
-    }
-
-
-    document.addEventListener(
-      "DOMContentLoaded",
-      function () {
-
-        setTimeout(
-          updateAvatarLetter,
-          500
-        );
-
-        setTimeout(
-          updateAvatarLetter,
-          1200
-        );
-
-        setTimeout(
-          updateAvatarLetter,
-          2000
+        new MutationObserver(
+          syncProfileUI
+        ).observe(
+          nameElement,
+          {
+            childList: true,
+            subtree: true,
+            characterData: true
+          }
         );
 
       }
-    );
 
+      if (emailElement) {
+
+        new MutationObserver(
+          syncProfileUI
+        ).observe(
+          emailElement,
+          {
+            childList: true,
+            subtree: true,
+            characterData: true
+          }
+        );
+
+      }
+
+      if (balanceElement) {
+
+        new MutationObserver(
+          syncProfileUI
+        ).observe(
+          balanceElement,
+          {
+            childList: true,
+            subtree: true,
+            characterData: true
+          }
+        );
+
+      }
+
+    })();
   </script>
 
-
-  <!-- PWA -->
+  <!-- =========================
+       SERVICE WORKER
+  ========================= -->
 
   <script>
-
     if ("serviceWorker" in navigator) {
 
       window.addEventListener(
         "load",
-        function () {
+        () => {
 
           navigator.serviceWorker
             .register("/service-worker.js")
-            .catch(function () {});
+            .catch(error => {
+
+              console.warn(
+                "Service worker registration failed:",
+                error
+              );
+
+            });
 
         }
       );
 
     }
-
   </script>
 
 </body>
