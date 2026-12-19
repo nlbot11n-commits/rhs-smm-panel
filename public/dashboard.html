@@ -8,7 +8,7 @@
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   >
 
-  <meta name="theme-color" content="#071412">
+  <meta name="theme-color" content="#11112f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta
@@ -28,631 +28,1341 @@
     }
 
     html {
-      background: #071412;
+      background: #09091f;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: 96px;
+      padding-bottom: 92px;
       overflow-x: hidden;
       color: #ffffff;
       background:
         radial-gradient(
-          circle at 12% 0%,
-          rgba(11, 59, 53, 0.75),
-          transparent 34%
+          circle at 10% 0%,
+          rgba(117, 98, 214, 0.28),
+          transparent 32%
         ),
         radial-gradient(
-          circle at 100% 30%,
-          rgba(214, 179, 106, 0.08),
+          circle at 100% 35%,
+          rgba(80, 190, 214, 0.08),
           transparent 30%
         ),
-        #071412;
+        #09091f;
       font-family: Arial, Helvetica, sans-serif;
     }
 
+    button,
+    a {
+      font-family: inherit;
+    }
+
     /* =========================================
-       HEADER
+       TOP BAR
        ========================================= */
 
-    .app-header {
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 100;
+      height: 72px;
       padding:
-        max(12px, env(safe-area-inset-top))
-        16px
-        12px;
-      background: rgba(7, 20, 18, 0.82);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+        max(8px, env(safe-area-inset-top))
+        15px
+        8px;
+
+      background: rgba(9, 9, 31, 0.84);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
     }
 
-    .header-inner {
-      width: 100%;
-      max-width: 1050px;
+    .topbar-inner {
+      max-width: 1100px;
+      height: 100%;
       margin: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
 
-    .brand-mini {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    /* Creative RHS logo */
-
-    .brand-icon {
-      position: relative;
-      width: 45px;
-      height: 45px;
-      flex: 0 0 45px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 16px 7px 16px 7px;
-      background:
-        linear-gradient(
-          145deg,
-          #124e45,
-          #0b3b35
-        );
-      border: 1px solid rgba(214, 179, 106, 0.22);
-      color: #d6b36a;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      box-shadow:
-        0 9px 25px rgba(0, 0, 0, 0.28);
-      transform: rotate(-2deg);
-    }
-
-    .brand-icon::before {
-      content: "";
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      right: 5px;
-      top: 5px;
-      border-radius: 50%;
-      background: #d6b36a;
-      box-shadow:
-        -28px 29px 0 rgba(214, 179, 106, 0.22);
-    }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-text strong {
-      display: block;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .brand-text span {
-      display: block;
-      margin-top: 3px;
-      color: rgba(255, 255, 255, 0.42);
-      font-size: 9px;
-      white-space: nowrap;
-    }
-
-    .logout-top {
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: rgba(255, 255, 255, 0.055);
-      color: rgba(255, 255, 255, 0.82);
-      padding: 9px 13px;
-      border-radius: 13px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 800;
-      transition: 0.18s ease;
-    }
-
-    .logout-top:active {
-      transform: scale(0.95);
-      background: rgba(255, 255, 255, 0.10);
-    }
-
-    /* =========================================
-       MAIN
-       ========================================= */
-
-    .dashboard-wrap {
-      width: 100%;
-      max-width: 1050px;
-      margin: auto;
-      padding: 25px 17px 30px;
-    }
-
-    .welcome {
-      margin-bottom: 19px;
-      animation: riseIn 0.55s ease both;
-    }
-
-    .welcome small {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: rgba(255, 255, 255, 0.43);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .welcome small::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #d6b36a;
-      box-shadow: 0 0 10px rgba(214, 179, 106, 0.55);
-    }
-
-    .welcome h1 {
-      margin: 7px 0 0;
-      font-size: clamp(27px, 7vw, 38px);
-      line-height: 1.1;
-      letter-spacing: -1px;
-      font-weight: 850;
-    }
-
-    /* =========================================
-       BALANCE CARD
-       ========================================= */
-
-    .balance-card {
-      position: relative;
-      min-height: 205px;
-      overflow: hidden;
-      padding: 25px;
-      border-radius: 28px;
-      background:
-        linear-gradient(
-          135deg,
-          #0b3b35 0%,
-          #0d4039 50%,
-          #082c28 100%
-        );
-      border: 1px solid rgba(214, 179, 106, 0.20);
-      box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.32);
-      animation: riseIn 0.65s ease both;
-    }
-
-    /* Decorative orbital shape */
-
-    .balance-card::before {
-      content: "";
-      position: absolute;
-      width: 245px;
-      height: 245px;
-      right: -95px;
-      top: -95px;
-      border: 1px solid rgba(214, 179, 106, 0.17);
-      border-radius: 42% 58% 55% 45%;
-      transform: rotate(24deg);
-    }
-
-    .balance-card::after {
-      content: "";
-      position: absolute;
-      width: 165px;
-      height: 165px;
-      right: -48px;
-      bottom: -78px;
-      border-radius: 50%;
-      background: rgba(214, 179, 106, 0.075);
-      box-shadow:
-        -90px -65px 0 rgba(255, 255, 255, 0.025);
-    }
-
-    .balance-shine {
-      position: absolute;
-      width: 170px;
-      height: 60px;
-      right: -35px;
-      top: 52px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transform: rotate(-27deg);
-    }
-
-    .balance-top {
-      position: relative;
-      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .balance-label {
-      color: rgba(255, 255, 255, 0.57);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
+    .menu-button {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 16px;
 
-    .balance-symbol {
-      width: 37px;
-      height: 37px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 13px 5px 13px 5px;
-      background: rgba(214, 179, 106, 0.13);
-      border: 1px solid rgba(214, 179, 106, 0.20);
-      color: #d6b36a;
+
+      color: #fff;
+
+      background:
+        linear-gradient(
+          145deg,
+          #6e65c8,
+          #514ca2
+        );
+
+      box-shadow:
+        0 10px 28px rgba(62, 54, 150, 0.35);
+
+      cursor: pointer;
+      font-size: 23px;
+      transition: 0.18s ease;
+    }
+
+    .menu-button:active {
+      transform: scale(0.91);
+    }
+
+    .menu-lines {
+      width: 21px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu-lines span {
+      display: block;
+      height: 2px;
+      border-radius: 5px;
+      background: #fff;
+    }
+
+    .menu-lines span:nth-child(2) {
+      width: 15px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-pill {
+      min-width: 48px;
+      height: 42px;
+      padding: 0 12px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.10);
+
+      color: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.07);
+
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .top-pill-icon {
+      width: 25px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+
+      font-size: 13px;
+    }
+
+    .profile-mini {
+      width: 43px;
+      height: 43px;
+      padding: 2px;
+
+      border-radius: 50%;
+
+      background:
+        linear-gradient(
+          145deg,
+          #8e83ee,
+          #50499e
+        );
+
+      border: 1px solid rgba(255,255,255,0.16);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-mini-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: #22224d;
+      color: #fff;
+
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* =========================================
+       SIDE DRAWER
+       ========================================= */
+
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+
+      background: rgba(0,0,0,0.62);
+
+      opacity: 0;
+      visibility: hidden;
+
+      transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .side-drawer {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+
+      width: min(390px, 88vw);
+
+      z-index: 510;
+
+      padding:
+        max(22px, env(safe-area-inset-top))
+        18px
+        max(25px, env(safe-area-inset-bottom));
+
+      overflow-y: auto;
+
+      background:
+        radial-gradient(
+          circle at 15% 10%,
+          rgba(112, 98, 211, 0.18),
+          transparent 32%
+        ),
+        #10102e;
+
+      border-right: 1px solid rgba(255,255,255,0.08);
+
+      transform: translateX(-105%);
+
+      transition:
+        transform 0.30s cubic-bezier(.22,.75,.25,1);
+
+      box-shadow:
+        20px 0 70px rgba(0,0,0,0.35);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-logo {
+      width: 43px;
+      height: 43px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 13px 6px 13px 6px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #8074df,
+          #4d489d
+        );
+
+      color: #fff;
+
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+
+      transform: rotate(-3deg);
+
+      box-shadow:
+        0 10px 25px rgba(80,70,170,0.35);
+    }
+
+    .drawer-brand strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .drawer-brand span {
+      display: block;
+      margin-top: 3px;
+      color: rgba(255,255,255,0.42);
+      font-size: 9px;
+    }
+
+    .drawer-close {
+      width: 42px;
+      height: 42px;
+
+      border: 0;
+      border-radius: 14px;
+
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    /* Customer drawer card */
+
+    .drawer-account {
+      position: relative;
+      overflow: hidden;
+
+      padding: 17px;
+      margin-bottom: 20px;
+
+      border-radius: 23px;
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(111,101,202,0.26),
+          rgba(255,255,255,0.045)
+        );
+
+      border: 1px solid rgba(151,142,235,0.22);
+    }
+
+    .drawer-account::after {
+      content: "";
+      position: absolute;
+
+      width: 120px;
+      height: 120px;
+
+      right: -50px;
+      top: -55px;
+
+      border: 1px solid rgba(173,164,255,0.13);
+      border-radius: 50%;
+    }
+
+    .drawer-account-row {
+      position: relative;
+      z-index: 2;
+
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-avatar {
+      width: 51px;
+      height: 51px;
+      flex: 0 0 51px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 50% 14px 50% 14px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #8478e6,
+          #4c4795
+        );
+
+      border: 2px solid rgba(255,255,255,0.15);
+
       font-size: 17px;
       font-weight: 900;
-      transform: rotate(3deg);
+    }
+
+    .drawer-user {
+      min-width: 0;
+    }
+
+    .drawer-user strong {
+      display: block;
+
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      font-size: 14px;
+    }
+
+    .drawer-user span {
+      display: block;
+      margin-top: 5px;
+
+      color: rgba(255,255,255,0.42);
+
+      font-size: 9px;
+    }
+
+    .drawer-balance {
+      position: relative;
+      z-index: 2;
+
+      margin-top: 14px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-balance-label {
+      color: rgba(255,255,255,0.38);
+      font-size: 9px;
+    }
+
+    .drawer-balance-value {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    /* Menu */
+
+    .drawer-section-title {
+      margin: 18px 9px 9px;
+
+      color: rgba(255,255,255,0.28);
+
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .drawer-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-link {
+      position: relative;
+
+      min-height: 55px;
+      padding: 0 14px;
+
+      display: flex;
+      align-items: center;
+      gap: 13px;
+
+      color: rgba(255,255,255,0.82);
+      text-decoration: none;
+
+      border-radius: 16px;
+
+      transition: 0.18s ease;
+    }
+
+    .drawer-link:active {
+      transform: scale(0.98);
+    }
+
+    .drawer-link:hover,
+    .drawer-link.active {
+      background:
+        linear-gradient(
+          90deg,
+          rgba(119,108,215,0.25),
+          rgba(119,108,215,0.08)
+        );
+
+      color: #fff;
+    }
+
+    .drawer-link.active::before {
+      content: "";
+
+      position: absolute;
+      left: 0;
+      top: 11px;
+      bottom: 11px;
+
+      width: 3px;
+
+      border-radius: 0 5px 5px 0;
+
+      background: #958bff;
+    }
+
+    .drawer-link-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 11px;
+
+      background: rgba(255,255,255,0.06);
+
+      font-size: 16px;
+    }
+
+    .drawer-link.active .drawer-link-icon {
+      background: rgba(136,125,231,0.25);
+    }
+
+    .drawer-link-text {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .drawer-arrow {
+      color: rgba(255,255,255,0.28);
+      font-size: 17px;
+    }
+
+    .drawer-logout {
+      width: 100%;
+      min-height: 52px;
+
+      margin-top: 16px;
+
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+
+      background: rgba(255,255,255,0.045);
+
+      color: rgba(255,255,255,0.75);
+
+      font-size: 12px;
+      font-weight: 800;
+
+      cursor: pointer;
+    }
+
+    /* =========================================
+       MAIN CONTENT
+       ========================================= */
+
+    .dashboard {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px 15px 25px;
+    }
+
+    .welcome {
+      margin: 2px 4px 17px;
+    }
+
+    .welcome small {
+      display: block;
+
+      color: rgba(255,255,255,0.40);
+
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .welcome h1 {
+      margin: 5px 0 0;
+
+      font-size: clamp(25px, 7vw, 38px);
+      line-height: 1.1;
+
+      letter-spacing: -0.8px;
+    }
+
+    /* =========================================
+       HERO
+       ========================================= */
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+
+      min-height: 180px;
+
+      padding: 23px;
+
+      border-radius: 25px;
+
+      background:
+        radial-gradient(
+          circle at 85% 25%,
+          rgba(174,160,255,0.30),
+          transparent 28%
+        ),
+        linear-gradient(
+          135deg,
+          #29245f,
+          #514b9f 55%,
+          #272253
+        );
+
+      border: 1px solid rgba(182,173,255,0.20);
+
+      box-shadow:
+        0 22px 50px rgba(0,0,0,0.27);
+
+      animation: riseIn .55s ease both;
+    }
+
+    .hero-card::before {
+      content: "";
+
+      position: absolute;
+
+      width: 210px;
+      height: 210px;
+
+      right: -70px;
+      top: -80px;
+
+      border: 1px solid rgba(255,255,255,0.14);
+
+      border-radius: 42% 58% 60% 40%;
+
+      transform: rotate(25deg);
+    }
+
+    .hero-card::after {
+      content: "";
+
+      position: absolute;
+
+      width: 100px;
+      height: 100px;
+
+      right: 75px;
+      bottom: -70px;
+
+      border-radius: 50%;
+
+      background: rgba(255,255,255,0.05);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+
+      max-width: 64%;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      padding: 6px 9px;
+
+      border-radius: 9px;
+
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.10);
+
+      color: rgba(255,255,255,0.78);
+
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+
+    .hero-tag::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+
+      border-radius: 50%;
+      background: #a9ffcc;
+
+      box-shadow: 0 0 9px rgba(169,255,204,.7);
+    }
+
+    .hero-card h2 {
+      margin: 12px 0 6px;
+
+      font-size: clamp(22px, 6vw, 32px);
+      line-height: 1.08;
+
+      letter-spacing: -.7px;
+    }
+
+    .hero-card p {
+      margin: 0;
+
+      color: rgba(255,255,255,0.60);
+
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .hero-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+
+      margin-top: 17px;
+      padding: 10px 14px;
+
+      border-radius: 12px;
+
+      background: #fff;
+      color: #302a69;
+
+      text-decoration: none;
+
+      font-size: 10px;
+      font-weight: 900;
+
+      box-shadow:
+        0 8px 20px rgba(0,0,0,0.18);
+    }
+
+    .hero-art {
+      position: absolute;
+      z-index: 1;
+
+      right: 22px;
+      bottom: 20px;
+
+      width: 105px;
+      height: 95px;
+    }
+
+    .art-orbit {
+      position: absolute;
+
+      width: 90px;
+      height: 55px;
+
+      left: 7px;
+      top: 16px;
+
+      border: 2px solid rgba(255,255,255,0.25);
+
+      border-radius: 50%;
+
+      transform: rotate(-25deg);
+    }
+
+    .art-box {
+      position: absolute;
+
+      width: 64px;
+      height: 42px;
+
+      left: 22px;
+      top: 29px;
+
+      border-radius: 11px;
+
+      background:
+        linear-gradient(
+          145deg,
+          #b4aaff,
+          #655bbd
+        );
+
+      box-shadow:
+        0 15px 25px rgba(0,0,0,.22);
+
+      transform: skewY(-4deg);
+    }
+
+    .art-box::before,
+    .art-box::after {
+      content: "";
+
+      position: absolute;
+
+      left: 9px;
+      right: 9px;
+
+      height: 4px;
+
+      border-radius: 5px;
+
+      background: rgba(31,28,79,.50);
+    }
+
+    .art-box::before {
+      top: 12px;
+    }
+
+    .art-box::after {
+      top: 23px;
+    }
+
+    .art-shield {
+      position: absolute;
+
+      left: 42px;
+      top: 1px;
+
+      width: 28px;
+      height: 34px;
+
+      background: #8d82ed;
+
+      clip-path: polygon(
+        50% 0,
+        92% 14%,
+        84% 69%,
+        50% 100%,
+        16% 69%,
+        8% 14%
+      );
+
+      filter:
+        drop-shadow(0 8px 10px rgba(0,0,0,.25));
+    }
+
+    .art-shield::after {
+      content: "✓";
+
+      position: absolute;
+      inset: 0;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: #302a69;
+
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    /* =========================================
+       BALANCE
+       ========================================= */
+
+    .balance-card {
+      position: relative;
+      overflow: hidden;
+
+      margin-top: 14px;
+      padding: 20px;
+
+      border-radius: 23px;
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,0.085),
+          rgba(255,255,255,0.035)
+        );
+
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .balance-card::after {
+      content: "";
+
+      position: absolute;
+
+      width: 130px;
+      height: 130px;
+
+      right: -65px;
+      top: -70px;
+
+      border: 1px solid rgba(145,136,235,0.14);
+
+      border-radius: 50%;
+    }
+
+    .balance-top {
+      position: relative;
+      z-index: 2;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .balance-label {
+      color: rgba(255,255,255,0.40);
+
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .balance-symbol {
+      width: 38px;
+      height: 38px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 13px;
+
+      color: #fff;
+
+      background:
+        linear-gradient(
+          145deg,
+          #746bd0,
+          #514b9d
+        );
+
+      box-shadow:
+        0 8px 20px rgba(73,65,160,.30);
+
+      font-size: 17px;
+      font-weight: 900;
     }
 
     #balance {
       position: relative;
       z-index: 2;
-      margin-top: 15px;
-      color: #ffffff;
-      font-size: clamp(34px, 9vw, 48px);
+
+      margin-top: 9px;
+
+      font-size: clamp(30px, 8vw, 43px);
       line-height: 1;
+
       font-weight: 900;
-      letter-spacing: -1.5px;
+      letter-spacing: -1px;
     }
 
     .balance-note {
       position: relative;
       z-index: 2;
-      margin-top: 13px;
-      color: rgba(255, 255, 255, 0.42);
-      font-size: 10px;
-    }
 
-    .balance-bottom {
-      position: absolute;
-      z-index: 3;
-      left: 25px;
-      right: 25px;
-      bottom: 19px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+      margin-top: 8px;
 
-    .balance-status {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: rgba(255, 255, 255, 0.48);
+      color: rgba(255,255,255,0.30);
+
       font-size: 9px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #d6b36a;
-      box-shadow:
-        0 0 0 4px rgba(214, 179, 106, 0.08);
-    }
-
-    .rhs-mark {
-      color: rgba(214, 179, 106, 0.52);
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 2px;
     }
 
     /* =========================================
-       QUICK ACTION HEADER
+       SECTION TITLE
        ========================================= */
 
-    .section-heading {
+    .section-title {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      margin: 27px 1px 13px;
+
+      margin: 22px 3px 11px;
     }
 
-    .section-heading h2 {
+    .section-title h2 {
       margin: 0;
-      font-size: 17px;
-      letter-spacing: -0.2px;
+
+      font-size: 16px;
+      letter-spacing: -.2px;
     }
 
-    .section-heading span {
-      color: rgba(255, 255, 255, 0.34);
+    .section-title span {
+      color: rgba(255,255,255,0.28);
       font-size: 9px;
+    }
+
+    /* =========================================
+       SERVICE CATEGORIES
+       ========================================= */
+
+    .category-row {
+      display: grid;
+
+      grid-template-columns:
+        repeat(6, minmax(0, 1fr));
+
+      gap: 8px;
+
+      overflow-x: auto;
+
+      scrollbar-width: none;
+    }
+
+    .category-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category {
+      min-width: 66px;
+
+      padding: 9px 5px 8px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+
+      border-radius: 16px;
+
+      text-decoration: none;
+
+      color: rgba(255,255,255,0.72);
+
+      background:
+        rgba(255,255,255,0.045);
+
+      border: 1px solid rgba(255,255,255,0.06);
+
+      transition: .18s ease;
+    }
+
+    .category:active {
+      transform: scale(.94);
+    }
+
+    .category.active {
+      color: #fff;
+
+      background:
+        linear-gradient(
+          145deg,
+          #7067cb,
+          #514b9e
+        );
+
+      border-color: rgba(181,173,255,.25);
+
+      box-shadow:
+        0 10px 24px rgba(69,61,158,.26);
+    }
+
+    .category-icon {
+      width: 38px;
+      height: 38px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 12px;
+
+      background: rgba(255,255,255,0.09);
+
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .category span {
+      font-size: 8px;
+      font-weight: 800;
+
+      white-space: nowrap;
     }
 
     /* =========================================
        QUICK ACTIONS
        ========================================= */
 
-    .quick-grid {
+    .actions {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
       gap: 10px;
     }
 
-    .quick-card {
+    .action-card {
       position: relative;
-      min-height: 139px;
       overflow: hidden;
-      padding: 15px;
-      border-radius: 21px;
+
+      min-height: 104px;
+
+      padding: 16px;
+
+      border-radius: 20px;
+
       text-decoration: none;
-      color: #ffffff;
+      color: #fff;
+
       background:
         linear-gradient(
           145deg,
-          rgba(255, 255, 255, 0.065),
-          rgba(255, 255, 255, 0.032)
+          rgba(255,255,255,.065),
+          rgba(255,255,255,.025)
         );
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      transition:
-        transform 0.18s ease,
-        border-color 0.18s ease,
-        background 0.18s ease;
+
+      border: 1px solid rgba(255,255,255,.065);
+
+      transition: .18s ease;
     }
 
-    .quick-card::after {
+    .action-card:active {
+      transform: scale(.97);
+    }
+
+    .action-card::after {
       content: "";
+
       position: absolute;
+
       width: 65px;
       height: 65px;
-      right: -28px;
-      bottom: -28px;
+
+      right: -25px;
+      bottom: -30px;
+
+      border: 1px solid rgba(140,130,230,.10);
+
       border-radius: 50%;
-      border: 1px solid rgba(214, 179, 106, 0.08);
     }
 
-    .quick-card:active {
-      transform: scale(0.96);
-    }
+    .action-icon {
+      width: 39px;
+      height: 39px;
 
-    .quick-card:hover {
-      border-color: rgba(214, 179, 106, 0.18);
-      background:
-        linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.08),
-          rgba(255, 255, 255, 0.045)
-        );
-    }
-
-    /* Creative icon */
-
-    .quick-icon {
-      position: relative;
-      width: 48px;
-      height: 48px;
-      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 17px 7px 17px 7px;
+
+      margin-bottom: 12px;
+
+      border-radius: 12px 5px 12px 5px;
+
       background:
         linear-gradient(
           145deg,
-          rgba(214, 179, 106, 0.19),
-          rgba(214, 179, 106, 0.055)
+          rgba(126,115,220,.28),
+          rgba(126,115,220,.08)
         );
-      border: 1px solid rgba(214, 179, 106, 0.16);
-      color: #d6b36a;
-      font-weight: 900;
-      font-size: 19px;
-      box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.15);
-      transform: rotate(-2deg);
-    }
 
-    .quick-icon::before {
-      content: "";
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      right: 5px;
-      top: 5px;
-      border-radius: 50%;
-      background: rgba(214, 179, 106, 0.55);
-    }
+      color: #aaa1ff;
 
-    .quick-card strong {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-    }
+      border: 1px solid rgba(152,142,240,.15);
 
-    .quick-card span {
-      display: block;
-      margin-top: 6px;
-      color: rgba(255, 255, 255, 0.38);
-      font-size: 9px;
-      line-height: 1.45;
-    }
-
-    /* Different icon shapes */
-
-    .quick-card:nth-child(2) .quick-icon {
-      border-radius: 50% 14px 50% 14px;
-      transform: rotate(3deg);
-    }
-
-    .quick-card:nth-child(3) .quick-icon {
-      border-radius: 9px 20px 9px 20px;
-      transform: rotate(-4deg);
-    }
-
-    .quick-card:nth-child(4) .quick-icon {
-      border-radius: 20px 8px 8px 20px;
-      transform: rotate(2deg);
-    }
-
-    .quick-card:nth-child(5) .quick-icon {
-      border-radius: 13px 13px 22px 5px;
-      transform: rotate(-3deg);
-    }
-
-    /* =========================================
-       FEATURE STRIP
-       ========================================= */
-
-    .feature-card {
-      position: relative;
-      overflow: hidden;
-      margin-top: 17px;
-      padding: 20px;
-      border-radius: 23px;
-      background:
-        linear-gradient(
-          135deg,
-          rgba(11, 59, 53, 0.55),
-          rgba(255, 255, 255, 0.035)
-        );
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .feature-card::before {
-      content: "";
-      position: absolute;
-      width: 110px;
-      height: 110px;
-      right: -42px;
-      top: -48px;
-      border: 1px solid rgba(214, 179, 106, 0.10);
-      border-radius: 50%;
-    }
-
-    .feature-content {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .feature-icon {
-      width: 44px;
-      height: 44px;
-      flex: 0 0 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50% 12px 50% 12px;
-      background: rgba(214, 179, 106, 0.10);
-      color: #d6b36a;
-      border: 1px solid rgba(214, 179, 106, 0.13);
       font-size: 17px;
       font-weight: 900;
-      transform: rotate(4deg);
     }
 
-    .feature-card h3 {
-      margin: 0;
-      font-size: 14px;
+    .action-card:nth-child(2) .action-icon {
+      border-radius: 50% 12px 50% 12px;
     }
 
-    .feature-card p {
-      margin: 5px 0 0;
-      color: rgba(255, 255, 255, 0.42);
-      font-size: 10px;
-      line-height: 1.55;
+    .action-card:nth-child(3) .action-icon {
+      border-radius: 8px 17px 8px 17px;
+    }
+
+    .action-card:nth-child(4) .action-icon {
+      border-radius: 17px 7px 7px 17px;
+    }
+
+    .action-card strong {
+      display: block;
+
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .action-card span {
+      display: block;
+
+      margin-top: 4px;
+
+      color: rgba(255,255,255,.32);
+
+      font-size: 8px;
+      line-height: 1.4;
     }
 
     /* =========================================
-       BOTTOM NAVIGATION
+       BOTTOM NAV
        ========================================= */
 
     .bottom-nav {
       position: fixed;
+
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 200;
+
+      z-index: 400;
+
       padding:
-        8px
-        12px
+        7px
+        9px
         max(8px, env(safe-area-inset-bottom));
-      background: rgba(5, 16, 14, 0.91);
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+
+      background:
+        rgba(11,11,35,.93);
+
+      border-top: 1px solid rgba(255,255,255,.07);
+
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
     }
 
     .bottom-nav-inner {
-      width: 100%;
+      position: relative;
+
       max-width: 650px;
+
       margin: auto;
+
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+
+      grid-template-columns:
+        1fr
+        1fr
+        1.15fr
+        1fr
+        1fr;
+
+      align-items: end;
+
+      gap: 3px;
     }
 
-    .bottom-nav a {
-      position: relative;
-      min-height: 55px;
+    .bottom-item {
+      min-height: 61px;
+
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      color: rgba(255, 255, 255, 0.38);
+      gap: 4px;
+
+      color: rgba(255,255,255,.35);
+
       text-decoration: none;
+
       border-radius: 16px;
+
       font-size: 8px;
       font-weight: 800;
-      transition: 0.18s ease;
     }
 
-    .bottom-nav a:active {
-      transform: scale(0.94);
+    .bottom-item:active {
+      transform: scale(.94);
     }
 
-    .bottom-nav a.active {
-      color: #d6b36a;
-      background:
-        linear-gradient(
-          145deg,
-          rgba(214, 179, 106, 0.13),
-          rgba(214, 179, 106, 0.035)
-        );
-    }
+    .bottom-icon {
+      width: 29px;
+      height: 29px;
 
-    .bottom-nav a.active::before {
-      content: "";
-      position: absolute;
-      top: -1px;
-      width: 19px;
-      height: 3px;
-      border-radius: 0 0 5px 5px;
-      background: #d6b36a;
-      box-shadow:
-        0 2px 10px rgba(214, 179, 106, 0.45);
-    }
-
-    .nav-icon {
-      width: 27px;
-      height: 27px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 10px 4px 10px 4px;
-      background: rgba(255, 255, 255, 0.035);
-      font-size: 14px;
-      line-height: 1;
+
+      border-radius: 10px;
+
+      background: rgba(255,255,255,.045);
+
+      font-size: 15px;
     }
 
-    .bottom-nav a.active .nav-icon {
-      background: rgba(214, 179, 106, 0.10);
+    .bottom-item.active {
+      color: #aaa2ff;
+    }
+
+    .bottom-item.active .bottom-icon {
+      background: rgba(124,114,220,.16);
+    }
+
+    .new-order-wrap {
+      position: relative;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .new-order-button {
+      position: absolute;
+
+      bottom: 20px;
+
+      width: 64px;
+      height: 64px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 20px;
+
+      color: #fff;
+
+      background:
+        linear-gradient(
+          145deg,
+          #8277e5,
+          #554fa7
+        );
+
+      border: 5px solid #0b0b28;
+
+      box-shadow:
+        0 12px 28px rgba(68,58,161,.45);
+
+      text-decoration: none;
+
+      transform: rotate(-2deg);
+
+      transition: .18s ease;
+    }
+
+    .new-order-button:active {
+      transform:
+        rotate(-2deg)
+        scale(.91);
+    }
+
+    .new-order-symbol {
+      width: 30px;
+      height: 30px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 9px;
+
+      background: rgba(255,255,255,.12);
+
+      font-size: 21px;
+      font-weight: 300;
     }
 
     /* =========================================
@@ -672,69 +1382,84 @@
     }
 
     /* =========================================
-       RESPONSIVE
+       DESKTOP
        ========================================= */
 
-    @media (max-width: 850px) {
-      .quick-grid {
-        grid-template-columns: repeat(3, 1fr);
+    @media (min-width: 800px) {
+
+      .dashboard {
+        padding-left: 25px;
+        padding-right: 25px;
+      }
+
+      .hero-card {
+        min-height: 215px;
+      }
+
+      .actions {
+        grid-template-columns:
+          repeat(4, minmax(0, 1fr));
+      }
+
+      .category-row {
+        grid-template-columns:
+          repeat(8, minmax(0, 1fr));
+
+        overflow: visible;
+      }
+
+      .category {
+        min-width: 0;
       }
     }
 
-    @media (max-width: 600px) {
-      .dashboard-wrap {
-        padding-left: 14px;
-        padding-right: 14px;
+    /* =========================================
+       SMALL PHONES
+       ========================================= */
+
+    @media (max-width: 380px) {
+
+      .top-pill {
+        padding: 0 8px;
       }
 
-      .quick-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+      .hero-card {
+        min-height: 190px;
+        padding: 19px;
       }
 
-      .quick-card {
-        min-height: 137px;
-      }
-    }
-
-    @media (max-width: 360px) {
-      .brand-text span {
-        display: none;
+      .hero-content {
+        max-width: 72%;
       }
 
-      .dashboard-wrap {
-        padding-left: 11px;
-        padding-right: 11px;
+      .hero-art {
+        right: 3px;
+        transform: scale(.82);
+        transform-origin: bottom right;
       }
 
-      .balance-card {
-        padding: 21px;
-        min-height: 195px;
+      .category-row {
+        grid-template-columns:
+          repeat(6, 66px);
       }
 
-      .balance-bottom {
-        left: 21px;
-        right: 21px;
-      }
-
-      .quick-card {
+      .action-card {
         padding: 13px;
-        min-height: 132px;
       }
 
-      .quick-icon {
-        width: 44px;
-        height: 44px;
-        margin-bottom: 15px;
+      .new-order-button {
+        width: 60px;
+        height: 60px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
+
       *,
       *::before,
       *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
@@ -743,20 +1468,34 @@
 <body>
 
   <!-- =========================================
-       HEADER
+       SIDE DRAWER OVERLAY
        ========================================= -->
 
-  <header class="app-header">
+  <div
+    id="drawerOverlay"
+    class="drawer-overlay"
+  ></div>
 
-    <div class="header-inner">
 
-      <div class="brand-mini">
+  <!-- =========================================
+       SIDE DRAWER
+       ========================================= -->
 
-        <div class="brand-icon">
+  <aside
+    id="sideDrawer"
+    class="side-drawer"
+    aria-hidden="true"
+  >
+
+    <div class="drawer-head">
+
+      <div class="drawer-brand">
+
+        <div class="drawer-logo">
           RHS
         </div>
 
-        <div class="brand-text">
+        <div>
           <strong>RHS SMM Panel</strong>
           <span>Social Media Marketing</span>
         </div>
@@ -764,12 +1503,262 @@
       </div>
 
       <button
-        id="logoutBtn"
-        class="logout-top"
+        id="drawerClose"
+        class="drawer-close"
         type="button"
+        aria-label="Close menu"
       >
-        Logout
+        ×
       </button>
+
+    </div>
+
+
+    <div class="drawer-account">
+
+      <div class="drawer-account-row">
+
+        <div
+          id="drawerAvatar"
+          class="drawer-avatar"
+        >
+          C
+        </div>
+
+        <div class="drawer-user">
+
+          <strong id="drawerName">
+            Customer
+          </strong>
+
+          <span>
+            RHS customer account
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="drawer-balance">
+
+        <span class="drawer-balance-label">
+          AVAILABLE BALANCE
+        </span>
+
+        <strong
+          id="drawerBalance"
+          class="drawer-balance-value"
+        >
+          ৳0.00
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div class="drawer-section-title">
+      Account
+    </div>
+
+
+    <nav class="drawer-menu">
+
+      <a
+        class="drawer-link active"
+        href="/dashboard.html"
+      >
+
+        <span class="drawer-link-icon">
+          ⌂
+        </span>
+
+        <span class="drawer-link-text">
+          Dashboard
+        </span>
+
+        <span class="drawer-arrow">
+          ›
+        </span>
+
+      </a>
+
+
+      <a
+        class="drawer-link"
+        href="/services.html"
+      >
+
+        <span class="drawer-link-icon">
+          ✦
+        </span>
+
+        <span class="drawer-link-text">
+          New Order
+        </span>
+
+        <span class="drawer-arrow">
+          ›
+        </span>
+
+      </a>
+
+
+      <a
+        class="drawer-link"
+        href="/funds.html"
+      >
+
+        <span class="drawer-link-icon">
+          ৳
+        </span>
+
+        <span class="drawer-link-text">
+          Add Funds
+        </span>
+
+        <span class="drawer-arrow">
+          ›
+        </span>
+
+      </a>
+
+
+      <a
+        class="drawer-link"
+        href="/orders.html"
+      >
+
+        <span class="drawer-link-icon">
+          ◈
+        </span>
+
+        <span class="drawer-link-text">
+          Orders
+        </span>
+
+        <span class="drawer-arrow">
+          ›
+        </span>
+
+      </a>
+
+
+      <a
+        class="drawer-link"
+        href="/support.html"
+      >
+
+        <span class="drawer-link-icon">
+          ?
+        </span>
+
+        <span class="drawer-link-text">
+          Support Tickets
+        </span>
+
+        <span class="drawer-arrow">
+          ›
+        </span>
+
+      </a>
+
+
+      <a
+        class="drawer-link"
+        href="/profile.html"
+      >
+
+        <span class="drawer-link-icon">
+          ●
+        </span>
+
+        <span class="drawer-link-text">
+          My Profile
+        </span>
+
+        <span class="drawer-arrow">
+          ›
+        </span>
+
+      </a>
+
+    </nav>
+
+
+    <div class="drawer-section-title">
+      System
+    </div>
+
+
+    <button
+      id="logoutBtn"
+      class="drawer-logout"
+      type="button"
+    >
+      ↪ &nbsp; Logout
+    </button>
+
+  </aside>
+
+
+  <!-- =========================================
+       TOP BAR
+       ========================================= -->
+
+  <header class="topbar">
+
+    <div class="topbar-inner">
+
+      <button
+        id="menuButton"
+        class="menu-button"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+      >
+
+        <span class="menu-lines">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+
+      </button>
+
+
+      <div class="top-actions">
+
+        <div class="top-pill">
+
+          <span class="top-pill-icon">
+            ☀
+          </span>
+
+          <span>
+            RHS
+          </span>
+
+        </div>
+
+
+        <a
+          href="/profile.html"
+          class="profile-mini"
+          aria-label="Profile"
+        >
+
+          <span
+            id="topAvatar"
+            class="profile-mini-inner"
+          >
+            C
+          </span>
+
+        </a>
+
+      </div>
 
     </div>
 
@@ -777,15 +1766,15 @@
 
 
   <!-- =========================================
-       DASHBOARD
+       MAIN
        ========================================= -->
 
-  <main class="dashboard-wrap">
+  <main class="dashboard">
 
     <section class="welcome">
 
       <small>
-        Welcome back
+        Welcome back to RHS
       </small>
 
       <h1 id="name">
@@ -795,21 +1784,67 @@
     </section>
 
 
-    <!-- BALANCE -->
+    <!-- =======================================
+         HERO
+         ======================================= -->
+
+    <section class="hero-card">
+
+      <div class="hero-content">
+
+        <div class="hero-tag">
+          RHS SERVICES
+        </div>
+
+        <h2>
+          Grow your<br>
+          social presence.
+        </h2>
+
+        <p>
+          Explore social media services
+          at competitive prices.
+        </p>
+
+        <a
+          href="/services.html"
+          class="hero-button"
+        >
+          Explore Services
+          <span>→</span>
+        </a>
+
+      </div>
+
+
+      <div class="hero-art">
+
+        <div class="art-orbit"></div>
+
+        <div class="art-shield"></div>
+
+        <div class="art-box"></div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =======================================
+         BALANCE
+         ======================================= -->
 
     <section class="balance-card">
 
-      <div class="balance-shine"></div>
-
       <div class="balance-top">
 
-        <div class="balance-label">
+        <span class="balance-label">
           AVAILABLE BALANCE
-        </div>
+        </span>
 
-        <div class="balance-symbol">
+        <span class="balance-symbol">
           ৳
-        </div>
+        </span>
 
       </div>
 
@@ -818,48 +1853,154 @@
       </div>
 
       <div class="balance-note">
-        Your current RHS SMM account balance
-      </div>
-
-      <div class="balance-bottom">
-
-        <div class="balance-status">
-          <span class="status-dot"></span>
-          Account balance
-        </div>
-
-        <div class="rhs-mark">
-          RHS
-        </div>
-
+        Ready to use for your next RHS order
       </div>
 
     </section>
 
 
-    <!-- QUICK ACTIONS -->
+    <!-- =======================================
+         SERVICE CATEGORIES
+         ======================================= -->
 
-    <div class="section-heading">
+    <div class="section-title">
+
+      <h2>
+        Services
+      </h2>
+
+      <span>
+        Explore
+      </span>
+
+    </div>
+
+
+    <section class="category-row">
+
+      <a
+        href="/services.html"
+        class="category active"
+      >
+
+        <div class="category-icon">
+          ✦
+        </div>
+
+        <span>
+          All
+        </span>
+
+      </a>
+
+
+      <a
+        href="/services.html"
+        class="category"
+      >
+
+        <div class="category-icon">
+          f
+        </div>
+
+        <span>
+          Facebook
+        </span>
+
+      </a>
+
+
+      <a
+        href="/services.html"
+        class="category"
+      >
+
+        <div class="category-icon">
+          ◎
+        </div>
+
+        <span>
+          Instagram
+        </span>
+
+      </a>
+
+
+      <a
+        href="/services.html"
+        class="category"
+      >
+
+        <div class="category-icon">
+          ▶
+        </div>
+
+        <span>
+          YouTube
+        </span>
+
+      </a>
+
+
+      <a
+        href="/services.html"
+        class="category"
+      >
+
+        <div class="category-icon">
+          ♪
+        </div>
+
+        <span>
+          TikTok
+        </span>
+
+      </a>
+
+
+      <a
+        href="/services.html"
+        class="category"
+      >
+
+        <div class="category-icon">
+          ✈
+        </div>
+
+        <span>
+          Telegram
+        </span>
+
+      </a>
+
+    </section>
+
+
+    <!-- =======================================
+         QUICK ACTIONS
+         ======================================= -->
+
+    <div class="section-title">
 
       <h2>
         Quick Actions
       </h2>
 
       <span>
-        Manage your account
+        Manage
       </span>
 
     </div>
 
 
-    <section class="quick-grid">
+    <section class="actions">
 
       <a
-        class="quick-card"
         href="/services.html"
+        class="action-card"
       >
 
-        <div class="quick-icon">
+        <div class="action-icon">
           +
         </div>
 
@@ -868,19 +2009,19 @@
         </strong>
 
         <span>
-          Create a new social media order
+          Create a new order
         </span>
 
       </a>
 
 
       <a
-        class="quick-card"
         href="/orders.html"
+        class="action-card"
       >
 
-        <div class="quick-icon">
-          ↗
+        <div class="action-icon">
+          ◈
         </div>
 
         <strong>
@@ -888,18 +2029,18 @@
         </strong>
 
         <span>
-          Check your order status
+          Track your orders
         </span>
 
       </a>
 
 
       <a
-        class="quick-card"
         href="/funds.html"
+        class="action-card"
       >
 
-        <div class="quick-icon">
+        <div class="action-icon">
           ৳
         </div>
 
@@ -908,18 +2049,18 @@
         </strong>
 
         <span>
-          Add balance to your account
+          Add account balance
         </span>
 
       </a>
 
 
       <a
-        class="quick-card"
         href="/support.html"
+        class="action-card"
       >
 
-        <div class="quick-icon">
+        <div class="action-icon">
           ?
         </div>
 
@@ -928,58 +2069,10 @@
         </strong>
 
         <span>
-          Contact RHS support
+          Get help from RHS
         </span>
 
       </a>
-
-
-      <a
-        class="quick-card"
-        href="/profile.html"
-      >
-
-        <div class="quick-icon">
-          ●
-        </div>
-
-        <strong>
-          My Profile
-        </strong>
-
-        <span>
-          View your account information
-        </span>
-
-      </a>
-
-    </section>
-
-
-    <!-- FEATURE -->
-
-    <section class="feature-card">
-
-      <div class="feature-content">
-
-        <div class="feature-icon">
-          ✦
-        </div>
-
-        <div>
-
-          <h3>
-            RHS SMM Panel
-          </h3>
-
-          <p>
-            Manage orders, balance and support
-            from one simple mobile dashboard.
-          </p>
-
-        </div>
-
-      </div>
 
     </section>
 
@@ -996,41 +2089,81 @@
 
       <a
         href="/dashboard.html"
-        class="active"
+        class="bottom-item active"
       >
-        <span class="nav-icon">⌂</span>
-        <span>Home</span>
-      </a>
 
+        <span class="bottom-icon">
+          ⌂
+        </span>
 
-      <a href="/services.html">
-
-        <span class="nav-icon">+</span>
-        <span>Order</span>
-
-      </a>
-
-
-      <a href="/orders.html">
-
-        <span class="nav-icon">↗</span>
-        <span>Orders</span>
+        <span>
+          Home
+        </span>
 
       </a>
 
 
-      <a href="/funds.html">
+      <a
+        href="/orders.html"
+        class="bottom-item"
+      >
 
-        <span class="nav-icon">৳</span>
-        <span>Funds</span>
+        <span class="bottom-icon">
+          ◈
+        </span>
+
+        <span>
+          Orders
+        </span>
 
       </a>
 
 
-      <a href="/profile.html">
+      <div class="new-order-wrap">
 
-        <span class="nav-icon">●</span>
-        <span>Profile</span>
+        <a
+          href="/services.html"
+          class="new-order-button"
+          aria-label="New Order"
+        >
+
+          <span class="new-order-symbol">
+            +
+          </span>
+
+        </a>
+
+      </div>
+
+
+      <a
+        href="/funds.html"
+        class="bottom-item"
+      >
+
+        <span class="bottom-icon">
+          ৳
+        </span>
+
+        <span>
+          Funds
+        </span>
+
+      </a>
+
+
+      <a
+        href="/profile.html"
+        class="bottom-item"
+      >
+
+        <span class="bottom-icon">
+          ●
+        </span>
+
+        <span>
+          Account
+        </span>
 
       </a>
 
@@ -1047,6 +2180,234 @@
 
 
   <!-- =========================================
+       DASHBOARD UI LOGIC
+       ========================================= -->
+
+  <script>
+
+    const menuButton =
+      document.getElementById("menuButton");
+
+    const drawer =
+      document.getElementById("sideDrawer");
+
+    const overlay =
+      document.getElementById("drawerOverlay");
+
+    const drawerClose =
+      document.getElementById("drawerClose");
+
+    const drawerName =
+      document.getElementById("drawerName");
+
+    const drawerBalance =
+      document.getElementById("drawerBalance");
+
+    const drawerAvatar =
+      document.getElementById("drawerAvatar");
+
+    const topAvatar =
+      document.getElementById("topAvatar");
+
+
+    function openDrawer() {
+
+      drawer.classList.add("open");
+      overlay.classList.add("open");
+
+      drawer.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      menuButton.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+      document.body.style.overflow = "hidden";
+    }
+
+
+    function closeDrawer() {
+
+      drawer.classList.remove("open");
+      overlay.classList.remove("open");
+
+      drawer.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      menuButton.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+      document.body.style.overflow = "";
+    }
+
+
+    menuButton.addEventListener(
+      "click",
+      openDrawer
+    );
+
+
+    drawerClose.addEventListener(
+      "click",
+      closeDrawer
+    );
+
+
+    overlay.addEventListener(
+      "click",
+      closeDrawer
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      event => {
+
+        if (event.key === "Escape") {
+          closeDrawer();
+        }
+
+      }
+    );
+
+
+    document.querySelectorAll(
+      ".drawer-link"
+    ).forEach(link => {
+
+      link.addEventListener(
+        "click",
+        closeDrawer
+      );
+
+    });
+
+
+    function updateDashboardIdentity() {
+
+      const nameElement =
+        document.getElementById("name");
+
+      if (!nameElement) {
+        return;
+      }
+
+      const currentName =
+        (nameElement.textContent || "")
+          .trim();
+
+      if (
+        !currentName ||
+        currentName === "Customer"
+      ) {
+        return;
+      }
+
+      if (drawerName) {
+        drawerName.textContent =
+          currentName;
+      }
+
+      const firstLetter =
+        currentName
+          .charAt(0)
+          .toUpperCase();
+
+      if (drawerAvatar) {
+        drawerAvatar.textContent =
+          firstLetter;
+      }
+
+      if (topAvatar) {
+        topAvatar.textContent =
+          firstLetter;
+      }
+
+    }
+
+
+    function syncDashboardBalance() {
+
+      const mainBalance =
+        document.getElementById("balance");
+
+      if (
+        !mainBalance ||
+        !drawerBalance
+      ) {
+        return;
+      }
+
+      const value =
+        (mainBalance.textContent || "")
+          .trim();
+
+      if (value) {
+        drawerBalance.textContent =
+          value;
+      }
+
+    }
+
+
+    updateDashboardIdentity();
+    syncDashboardBalance();
+
+
+    const dashboardObserver =
+      new MutationObserver(() => {
+
+        updateDashboardIdentity();
+        syncDashboardBalance();
+
+      });
+
+
+    const nameTarget =
+      document.getElementById("name");
+
+    const balanceTarget =
+      document.getElementById("balance");
+
+
+    if (nameTarget) {
+
+      dashboardObserver.observe(
+        nameTarget,
+        {
+          childList: true,
+          characterData: true,
+          subtree: true
+        }
+      );
+
+    }
+
+
+    if (balanceTarget) {
+
+      dashboardObserver.observe(
+        balanceTarget,
+        {
+          childList: true,
+          characterData: true,
+          subtree: true
+        }
+      );
+
+    }
+
+  </script>
+
+
+  <!-- =========================================
        SERVICE WORKER
        ========================================= -->
 
@@ -1054,20 +2415,23 @@
 
     if ("serviceWorker" in navigator) {
 
-      window.addEventListener("load", () => {
+      window.addEventListener(
+        "load",
+        () => {
 
-        navigator.serviceWorker
-          .register("/service-worker.js")
-          .catch(error => {
+          navigator.serviceWorker
+            .register("/service-worker.js")
+            .catch(error => {
 
-            console.error(
-              "RHS PWA registration failed:",
-              error
-            );
+              console.error(
+                "RHS PWA registration failed:",
+                error
+              );
 
-          });
+            });
 
-      });
+        }
+      );
 
     }
 
