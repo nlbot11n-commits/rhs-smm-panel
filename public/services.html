@@ -1,1 +1,432 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Services — RHS SMM</title><link rel="stylesheet" href="/css/style.css"></head><body><nav><b>RHS SMM</b><div><a href="/dashboard.html">Dashboard</a><a href="/orders.html">Orders</a><a href="/funds.html">Funds</a></div></nav><main class="container"><h1>New Order</h1><form class="card form" id="orderForm"><select id="service" required><option value="">Select service</option></select><input id="link" placeholder="Post / Page / Video link" required><input id="quantity" type="number" placeholder="Quantity" required><p id="charge">Charge: ৳0.00</p><button class="btn">Place Order</button><p id="msg"></p></form></main><script src="/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#0b3b35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <title>New Order — RHS SMM Panel</title>
+
+  <style>
+    html {
+      background: #071412;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: 88px;
+      background:
+        radial-gradient(
+          circle at top,
+          rgba(11, 59, 53, 0.55),
+          transparent 40%
+        ),
+        #071412;
+      color: #ffffff;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        18px
+        14px;
+      background: rgba(7, 20, 18, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+    }
+
+    .header-inner {
+      max-width: 850px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b3b35;
+      color: #d6b36a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .brand-text span {
+      display: block;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 10px;
+    }
+
+    .logout-top {
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .order-wrap {
+      width: 100%;
+      max-width: 850px;
+      margin: auto;
+      padding: 25px 18px 30px;
+    }
+
+    .page-heading {
+      margin-bottom: 20px;
+    }
+
+    .page-heading small {
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 12px;
+    }
+
+    .page-heading h1 {
+      margin-top: 5px;
+      font-size: 28px;
+    }
+
+    .order-card {
+      padding: 22px;
+      border-radius: 23px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 53px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 14px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font: inherit;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: rgba(214, 179, 106, 0.75);
+    }
+
+    select option {
+      background: #0b2521;
+      color: #ffffff;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.34);
+    }
+
+    .charge-card {
+      margin: 5px 0 17px;
+      padding: 17px;
+      border-radius: 16px;
+      background: rgba(214, 179, 106, 0.08);
+      border: 1px solid rgba(214, 179, 106, 0.14);
+    }
+
+    .charge-label {
+      color: rgba(255, 255, 255, 0.48);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    #charge {
+      margin: 0;
+      color: #d6b36a;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 15px;
+      background: #d6b36a;
+      color: #071412;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    #msg {
+      margin-top: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      padding:
+        8px
+        12px
+        max(8px, env(safe-area-inset-bottom));
+      background: rgba(7, 20, 18, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 650px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .bottom-nav a {
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, 0.48);
+      text-decoration: none;
+      border-radius: 13px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .bottom-nav a.active {
+      color: #d6b36a;
+      background: rgba(214, 179, 106, 0.08);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    @media (max-width: 420px) {
+      .order-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+
+      <div class="brand-mini">
+        <div class="brand-icon">RHS</div>
+
+        <div class="brand-text">
+          <strong>RHS SMM Panel</strong>
+          <span>New Order</span>
+        </div>
+      </div>
+
+      <button
+        id="logoutBtn"
+        class="logout-top"
+        type="button"
+      >
+        Logout
+      </button>
+
+    </div>
+  </header>
+
+  <main class="order-wrap">
+
+    <section class="page-heading">
+      <small>Services</small>
+      <h1>Create New Order</h1>
+    </section>
+
+    <section class="order-card">
+
+      <form id="orderForm">
+
+        <div class="form-group">
+          <label for="service">
+            Select Service
+          </label>
+
+          <select
+            id="service"
+            name="service"
+            required
+          >
+            <option value="">
+              Loading services...
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="link">
+            Social Media Link
+          </label>
+
+          <input
+            id="link"
+            name="link"
+            type="url"
+            inputmode="url"
+            placeholder="https://..."
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">
+            Quantity
+          </label>
+
+          <input
+            id="quantity"
+            name="quantity"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            placeholder="Enter quantity"
+            required
+          >
+        </div>
+
+        <div class="charge-card">
+
+          <div class="charge-label">
+            Estimated Charge
+          </div>
+
+          <p id="charge">
+            Charge: ৳0.00
+          </p>
+
+        </div>
+
+        <button
+          class="submit-btn"
+          type="submit"
+        >
+          Place Order
+        </button>
+
+        <div id="msg"></div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+
+    <div class="bottom-nav-inner">
+
+      <a href="/dashboard.html">
+        <span class="nav-icon">⌂</span>
+        <span>Home</span>
+      </a>
+
+      <a
+        href="/services.html"
+        class="active"
+      >
+        <span class="nav-icon">+</span>
+        <span>Order</span>
+      </a>
+
+      <a href="/orders.html">
+        <span class="nav-icon">↗</span>
+        <span>Orders</span>
+      </a>
+
+      <a href="/funds.html">
+        <span class="nav-icon">৳</span>
+        <span>Funds</span>
+      </a>
+
+      <a href="/profile.html">
+        <span class="nav-icon">●</span>
+        <span>Profile</span>
+      </a>
+
+    </div>
+
+  </nav>
+
+  <script src="/js/app.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+          .catch(error => {
+            console.error(
+              "RHS PWA registration failed:",
+              error
+            );
+          });
+      });
+    }
+  </script>
+
+</body>
+</html>
