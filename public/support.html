@@ -6,7 +6,7 @@
 
   <title>Support — RHS SMM</title>
 
-  <meta name="theme-color" content="#0b3b35">
+  <meta name="theme-color" content="#071412">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,40 +16,74 @@
 
   <style>
     :root {
+      --bg: #071412;
+      --bg-soft: #0b1b18;
+      --card: #10221f;
+      --card-2: #122723;
       --green: #0b3b35;
-      --green-dark: #062a26;
+      --green-light: #174f47;
       --gold: #d6b36a;
-      --bg: #f4f7f8;
-      --text: #172033;
-      --muted: #667085;
-      --border: #e5e9ee;
-      --card: #fff;
+      --gold-soft: #f0d99b;
+      --text: #f5f7f6;
+      --muted: #9aa9a5;
+      --muted-2: #72837e;
+      --line: rgba(255,255,255,.08);
+      --success: #78d8a3;
+      --danger: #ff8f8f;
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background:
+        radial-gradient(
+          circle at 85% 8%,
+          rgba(214,179,106,.08),
+          transparent 28%
+        ),
+        radial-gradient(
+          circle at 5% 30%,
+          rgba(20,102,88,.12),
+          transparent 30%
+        ),
+        var(--bg);
       color: var(--text);
       font-family: Arial, sans-serif;
-      padding-bottom: 82px;
+      padding-bottom: 92px;
     }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    /* =========================
+       HEADER
+    ========================== */
 
     .app-header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255,255,255,.95);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(7,20,18,.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
     }
 
     .header-inner {
       width: min(100% - 28px, 760px);
-      min-height: 64px;
+      min-height: 68px;
       margin: auto;
       display: flex;
       align-items: center;
@@ -60,120 +94,289 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      background: var(--green);
-      color: var(--gold);
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      border-radius: 15px 9px 15px 9px;
+      background:
+        linear-gradient(
+          145deg,
+          var(--green-light),
+          var(--green)
+        );
+      color: var(--gold);
+      font-size: 16px;
       font-weight: 900;
+      letter-spacing: -.5px;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 7px 20px rgba(0,0,0,.22);
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(214,179,106,.7);
     }
 
     .brand-title {
-      color: var(--green);
+      color: #fff;
       font-size: 16px;
       font-weight: 900;
       line-height: 1.1;
     }
 
     .brand-subtitle {
-      margin-top: 3px;
+      margin-top: 4px;
       color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .3px;
     }
 
     .logout-btn {
       min-height: 38px;
-      padding: 0 12px;
-      border: 1px solid #e1e5ea;
-      border-radius: 11px;
-      background: #fff;
-      color: #475467;
-      font-size: 12px;
-      font-weight: 800;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.045);
+      color: #dce5e2;
+      font-size: 11px;
+      font-weight: 900;
       cursor: pointer;
+      transition: .2s ease;
     }
 
+    .logout-btn:active {
+      transform: scale(.96);
+    }
+
+    /* =========================
+       PAGE
+    ========================== */
+
     .page {
-      width: min(100% - 28px, 760px);
+      width: min(100% - 24px, 760px);
       margin: auto;
       padding: 22px 0 25px;
     }
 
     .page-heading {
-      margin-bottom: 17px;
+      margin-bottom: 18px;
+      animation: fadeUp .45s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 9px rgba(214,179,106,.65);
     }
 
     .page-heading h1 {
       margin: 0;
-      color: var(--green);
-      font-size: 26px;
-      font-weight: 900;
+      font-size: 29px;
+      font-weight: 950;
+      letter-spacing: -.8px;
+      color: #fff;
     }
 
     .page-heading p {
+      max-width: 620px;
       margin: 7px 0 0;
       color: var(--muted);
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 12px;
+      line-height: 1.65;
     }
 
+    /* =========================
+       SUPPORT HERO
+    ========================== */
+
     .support-banner {
-      margin-bottom: 15px;
-      padding: 17px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--green), var(--green-dark));
-      color: #fff;
-      box-shadow: 0 10px 25px rgba(11,59,53,.15);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+      padding: 20px;
+      min-height: 145px;
+      border: 1px solid rgba(214,179,106,.15);
+      border-radius: 24px 14px 24px 14px;
+      background:
+        linear-gradient(
+          135deg,
+          #103f38 0%,
+          #0b302c 55%,
+          #081f1c 100%
+        );
+      box-shadow:
+        0 15px 35px rgba(0,0,0,.20),
+        inset 0 1px 0 rgba(255,255,255,.06);
+      animation: fadeUp .5s ease .04s both;
+    }
+
+    .support-banner::before {
+      content: "";
+      position: absolute;
+      width: 145px;
+      height: 145px;
+      right: -48px;
+      top: -60px;
+      border: 1px solid rgba(214,179,106,.17);
+      border-radius: 42% 58% 55% 45%;
+      transform: rotate(24deg);
+    }
+
+    .support-banner::after {
+      content: "";
+      position: absolute;
+      width: 85px;
+      height: 85px;
+      right: 20px;
+      bottom: -45px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+
+    .support-icon {
+      position: relative;
+      z-index: 2;
+      width: 43px;
+      height: 43px;
+      margin-bottom: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 13px 8px 13px 8px;
+      background: rgba(214,179,106,.13);
+      border: 1px solid rgba(214,179,106,.20);
+      color: var(--gold-soft);
+      font-size: 20px;
     }
 
     .support-banner-title {
-      font-size: 16px;
-      font-weight: 900;
+      position: relative;
+      z-index: 2;
+      font-size: 17px;
+      font-weight: 950;
+      color: #fff;
     }
 
     .support-banner-text {
-      margin-top: 5px;
-      color: rgba(255,255,255,.72);
+      position: relative;
+      z-index: 2;
+      max-width: 570px;
+      margin-top: 6px;
+      color: rgba(255,255,255,.66);
       font-size: 11px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
+
+    /* =========================
+       PANELS
+    ========================== */
 
     .panel {
-      margin-bottom: 15px;
-      padding: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 19px;
-      box-shadow: 0 7px 24px rgba(16,24,40,.045);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+      padding: 19px;
+      background:
+        linear-gradient(
+          145deg,
+          rgba(18,39,35,.98),
+          rgba(12,28,25,.98)
+        );
+      border: 1px solid var(--line);
+      border-radius: 22px 14px 22px 14px;
+      box-shadow:
+        0 12px 32px rgba(0,0,0,.16),
+        inset 0 1px 0 rgba(255,255,255,.025);
+      animation: fadeUp .5s ease .08s both;
     }
 
-    .panel h2 {
-      margin: 0;
-      color: #111827;
+    .panel::after {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      right: -50px;
+      top: -50px;
+      border: 1px solid rgba(214,179,106,.06);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-icon {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px 7px 12px 7px;
+      background: rgba(11,59,53,.75);
+      border: 1px solid rgba(214,179,106,.12);
+      color: var(--gold);
       font-size: 17px;
       font-weight: 900;
     }
 
+    .panel h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 950;
+    }
+
     .panel-description {
-      margin: 6px 0 17px;
+      margin: 4px 0 0;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1.55;
     }
+
+    /* =========================
+       FORM
+    ========================== */
 
     #ticketForm {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
     .form-group {
@@ -183,58 +386,93 @@
     }
 
     .form-group label {
-      color: #344054;
-      font-size: 12px;
-      font-weight: 800;
+      color: #c8d3d0;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-mark {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .input-wrap.textarea-wrap .input-mark {
+      top: 17px;
+      transform: none;
     }
 
     .form-group input,
     .form-group textarea {
       width: 100%;
-      border: 1px solid #d9dee7;
-      border-radius: 12px;
-      background: #fff;
-      color: #111827;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+      color: #f5f7f6;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
+      transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        background .2s ease;
     }
 
     .form-group input {
-      min-height: 48px;
-      padding: 12px 13px;
+      min-height: 50px;
+      padding: 12px 13px 12px 40px;
     }
 
     .form-group textarea {
-      min-height: 135px;
-      padding: 13px;
+      min-height: 140px;
+      padding: 13px 13px 13px 40px;
       resize: vertical;
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .form-group input::placeholder,
     .form-group textarea::placeholder {
-      color: #98a2b3;
+      color: #647570;
     }
 
     .form-group input:focus,
     .form-group textarea:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(11,59,53,.08);
+      border-color: rgba(214,179,106,.48);
+      background: rgba(255,255,255,.055);
+      box-shadow:
+        0 0 0 3px rgba(214,179,106,.07),
+        0 8px 20px rgba(0,0,0,.10);
     }
 
     .submit-btn {
       width: 100%;
-      min-height: 49px;
-      margin-top: 3px;
+      min-height: 51px;
+      margin-top: 2px;
       border: 0;
-      border-radius: 12px;
-      background: var(--green);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 900;
+      border-radius: 14px 8px 14px 8px;
+      background:
+        linear-gradient(
+          135deg,
+          #d6b36a,
+          #b9934d
+        );
+      color: #10221f;
+      font-size: 13px;
+      font-weight: 950;
       cursor: pointer;
-      box-shadow: 0 7px 18px rgba(11,59,53,.13);
+      box-shadow:
+        0 9px 25px rgba(214,179,106,.13),
+        inset 0 1px 0 rgba(255,255,255,.25);
+      transition: transform .18s ease;
     }
 
     .submit-btn:active {
@@ -242,60 +480,80 @@
     }
 
     #ticketMessage {
-      margin-top: 12px;
       min-height: 20px;
-      color: var(--green);
-      font-size: 12px;
+      margin-top: 12px;
+      color: var(--success);
+      font-size: 11px;
       font-weight: 800;
       line-height: 1.5;
     }
 
+    /* =========================
+       TICKET HISTORY
+    ========================== */
+
     #ticketsList {
-      margin-top: 5px;
+      margin-top: 2px;
     }
 
     #ticketsList > p {
+      margin: 0;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--line);
       color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 11px;
+      line-height: 1.55;
     }
 
-    /*
-      Existing app.js creates the ticket content.
-      These styles improve its appearance without changing
-      the ticket functionality.
-    */
-
     #ticketsList .card {
+      position: relative;
+      overflow: hidden;
       margin-bottom: 10px;
       padding: 15px;
-      border: 1px solid #e5e9ee;
-      border-radius: 14px;
-      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 16px 10px 16px 10px;
+      background: rgba(255,255,255,.028);
+    }
+
+    #ticketsList .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--gold);
+      opacity: .7;
     }
 
     #ticketsList h3,
     #ticketsList h4 {
       margin-top: 0;
-      color: #111827;
+      color: #f5f7f6;
     }
 
     #ticketsList p {
-      color: #475467;
-      line-height: 1.55;
+      color: #a8b5b1;
+      line-height: 1.6;
     }
 
     #ticketsList button {
       min-height: 38px;
-      border: 0;
-      border-radius: 10px;
+      border: 1px solid rgba(214,179,106,.18);
+      border-radius: 11px;
       padding: 0 13px;
-      background: var(--green);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
+      background: rgba(214,179,106,.08);
+      color: var(--gold-soft);
+      font-size: 11px;
+      font-weight: 900;
       cursor: pointer;
     }
+
+    /* =========================
+       BOTTOM NAV
+    ========================== */
 
     .bottom-nav {
       position: fixed;
@@ -303,42 +561,94 @@
       left: 50%;
       bottom: 10px;
       transform: translateX(-50%);
-      width: min(calc(100% - 20px), 520px);
-      height: 64px;
+      width: min(calc(100% - 18px), 520px);
+      height: 67px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       align-items: center;
       padding: 5px;
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(16px);
-      border: 1px solid #e3e8ec;
-      border-radius: 20px;
-      box-shadow: 0 10px 35px rgba(16,24,40,.13);
+      background: rgba(10,27,24,.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 22px;
+      box-shadow:
+        0 14px 38px rgba(0,0,0,.35),
+        inset 0 1px 0 rgba(255,255,255,.04);
     }
 
     .bottom-nav a {
-      height: 54px;
+      position: relative;
+      height: 56px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      color: #7a8492;
+      color: #71827d;
       text-decoration: none;
-      border-radius: 15px;
-      font-size: 9px;
-      font-weight: 800;
+      border-radius: 16px;
+      font-size: 8px;
+      font-weight: 900;
+      transition: .2s ease;
     }
 
     .bottom-nav a span:first-child {
+      width: 31px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 18px;
       line-height: 18px;
+      border-radius: 9px 5px 9px 5px;
     }
 
     .bottom-nav a.active {
-      background: #eaf1ef;
-      color: var(--green);
+      color: var(--gold-soft);
+      background:
+        linear-gradient(
+          145deg,
+          rgba(214,179,106,.12),
+          rgba(214,179,106,.035)
+        );
     }
+
+    .bottom-nav a.active span:first-child {
+      background: rgba(214,179,106,.11);
+      box-shadow: inset 0 0 0 1px rgba(214,179,106,.10);
+    }
+
+    .bottom-nav a.active::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 18px;
+      height: 2px;
+      border-radius: 10px;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(214,179,106,.55);
+    }
+
+    /* =========================
+       ANIMATION
+    ========================== */
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================
+       DESKTOP
+    ========================== */
 
     @media (min-width: 701px) {
       .bottom-nav {
@@ -348,14 +658,21 @@
       body {
         padding-bottom: 25px;
       }
-    }
 
-    @media (max-width: 700px) {
       .page {
-        width: min(100% - 20px, 760px);
-        padding-top: 18px;
+        padding-top: 30px;
       }
 
+      .support-banner {
+        min-height: 160px;
+      }
+    }
+
+    /* =========================
+       MOBILE
+    ========================== */
+
+    @media (max-width: 700px) {
       .header-inner {
         width: min(100% - 20px, 760px);
       }
@@ -364,19 +681,31 @@
         display: none;
       }
 
+      .page {
+        width: min(100% - 18px, 760px);
+        padding-top: 19px;
+      }
+
       .page-heading h1 {
-        font-size: 24px;
+        font-size: 26px;
       }
 
       .panel {
-        padding: 16px;
-        border-radius: 17px;
+        padding: 17px;
+        border-radius: 20px 13px 20px 13px;
+      }
+
+      .support-banner {
+        padding: 18px;
+        border-radius: 22px 13px 22px 13px;
       }
     }
   </style>
 </head>
 
 <body>
+
+  <!-- HEADER -->
 
   <header class="app-header">
 
@@ -385,7 +714,7 @@
       <div class="brand">
 
         <div class="brand-icon">
-          R
+          RHS
         </div>
 
         <div>
@@ -394,12 +723,11 @@
           </div>
 
           <div class="brand-subtitle">
-            Social Media Marketing Panel
+            SOCIAL MEDIA MARKETING PANEL
           </div>
         </div>
 
       </div>
-
 
       <button
         id="logoutBtn"
@@ -416,28 +744,43 @@
 
   <main class="page">
 
+    <!-- PAGE TITLE -->
+
     <div class="page-heading">
+
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        Customer Care
+      </div>
 
       <h1>
         Support
       </h1>
 
       <p>
-        Need help? Open a support ticket and our team will review your request.
+        Need help with your account, order, payment or service?
+        Open a ticket and our team will review it.
       </p>
 
     </div>
 
 
+    <!-- SUPPORT HERO -->
+
     <div class="support-banner">
 
+      <div class="support-icon">
+        ?
+      </div>
+
       <div class="support-banner-title">
-        Need assistance?
+        We're here to help
       </div>
 
       <div class="support-banner-text">
-        Explain your issue clearly and include important details such as
-        order ID or transaction ID when necessary.
+        Explain your issue clearly. If your request is related to an
+        order or payment, include the relevant order ID or transaction
+        ID so our team can investigate faster.
       </div>
 
     </div>
@@ -447,13 +790,23 @@
 
     <section class="panel">
 
-      <h2>
-        Open a Support Ticket
-      </h2>
+      <div class="panel-heading">
 
-      <p class="panel-description">
-        Describe your issue clearly so the support team can help you faster.
-      </p>
+        <div class="panel-icon">
+          +
+        </div>
+
+        <div>
+          <h2>
+            Open a Support Ticket
+          </h2>
+
+          <p class="panel-description">
+            Tell us what happened and we'll take a look.
+          </p>
+        </div>
+
+      </div>
 
 
       <form id="ticketForm">
@@ -464,14 +817,22 @@
             Subject
           </label>
 
-          <input
-            type="text"
-            id="subject"
-            name="subject"
-            placeholder="Example: Deposit not credited"
-            autocomplete="off"
-            required
-          >
+          <div class="input-wrap">
+
+            <span class="input-mark">
+              •
+            </span>
+
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              placeholder="Example: Deposit not credited"
+              autocomplete="off"
+              required
+            >
+
+          </div>
 
         </div>
 
@@ -482,13 +843,21 @@
             Message
           </label>
 
-          <textarea
-            id="message"
-            name="message"
-            rows="6"
-            placeholder="Describe your problem in detail..."
-            required
-          ></textarea>
+          <div class="input-wrap textarea-wrap">
+
+            <span class="input-mark">
+              ≡
+            </span>
+
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              placeholder="Describe your problem in detail..."
+              required
+            ></textarea>
+
+          </div>
 
         </div>
 
@@ -497,7 +866,7 @@
           type="submit"
           class="submit-btn"
         >
-          Submit Ticket
+          Submit Support Ticket
         </button>
 
       </form>
@@ -512,13 +881,23 @@
 
     <section class="panel">
 
-      <h2>
-        My Support Tickets
-      </h2>
+      <div class="panel-heading">
 
-      <p class="panel-description">
-        View your previous support requests and replies here.
-      </p>
+        <div class="panel-icon">
+          ◫
+        </div>
+
+        <div>
+          <h2>
+            My Support Tickets
+          </h2>
+
+          <p class="panel-description">
+            Previous requests and support replies.
+          </p>
+        </div>
+
+      </div>
 
 
       <div id="ticketsList">
@@ -561,8 +940,12 @@
   </nav>
 
 
+  <!-- EXISTING APP LOGIC -->
+
   <script src="/js/app.js"></script>
 
+
+  <!-- SERVICE WORKER -->
 
   <script>
     if ("serviceWorker" in navigator) {
