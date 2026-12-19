@@ -1242,6 +1242,35 @@ export default {
 
     /*
      * =========================================
+     * CUSTOMER MUSIC
+     * =========================================
+     */
+
+    if (
+      path === "/api/music" &&
+      method === "GET"
+    ) {
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            id,
+            title,
+            artist,
+            audio_url,
+            cover_url
+          FROM songs
+          WHERE active=1
+          ORDER BY created_at DESC
+        `).all();
+
+      return json({
+        songs:
+          rows.results || []
+      });
+    }
+
+    /*
+     * =========================================
      * CUSTOMER AUTH
      * =========================================
      */
@@ -1712,6 +1741,352 @@ export default {
         request,
         env
       );
+
+    /*
+     * =========================================
+     * ADMIN MUSIC - LIST
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/music" &&
+      method === "GET"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const rows =
+        await env.DB.prepare(`
+          SELECT
+            id,
+            title,
+            artist,
+            audio_url,
+            cover_url,
+            active,
+            created_at
+          FROM songs
+          ORDER BY created_at DESC
+        `).all();
+
+      return json({
+        songs:
+          rows.results || []
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN MUSIC - CREATE
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/music/create" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const title =
+        String(
+          b.title || ""
+        ).trim();
+
+      const artist =
+        String(
+          b.artist || ""
+        ).trim();
+
+      const audioUrl =
+        String(
+          b.audio_url || ""
+        ).trim();
+
+      const coverUrl =
+        String(
+          b.cover_url || ""
+        ).trim();
+
+      const active =
+        b.active === false ||
+        b.active === 0 ||
+        b.active === "0"
+          ? 0
+          : 1;
+
+      if (!title) {
+        return json(
+          {
+            error:
+              "Song title is required."
+          },
+          400
+        );
+      }
+
+      if (!audioUrl) {
+        return json(
+          {
+            error:
+              "Audio URL is required."
+          },
+          400
+        );
+      }
+
+      const id =
+        uid("song");
+
+      await env.DB.prepare(`
+        INSERT INTO songs
+        (
+          id,
+          title,
+          artist,
+          audio_url,
+          cover_url,
+          active
+        )
+        VALUES(?,?,?,?,?,?)
+      `)
+        .bind(
+          id,
+          title,
+          artist,
+          audioUrl,
+          coverUrl,
+          active
+        )
+        .run();
+
+      return json(
+        {
+          ok: true,
+          song: {
+            id,
+            title,
+            artist,
+            audio_url: audioUrl,
+            cover_url: coverUrl,
+            active
+          }
+        },
+        201
+      );
+    }
+
+    /*
+     * =========================================
+     * ADMIN MUSIC - UPDATE
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/music/update" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const id =
+        String(
+          b.id || ""
+        ).trim();
+
+      const title =
+        String(
+          b.title || ""
+        ).trim();
+
+      const artist =
+        String(
+          b.artist || ""
+        ).trim();
+
+      const audioUrl =
+        String(
+          b.audio_url || ""
+        ).trim();
+
+      const coverUrl =
+        String(
+          b.cover_url || ""
+        ).trim();
+
+      const active =
+        b.active === false ||
+        b.active === 0 ||
+        b.active === "0"
+          ? 0
+          : 1;
+
+      if (!id) {
+        return json(
+          {
+            error:
+              "Song ID is required."
+          },
+          400
+        );
+      }
+
+      if (!title) {
+        return json(
+          {
+            error:
+              "Song title is required."
+          },
+          400
+        );
+      }
+
+      if (!audioUrl) {
+        return json(
+          {
+            error:
+              "Audio URL is required."
+          },
+          400
+        );
+      }
+
+      const existing =
+        await env.DB.prepare(
+          "SELECT id FROM songs WHERE id=?"
+        )
+          .bind(id)
+          .first();
+
+      if (!existing) {
+        return json(
+          {
+            error:
+              "Song not found."
+          },
+          404
+        );
+      }
+
+      await env.DB.prepare(`
+        UPDATE songs
+        SET
+          title=?,
+          artist=?,
+          audio_url=?,
+          cover_url=?,
+          active=?
+        WHERE id=?
+      `)
+        .bind(
+          title,
+          artist,
+          audioUrl,
+          coverUrl,
+          active,
+          id
+        )
+        .run();
+
+      return json({
+        ok: true,
+        song_id: id
+      });
+    }
+
+    /*
+     * =========================================
+     * ADMIN MUSIC - DELETE
+     * =========================================
+     */
+
+    if (
+      path === "/api/admin/music/delete" &&
+      method === "POST"
+    ) {
+      if (!admin) {
+        return json(
+          {
+            error:
+              "Admin login required."
+          },
+          401
+        );
+      }
+
+      const b =
+        await readBody(request);
+
+      const id =
+        String(
+          b.id || ""
+        ).trim();
+
+      if (!id) {
+        return json(
+          {
+            error:
+              "Song ID is required."
+          },
+          400
+        );
+      }
+
+      const existing =
+        await env.DB.prepare(
+          "SELECT id FROM songs WHERE id=?"
+        )
+          .bind(id)
+          .first();
+
+      if (!existing) {
+        return json(
+          {
+            error:
+              "Song not found."
+          },
+          404
+        );
+      }
+
+      await env.DB.prepare(
+        "DELETE FROM songs WHERE id=?"
+      )
+        .bind(id)
+        .run();
+
+      return json({
+        ok: true,
+        song_id: id
+      });
+    }
 
     /*
      * =========================================
