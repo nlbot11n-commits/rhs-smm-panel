@@ -12,13 +12,11 @@ let customerActionType = null;
 function adminHeaders() {
   return {
     "Content-Type": "application/json",
-    "x-admin-id":
-      localStorage.getItem("rhs_admin_id") || ""
+    "x-admin-id": localStorage.getItem("rhs_admin_id") || ""
   };
 }
 
 async function adminApi(url, options = {}) {
-
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -36,20 +34,17 @@ async function adminApi(url, options = {}) {
   }
 
   if (!response.ok) {
-
     throw new Error(
       data.error ||
       data.message ||
-      "Request failed."
+      `Request failed (${response.status}).`
     );
-
   }
 
   return data;
 }
 
 function escapeAdmin(value) {
-
   return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -58,22 +53,13 @@ function escapeAdmin(value) {
     .replaceAll("'", "&#039;");
 }
 
-function setAdminMessage(
-  elementId,
-  message,
-  type = ""
-) {
-
-  const element =
-    document.getElementById(elementId);
+function setAdminMessage(elementId, message, type = "") {
+  const element = document.getElementById(elementId);
 
   if (!element) return;
 
   element.textContent = message || "";
-
-  element.className =
-    "message" +
-    (type ? ` ${type}` : "");
+  element.className = "message" + (type ? ` ${type}` : "");
 }
 
 /* =========================================================
@@ -81,17 +67,24 @@ function setAdminMessage(
 ========================================================= */
 
 async function adminLogin(event) {
-
   if (event) {
     event.preventDefault();
   }
 
   const email =
-    document.getElementById("adminEmail")?.value
-      .trim();
+    document.getElementById("adminEmail")?.value.trim();
 
   const password =
-    document.getElementById("adminPassword")?.value;
+    document.getElementById("adminPassword")?.value || "";
+
+  if (!email || !password) {
+    setAdminMessage(
+      "adminLoginMessage",
+      "Enter your email and password.",
+      "error"
+    );
+    return;
+  }
 
   setAdminMessage(
     "adminLoginMessage",
@@ -99,21 +92,24 @@ async function adminLogin(event) {
   );
 
   try {
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        password
+      })
+    });
 
-    const response =
-      await fetch("/api/admin/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email,
-          password
-        })
-      });
+    let data = {};
 
-    const data =
-      await response.json();
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
     if (!response.ok) {
       throw new Error(
@@ -142,9 +138,10 @@ async function adminLogin(event) {
 
     await showAdminPanel();
 
-  } catch (error) {
+    await loadDashboardData();
 
-    console.error(error);
+  } catch (error) {
+    console.error("Admin login error:", error);
 
     setAdminMessage(
       "adminLoginMessage",
@@ -152,9 +149,7 @@ async function adminLogin(event) {
       "Admin login failed.",
       "error"
     );
-
   }
-
 }
 
 window.adminLogin = adminLogin;
@@ -164,9 +159,7 @@ window.adminLogin = adminLogin;
 ========================================================= */
 
 function adminLogout() {
-
   localStorage.removeItem("rhs_admin_id");
-
   location.reload();
 }
 
@@ -177,26 +170,20 @@ window.adminLogout = adminLogout;
 ========================================================= */
 
 async function checkAdmin() {
-
   const adminId =
     localStorage.getItem("rhs_admin_id");
 
   if (!adminId) {
-
     showAdminLogin();
-
     return false;
   }
 
   try {
-
     const data =
       await adminApi("/api/admin/me");
 
     if (!data.admin) {
-
       showAdminLogin();
-
       return false;
     }
 
@@ -205,7 +192,6 @@ async function checkAdmin() {
     return true;
 
   } catch (error) {
-
     console.warn(
       "Admin check failed:",
       error
@@ -219,11 +205,9 @@ async function checkAdmin() {
 
     return false;
   }
-
 }
 
 function showAdminLogin() {
-
   const loginPanel =
     document.getElementById(
       "adminLoginPanel"
@@ -244,7 +228,6 @@ function showAdminLogin() {
 }
 
 async function showAdminPanel() {
-
   const loginPanel =
     document.getElementById(
       "adminLoginPanel"
@@ -262,7 +245,23 @@ async function showAdminPanel() {
   if (adminPanel) {
     adminPanel.style.display = "block";
   }
+}
 
+/* =========================================================
+   LOAD ALL DASHBOARD DATA
+========================================================= */
+
+async function loadDashboardData() {
+  await Promise.allSettled([
+    loadStats(),
+    loadAdminCustomers(),
+    loadAdminServices(),
+    loadAdminMusic(),
+    loadAdminOrders(),
+    loadDeposits(),
+    loadTickets(),
+    loadPaymentSettings()
+  ]);
 }
 
 /* =========================================================
@@ -270,14 +269,12 @@ async function showAdminPanel() {
 ========================================================= */
 
 async function loadStats() {
-
   try {
-
     const data =
       await adminApi("/api/admin/stats");
 
     const stats =
-      data.stats || data;
+      data.stats || data || {};
 
     const users =
       document.getElementById("users");
@@ -336,14 +333,11 @@ async function loadStats() {
     }
 
   } catch (error) {
-
     console.error(
       "Stats error:",
       error
     );
-
   }
-
 }
 
 /* =========================================================
@@ -351,11 +345,11 @@ async function loadStats() {
 ========================================================= */
 
 async function loadAdminCustomers() {
-
   try {
-
     const data =
-      await adminApi("/api/admin/customers");
+      await adminApi(
+        "/api/admin/customers"
+      );
 
     adminCustomers =
       data.customers ||
@@ -365,7 +359,6 @@ async function loadAdminCustomers() {
     renderAdminCustomers();
 
   } catch (error) {
-
     console.error(
       "Customer loading error:",
       error
@@ -377,13 +370,10 @@ async function loadAdminCustomers() {
       "Could not load customers.",
       "error"
     );
-
   }
-
 }
 
 function renderAdminCustomers() {
-
   const container =
     document.getElementById(
       "adminCustomers"
@@ -405,7 +395,6 @@ function renderAdminCustomers() {
 
   const filtered =
     adminCustomers.filter(customer => {
-
       const text = [
         customer.id,
         customer.user_id,
@@ -416,7 +405,6 @@ function renderAdminCustomers() {
         .toLowerCase();
 
       return text.includes(search);
-
     });
 
   if (count) {
@@ -425,7 +413,6 @@ function renderAdminCustomers() {
   }
 
   if (!filtered.length) {
-
     container.innerHTML = `
       <div class="empty-state">
         No customers found.
@@ -437,7 +424,6 @@ function renderAdminCustomers() {
 
   container.innerHTML =
     filtered.map(customer => {
-
       const id =
         customer.id ??
         customer.user_id ??
@@ -459,9 +445,11 @@ function renderAdminCustomers() {
       const active =
         Number(
           customer.active ??
-          customer.status === "active"
-            ? 1
-            : 0
+          (
+            customer.status === "active"
+              ? 1
+              : 0
+          )
         ) === 1;
 
       return `
@@ -543,9 +531,10 @@ function renderAdminCustomers() {
                   ? "danger-btn"
                   : "success-btn"
               }"
-              onclick="changeCustomerStatus('${escapeAdmin(id)}', ${
-                active ? 0 : 1
-              })"
+              onclick="changeCustomerStatus(
+                '${escapeAdmin(id)}',
+                ${active ? 0 : 1}
+              )"
             >
               ${
                 active
@@ -558,31 +547,24 @@ function renderAdminCustomers() {
 
         </div>
       `;
-
     }).join("");
-
 }
 
 function initializeCustomerManager() {
-
   const search =
     document.getElementById(
       "customerSearch"
     );
 
   if (search) {
-
     search.addEventListener(
       "input",
       renderAdminCustomers
     );
-
   }
-
 }
 
 function findAdminCustomer(id) {
-
   return adminCustomers.find(
     customer =>
       String(
@@ -590,14 +572,12 @@ function findAdminCustomer(id) {
         customer.user_id
       ) === String(id)
   );
-
 }
 
 function openCustomerAction(
   id,
   action
 ) {
-
   customerActionId = id;
   customerActionType = action;
 
@@ -678,7 +658,6 @@ function openCustomerAction(
     action === "add_funds" ||
     action === "remove_funds"
   ) {
-
     if (amountGroup) {
       amountGroup.style.display =
         "block";
@@ -703,7 +682,6 @@ function openCustomerAction(
   } else if (
     action === "password"
   ) {
-
     if (passwordGroup) {
       passwordGroup.style.display =
         "block";
@@ -718,19 +696,15 @@ function openCustomerAction(
       description.textContent =
         `Set a new password for ${customerName}.`;
     }
-
   }
 
-  modal.style.display =
-    "grid";
-
+  modal.style.display = "grid";
 }
 
 window.openCustomerAction =
   openCustomerAction;
 
 function closeCustomerModal() {
-
   const modal =
     document.getElementById(
       "customerModal"
@@ -743,14 +717,12 @@ function closeCustomerModal() {
 
   customerActionId = null;
   customerActionType = null;
-
 }
 
 window.closeCustomerModal =
   closeCustomerModal;
 
 async function submitCustomerFunds() {
-
   const amount =
     Number(
       document.getElementById(
@@ -763,7 +735,6 @@ async function submitCustomerFunds() {
     !amount ||
     amount <= 0
   ) {
-
     setAdminMessage(
       "customerModalMessage",
       "Enter a valid amount.",
@@ -774,9 +745,8 @@ async function submitCustomerFunds() {
   }
 
   try {
-
     await adminApi(
-      "/api/admin/customer/funds",
+      "/api/admin/customers/funds",
       {
         method: "POST",
         body: JSON.stringify({
@@ -806,20 +776,16 @@ async function submitCustomerFunds() {
     );
 
   } catch (error) {
-
     setAdminMessage(
       "customerModalMessage",
       error.message ||
       "Could not update balance.",
       "error"
     );
-
   }
-
 }
 
 async function submitCustomerPassword() {
-
   const password =
     document.getElementById(
       "customerNewPassword"
@@ -830,7 +796,6 @@ async function submitCustomerPassword() {
     !password ||
     password.length < 6
   ) {
-
     setAdminMessage(
       "customerModalMessage",
       "Password must be at least 6 characters.",
@@ -841,9 +806,8 @@ async function submitCustomerPassword() {
   }
 
   try {
-
     await adminApi(
-      "/api/admin/customer/password",
+      "/api/admin/customers/password",
       {
         method: "POST",
         body: JSON.stringify({
@@ -865,23 +829,19 @@ async function submitCustomerPassword() {
     );
 
   } catch (error) {
-
     setAdminMessage(
       "customerModalMessage",
       error.message ||
       "Could not change password.",
       "error"
     );
-
   }
-
 }
 
 async function changeCustomerStatus(
   id,
   active
 ) {
-
   if (
     !confirm(
       active
@@ -893,9 +853,8 @@ async function changeCustomerStatus(
   }
 
   try {
-
     await adminApi(
-      "/api/admin/customer/status",
+      "/api/admin/customers/status",
       {
         method: "POST",
         body: JSON.stringify({
@@ -906,27 +865,22 @@ async function changeCustomerStatus(
     );
 
     await loadAdminCustomers();
-
     await loadStats();
 
   } catch (error) {
-
     setAdminMessage(
       "customerMessage",
       error.message ||
       "Could not update customer status.",
       "error"
     );
-
   }
-
 }
 
 window.changeCustomerStatus =
   changeCustomerStatus;
 
 function initializeCustomerModal() {
-
   const form =
     document.getElementById(
       "customerModalForm"
@@ -937,7 +891,6 @@ function initializeCustomerModal() {
   form.addEventListener(
     "submit",
     async event => {
-
       event.preventDefault();
 
       if (
@@ -946,21 +899,16 @@ function initializeCustomerModal() {
         customerActionType ===
           "remove_funds"
       ) {
-
         await submitCustomerFunds();
 
       } else if (
         customerActionType ===
         "password"
       ) {
-
         await submitCustomerPassword();
-
       }
-
     }
   );
-
 }
 
 /* =========================================================
@@ -968,9 +916,7 @@ function initializeCustomerModal() {
 ========================================================= */
 
 async function loadAdminServices() {
-
   try {
-
     const data =
       await adminApi(
         "/api/admin/services"
@@ -982,7 +928,6 @@ async function loadAdminServices() {
     renderAdminServices();
 
   } catch (error) {
-
     console.error(
       "Service loading error:",
       error
@@ -994,13 +939,10 @@ async function loadAdminServices() {
       "Could not load services.",
       "error"
     );
-
   }
-
 }
 
 function renderAdminServices() {
-
   const container =
     document.getElementById(
       "adminServices"
@@ -1009,7 +951,6 @@ function renderAdminServices() {
   if (!container) return;
 
   if (!adminServices.length) {
-
     container.innerHTML = `
       <div class="empty-state">
         No services found.
@@ -1021,9 +962,23 @@ function renderAdminServices() {
 
   container.innerHTML =
     adminServices.map(service => {
-
       const active =
         Number(service.active) === 1;
+
+      const price =
+        service.price ??
+        service.price_per_1000 ??
+        0;
+
+      const min =
+        service.min ??
+        service.min_qty ??
+        0;
+
+      const max =
+        service.max ??
+        service.max_qty ??
+        0;
 
       return `
         <div class="service-card">
@@ -1071,27 +1026,21 @@ function renderAdminServices() {
             <div class="meta-box">
               <span>Price</span>
               <strong>
-                ${escapeAdmin(
-                  service.price
-                )}
+                ${escapeAdmin(price)}
               </strong>
             </div>
 
             <div class="meta-box">
               <span>Minimum</span>
               <strong>
-                ${escapeAdmin(
-                  service.min
-                )}
+                ${escapeAdmin(min)}
               </strong>
             </div>
 
             <div class="meta-box">
               <span>Maximum</span>
               <strong>
-                ${escapeAdmin(
-                  service.max
-                )}
+                ${escapeAdmin(max)}
               </strong>
             </div>
 
@@ -1114,9 +1063,10 @@ function renderAdminServices() {
                   ? "danger-btn"
                   : "success-btn"
               }"
-              onclick="toggleService('${escapeAdmin(
-                service.id
-              )}', ${active ? 0 : 1})"
+              onclick="toggleService(
+                '${escapeAdmin(service.id)}',
+                ${active ? 0 : 1}
+              )"
             >
               ${
                 active
@@ -1129,13 +1079,10 @@ function renderAdminServices() {
 
         </div>
       `;
-
     }).join("");
-
 }
 
 function resetServiceForm() {
-
   const form =
     document.getElementById(
       "serviceForm"
@@ -1192,11 +1139,9 @@ function resetServiceForm() {
     title.textContent =
       "Add Service";
   }
-
 }
 
 function editService(id) {
-
   const service =
     adminServices.find(
       item =>
@@ -1229,17 +1174,23 @@ function editService(id) {
   document.getElementById(
     "servicePrice"
   ).value =
-    service.price ?? "";
+    service.price ??
+    service.price_per_1000 ??
+    "";
 
   document.getElementById(
     "serviceMin"
   ).value =
-    service.min ?? "";
+    service.min ??
+    service.min_qty ??
+    "";
 
   document.getElementById(
     "serviceMax"
   ).value =
-    service.max ?? "";
+    service.max ??
+    service.max_qty ??
+    "";
 
   document.getElementById(
     "serviceActive"
@@ -1263,16 +1214,15 @@ function editService(id) {
 
   document.getElementById(
     "services"
-  ).scrollIntoView({
+  )?.scrollIntoView({
     behavior: "smooth"
   });
-
 }
 
-window.editService = editService;
+window.editService =
+  editService;
 
 async function saveService(event) {
-
   event.preventDefault();
 
   const id =
@@ -1328,7 +1278,6 @@ async function saveService(event) {
   };
 
   try {
-
     const endpoint =
       id
         ? "/api/admin/services/update"
@@ -1355,29 +1304,23 @@ async function saveService(event) {
     resetServiceForm();
 
     await loadAdminServices();
-
     await loadStats();
 
   } catch (error) {
-
     setAdminMessage(
       "serviceMessage",
       error.message ||
       "Could not save service.",
       "error"
     );
-
   }
-
 }
 
 async function toggleService(
   id,
   active
 ) {
-
   try {
-
     await adminApi(
       "/api/admin/services/update",
       {
@@ -1392,41 +1335,33 @@ async function toggleService(
     await loadAdminServices();
 
   } catch (error) {
-
     setAdminMessage(
       "serviceMessage",
       error.message ||
       "Could not update service.",
       "error"
     );
-
   }
-
 }
 
 window.toggleService =
   toggleService;
 
 function cancelServiceEdit() {
-
   resetServiceForm();
-
 }
 
 function initializeServiceManager() {
-
   const form =
     document.getElementById(
       "serviceForm"
     );
 
   if (form) {
-
     form.addEventListener(
       "submit",
       saveService
     );
-
   }
 
   const cancel =
@@ -1435,14 +1370,11 @@ function initializeServiceManager() {
     );
 
   if (cancel) {
-
     cancel.addEventListener(
       "click",
       cancelServiceEdit
     );
-
   }
-
 }
 
 /* =========================================================
@@ -1450,9 +1382,7 @@ function initializeServiceManager() {
 ========================================================= */
 
 async function loadAdminMusic() {
-
   try {
-
     const data =
       await adminApi(
         "/api/admin/music"
@@ -1466,7 +1396,6 @@ async function loadAdminMusic() {
     renderAdminMusic();
 
   } catch (error) {
-
     console.error(
       "Music loading error:",
       error
@@ -1478,13 +1407,10 @@ async function loadAdminMusic() {
       "Could not load music.",
       "error"
     );
-
   }
-
 }
 
 function renderAdminMusic() {
-
   const container =
     document.getElementById(
       "musicList"
@@ -1503,7 +1429,6 @@ function renderAdminMusic() {
   }
 
   if (!adminMusic.length) {
-
     container.innerHTML = `
       <div class="empty-state">
         No songs added yet.
@@ -1515,7 +1440,6 @@ function renderAdminMusic() {
 
   container.innerHTML =
     adminMusic.map(song => {
-
       const active =
         Number(song.active) === 1;
 
@@ -1604,9 +1528,7 @@ function renderAdminMusic() {
             <div class="meta-box">
               <span>Song ID</span>
               <strong>
-                ${escapeAdmin(
-                  song.id
-                )}
+                ${escapeAdmin(song.id)}
               </strong>
             </div>
 
@@ -1614,8 +1536,7 @@ function renderAdminMusic() {
               <span>Artist</span>
               <strong>
                 ${escapeAdmin(
-                  song.artist ||
-                  "—"
+                  song.artist || "—"
                 )}
               </strong>
             </div>
@@ -1650,9 +1571,10 @@ function renderAdminMusic() {
                   ? "danger-btn"
                   : "success-btn"
               }"
-              onclick="toggleMusic('${escapeAdmin(
-                song.id
-              )}', ${active ? 0 : 1})"
+              onclick="toggleMusic(
+                '${escapeAdmin(song.id)}',
+                ${active ? 0 : 1}
+              )"
             >
               ${
                 active
@@ -1674,13 +1596,10 @@ function renderAdminMusic() {
 
         </div>
       `;
-
     }).join("");
-
 }
 
 function resetMusicForm() {
-
   const form =
     document.getElementById(
       "musicForm"
@@ -1737,11 +1656,9 @@ function resetMusicForm() {
     cancel.style.display =
       "none";
   }
-
 }
 
 function editMusic(id) {
-
   const song =
     adminMusic.find(
       item =>
@@ -1798,16 +1715,15 @@ function editMusic(id) {
 
   document.getElementById(
     "musicSection"
-  ).scrollIntoView({
+  )?.scrollIntoView({
     behavior: "smooth"
   });
-
 }
 
-window.editMusic = editMusic;
+window.editMusic =
+  editMusic;
 
 async function saveMusic(event) {
-
   event.preventDefault();
 
   const id =
@@ -1843,7 +1759,6 @@ async function saveMusic(event) {
       : 0;
 
   if (!title) {
-
     setAdminMessage(
       "musicMessage",
       "Song title is required.",
@@ -1854,7 +1769,6 @@ async function saveMusic(event) {
   }
 
   if (!audioUrl) {
-
     setAdminMessage(
       "musicMessage",
       "Audio / MP3 URL is required.",
@@ -1877,7 +1791,6 @@ async function saveMusic(event) {
   }
 
   try {
-
     const endpoint =
       id
         ? "/api/admin/music/update"
@@ -1906,7 +1819,6 @@ async function saveMusic(event) {
     await loadAdminMusic();
 
   } catch (error) {
-
     console.error(
       "Music save error:",
       error
@@ -1918,18 +1830,14 @@ async function saveMusic(event) {
       "Could not save song.",
       "error"
     );
-
   }
-
 }
 
 async function toggleMusic(
   id,
   active
 ) {
-
   try {
-
     await adminApi(
       "/api/admin/music/update",
       {
@@ -1944,23 +1852,19 @@ async function toggleMusic(
     await loadAdminMusic();
 
   } catch (error) {
-
     setAdminMessage(
       "musicMessage",
       error.message ||
       "Could not update song.",
       "error"
     );
-
   }
-
 }
 
 window.toggleMusic =
   toggleMusic;
 
 async function deleteMusic(id) {
-
   const song =
     adminMusic.find(
       item =>
@@ -1981,7 +1885,6 @@ async function deleteMusic(id) {
   }
 
   try {
-
     await adminApi(
       "/api/admin/music/delete",
       {
@@ -2001,7 +1904,6 @@ async function deleteMusic(id) {
     await loadAdminMusic();
 
   } catch (error) {
-
     console.error(
       "Music delete error:",
       error
@@ -2013,39 +1915,32 @@ async function deleteMusic(id) {
       "Could not delete song.",
       "error"
     );
-
   }
-
 }
 
 window.deleteMusic =
   deleteMusic;
 
 function cancelMusicEdit() {
-
   resetMusicForm();
 
   setAdminMessage(
     "musicMessage",
     ""
   );
-
 }
 
 function initializeMusicManager() {
-
   const form =
     document.getElementById(
       "musicForm"
     );
 
   if (form) {
-
     form.addEventListener(
       "submit",
       saveMusic
     );
-
   }
 
   const cancel =
@@ -2054,14 +1949,11 @@ function initializeMusicManager() {
     );
 
   if (cancel) {
-
     cancel.addEventListener(
       "click",
       cancelMusicEdit
     );
-
   }
-
 }
 
 /* =========================================================
@@ -2069,7 +1961,6 @@ function initializeMusicManager() {
 ========================================================= */
 
 async function loadAdminOrders() {
-
   const container =
     document.getElementById(
       "adminOrders"
@@ -2078,7 +1969,6 @@ async function loadAdminOrders() {
   if (!container) return;
 
   try {
-
     const data =
       await adminApi(
         "/api/admin/orders"
@@ -2088,7 +1978,6 @@ async function loadAdminOrders() {
       data.orders || [];
 
     if (!orders.length) {
-
       container.innerHTML = `
         <div class="empty-state">
           No orders found.
@@ -2100,10 +1989,35 @@ async function loadAdminOrders() {
 
     container.innerHTML =
       orders.map(order => {
-
         const status =
           order.status ||
           "pending";
+
+        const orderId =
+          order.id ||
+          order.order_id ||
+          "";
+
+        const serviceName =
+          order.service_name ||
+          order.service ||
+          order.name ||
+          "";
+
+        const customer =
+          order.email ||
+          order.user_email ||
+          order.user_id ||
+          "—";
+
+        const quantity =
+          order.quantity ??
+          "—";
+
+        const charge =
+          order.charge ??
+          order.amount ??
+          "0";
 
         return `
           <div class="order-card">
@@ -2114,17 +2028,13 @@ async function loadAdminOrders() {
 
                 <div class="item-title">
                   Order #${escapeAdmin(
-                    order.id ||
-                    order.order_id ||
-                    ""
+                    orderId
                   )}
                 </div>
 
                 <div class="item-subtitle">
                   ${escapeAdmin(
-                    order.service_name ||
-                    order.service ||
-                    ""
+                    serviceName
                   )}
                 </div>
 
@@ -2147,33 +2057,21 @@ async function loadAdminOrders() {
               <div class="meta-box">
                 <span>Customer</span>
                 <strong>
-                  ${escapeAdmin(
-                    order.email ||
-                    order.user_email ||
-                    order.user_id ||
-                    "—"
-                  )}
+                  ${escapeAdmin(customer)}
                 </strong>
               </div>
 
               <div class="meta-box">
                 <span>Quantity</span>
                 <strong>
-                  ${escapeAdmin(
-                    order.quantity ??
-                    "—"
-                  )}
+                  ${escapeAdmin(quantity)}
                 </strong>
               </div>
 
               <div class="meta-box">
                 <span>Charge</span>
                 <strong>
-                  ৳${escapeAdmin(
-                    order.charge ??
-                    order.amount ??
-                    "0"
-                  )}
+                  ৳${escapeAdmin(charge)}
                 </strong>
               </div>
 
@@ -2183,33 +2081,30 @@ async function loadAdminOrders() {
 
               <button
                 class="secondary-btn"
-                onclick="updateOrderStatus('${escapeAdmin(
-                  order.id ||
-                  order.order_id ||
-                  ""
-                )}','pending')"
+                onclick="updateOrderStatus(
+                  '${escapeAdmin(orderId)}',
+                  'pending'
+                )"
               >
                 Pending
               </button>
 
               <button
                 class="success-btn"
-                onclick="updateOrderStatus('${escapeAdmin(
-                  order.id ||
-                  order.order_id ||
-                  ""
-                )}','completed')"
+                onclick="updateOrderStatus(
+                  '${escapeAdmin(orderId)}',
+                  'completed'
+                )"
               >
                 Complete
               </button>
 
               <button
                 class="danger-btn"
-                onclick="updateOrderStatus('${escapeAdmin(
-                  order.id ||
-                  order.order_id ||
-                  ""
-                )}','cancelled')"
+                onclick="updateOrderStatus(
+                  '${escapeAdmin(orderId)}',
+                  'cancelled'
+                )"
               >
                 Cancel
               </button>
@@ -2218,11 +2113,9 @@ async function loadAdminOrders() {
 
           </div>
         `;
-
       }).join("");
 
   } catch (error) {
-
     console.error(
       "Orders loading error:",
       error
@@ -2230,23 +2123,22 @@ async function loadAdminOrders() {
 
     container.innerHTML = `
       <div class="empty-state">
-        Could not load orders.
+        ${escapeAdmin(
+          error.message ||
+          "Could not load orders."
+        )}
       </div>
     `;
-
   }
-
 }
 
 async function updateOrderStatus(
   id,
   status
 ) {
-
   try {
-
     await adminApi(
-      "/api/admin/orders/status",
+      "/api/admin/orders/update",
       {
         method: "POST",
         body: JSON.stringify({
@@ -2257,11 +2149,9 @@ async function updateOrderStatus(
     );
 
     await loadAdminOrders();
-
     await loadStats();
 
   } catch (error) {
-
     console.error(
       "Order update error:",
       error
@@ -2271,9 +2161,7 @@ async function updateOrderStatus(
       error.message ||
       "Could not update order."
     );
-
   }
-
 }
 
 window.updateOrderStatus =
@@ -2284,7 +2172,6 @@ window.updateOrderStatus =
 ========================================================= */
 
 async function loadDeposits() {
-
   const container =
     document.getElementById(
       "deposits"
@@ -2293,7 +2180,6 @@ async function loadDeposits() {
   if (!container) return;
 
   try {
-
     const data =
       await adminApi(
         "/api/admin/deposits"
@@ -2303,7 +2189,6 @@ async function loadDeposits() {
       data.deposits || [];
 
     if (!deposits.length) {
-
       container.innerHTML = `
         <div class="empty-state">
           No deposits found.
@@ -2315,10 +2200,14 @@ async function loadDeposits() {
 
     container.innerHTML =
       deposits.map(deposit => {
-
         const status =
           deposit.status ||
           "pending";
+
+        const depositId =
+          deposit.id ||
+          deposit.deposit_id ||
+          "";
 
         return `
           <div class="deposit-card">
@@ -2329,8 +2218,7 @@ async function loadDeposits() {
 
                 <div class="item-title">
                   ৳${escapeAdmin(
-                    deposit.amount ||
-                    "0"
+                    deposit.amount || "0"
                   )}
                 </div>
 
@@ -2396,18 +2284,20 @@ async function loadDeposits() {
 
               <button
                 class="success-btn"
-                onclick="reviewDeposit('${escapeAdmin(
-                  deposit.id
-                )}','approved')"
+                onclick="reviewDeposit(
+                  '${escapeAdmin(depositId)}',
+                  'approved'
+                )"
               >
                 Approve
               </button>
 
               <button
                 class="danger-btn"
-                onclick="reviewDeposit('${escapeAdmin(
-                  deposit.id
-                )}','rejected')"
+                onclick="reviewDeposit(
+                  '${escapeAdmin(depositId)}',
+                  'rejected'
+                )"
               >
                 Reject
               </button>
@@ -2416,11 +2306,9 @@ async function loadDeposits() {
 
           </div>
         `;
-
       }).join("");
 
   } catch (error) {
-
     console.error(
       "Deposits loading error:",
       error
@@ -2428,21 +2316,20 @@ async function loadDeposits() {
 
     container.innerHTML = `
       <div class="empty-state">
-        Could not load deposits.
+        ${escapeAdmin(
+          error.message ||
+          "Could not load deposits."
+        )}
       </div>
     `;
-
   }
-
 }
 
 async function reviewDeposit(
   id,
   status
 ) {
-
   try {
-
     await adminApi(
       "/api/admin/deposits/review",
       {
@@ -2455,18 +2342,14 @@ async function reviewDeposit(
     );
 
     await loadDeposits();
-
     await loadStats();
 
   } catch (error) {
-
     alert(
       error.message ||
       "Could not review deposit."
     );
-
   }
-
 }
 
 window.reviewDeposit =
@@ -2477,7 +2360,6 @@ window.reviewDeposit =
 ========================================================= */
 
 async function loadTickets() {
-
   const container =
     document.getElementById(
       "adminTickets"
@@ -2486,7 +2368,6 @@ async function loadTickets() {
   if (!container) return;
 
   try {
-
     const data =
       await adminApi(
         "/api/admin/tickets"
@@ -2496,7 +2377,6 @@ async function loadTickets() {
       data.tickets || [];
 
     if (!tickets.length) {
-
       container.innerHTML = `
         <div class="empty-state">
           No support tickets found.
@@ -2508,6 +2388,10 @@ async function loadTickets() {
 
     container.innerHTML =
       tickets.map(ticket => {
+        const ticketId =
+          ticket.id ||
+          ticket.ticket_id ||
+          "";
 
         return `
           <div class="ticket-card">
@@ -2564,9 +2448,9 @@ async function loadTickets() {
                   ? `
                     <button
                       class="success-btn"
-                      onclick="replyToTicket('${escapeAdmin(
-                        ticket.id
-                      )}')"
+                      onclick="replyToTicket(
+                        '${escapeAdmin(ticketId)}'
+                      )"
                     >
                       Reply / Close
                     </button>
@@ -2578,11 +2462,9 @@ async function loadTickets() {
 
           </div>
         `;
-
       }).join("");
 
   } catch (error) {
-
     console.error(
       "Tickets loading error:",
       error
@@ -2590,16 +2472,16 @@ async function loadTickets() {
 
     container.innerHTML = `
       <div class="empty-state">
-        Could not load tickets.
+        ${escapeAdmin(
+          error.message ||
+          "Could not load tickets."
+        )}
       </div>
     `;
-
   }
-
 }
 
 async function replyToTicket(id) {
-
   const message =
     prompt(
       "Enter your reply:"
@@ -2610,7 +2492,6 @@ async function replyToTicket(id) {
   }
 
   if (!message.trim()) {
-
     alert(
       "Reply cannot be empty."
     );
@@ -2619,7 +2500,6 @@ async function replyToTicket(id) {
   }
 
   try {
-
     await adminApi(
       "/api/admin/tickets/reply",
       {
@@ -2633,18 +2513,14 @@ async function replyToTicket(id) {
     );
 
     await loadTickets();
-
     await loadStats();
 
   } catch (error) {
-
     alert(
       error.message ||
       "Could not reply to ticket."
     );
-
   }
-
 }
 
 window.replyToTicket =
@@ -2655,9 +2531,7 @@ window.replyToTicket =
 ========================================================= */
 
 async function loadPaymentSettings() {
-
   try {
-
     const data =
       await adminApi(
         "/api/admin/payment-settings"
@@ -2710,33 +2584,35 @@ async function loadPaymentSettings() {
         ""
     };
 
-    Object.entries(fields)
-      .forEach(([id, value]) => {
-
+    Object.entries(fields).forEach(
+      ([id, value]) => {
         const element =
           document.getElementById(id);
 
         if (element) {
           element.value = value;
         }
-
-      });
+      }
+    );
 
   } catch (error) {
-
     console.error(
       "Payment settings loading error:",
       error
     );
 
+    setAdminMessage(
+      "paymentSettingsMessage",
+      error.message ||
+      "Could not load payment settings.",
+      "error"
+    );
   }
-
 }
 
 async function savePaymentSettings(
   event
 ) {
-
   event.preventDefault();
 
   const payload = {
@@ -2782,7 +2658,6 @@ async function savePaymentSettings(
   };
 
   try {
-
     await adminApi(
       "/api/admin/payment-settings",
       {
@@ -2800,16 +2675,13 @@ async function savePaymentSettings(
     );
 
   } catch (error) {
-
     setAdminMessage(
       "paymentSettingsMessage",
       error.message ||
       "Could not save payment settings.",
       "error"
     );
-
   }
-
 }
 
 /* =========================================================
@@ -2826,12 +2698,10 @@ document.addEventListener(
       );
 
     if (loginForm) {
-
       loginForm.addEventListener(
         "submit",
         adminLogin
       );
-
     }
 
     const paymentForm =
@@ -2840,20 +2710,15 @@ document.addEventListener(
       );
 
     if (paymentForm) {
-
       paymentForm.addEventListener(
         "submit",
         savePaymentSettings
       );
-
     }
 
     initializeServiceManager();
-
     initializeMusicManager();
-
     initializeCustomerManager();
-
     initializeCustomerModal();
 
     const loggedIn =
@@ -2863,21 +2728,6 @@ document.addEventListener(
       return;
     }
 
-    await loadStats();
-
-    await loadAdminCustomers();
-
-    await loadAdminServices();
-
-    await loadAdminMusic();
-
-    await loadAdminOrders();
-
-    await loadDeposits();
-
-    await loadTickets();
-
-    await loadPaymentSettings();
-
+    await loadDashboardData();
   }
 );
