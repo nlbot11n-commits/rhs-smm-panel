@@ -1,145 +1,173 @@
-<!doctype html><html lang="en">
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Create Account — RHS SMM Panel</title>  <style>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#0b3b35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="manifest" href="/manifest.json">
+
+  <title>Create Account — RHS SMM Panel</title>
+
+  <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html {
+      min-height: 100%;
+      background: #071412;
+    }
+
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: Inter, Arial, sans-serif;
       background:
-        radial-gradient(circle at top left, rgba(0,255,200,.10), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(100,80,255,.12), transparent 35%),
-        #07090d;
-      color: #fff;
+        radial-gradient(
+          circle at top,
+          rgba(11, 59, 53, 0.65),
+          transparent 45%
+        ),
+        #071412;
+      color: #ffffff;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 22px;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        20px
+        max(24px, env(safe-area-inset-bottom));
     }
 
-    .container {
+    .register-card {
       width: 100%;
-      max-width: 450px;
+      max-width: 430px;
+      padding: 34px 24px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.40);
+      backdrop-filter: blur(20px);
     }
 
     .brand {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 26px;
     }
 
     .logo {
-      width: 62px;
-      height: 62px;
-      margin: 0 auto 12px;
-      border-radius: 18px;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 17px;
+      border-radius: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: #0b3b35;
+      color: #d6b36a;
       font-size: 25px;
-      font-weight: 900;
-      background: linear-gradient(135deg,#00e0a4,#00a87c);
-      color: #03140f;
-      box-shadow: 0 15px 40px rgba(0,224,164,.20);
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
     }
 
     .brand h1 {
-      font-size: 25px;
+      font-size: 28px;
+      margin-bottom: 7px;
     }
 
     .brand p {
-      color: #89929e;
-      font-size: 13px;
-      margin-top: 6px;
-    }
-
-    .card {
-      background: rgba(16,20,27,.94);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 24px;
-      padding: 27px;
-      box-shadow: 0 25px 70px rgba(0,0,0,.45);
-      backdrop-filter: blur(18px);
-    }
-
-    .title {
-      font-size: 21px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      color: #8d96a3;
-      font-size: 13px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 14px;
       line-height: 1.5;
-      margin-bottom: 22px;
     }
 
-    .field {
-      margin-bottom: 15px;
+    .form-group {
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
-      font-size: 12px;
-      color: #aab2bd;
       margin-bottom: 8px;
-      font-weight: 700;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 13px;
+      font-weight: 600;
     }
 
     input {
       width: 100%;
-      border: 1px solid #252c35;
-      background: #0c1016;
-      color: #fff;
-      border-radius: 13px;
-      padding: 14px 15px;
+      min-height: 52px;
+      padding: 0 15px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 14px;
       outline: none;
-      font-size: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
     }
 
     input:focus {
-      border-color: #00dba1;
-      box-shadow: 0 0 0 3px rgba(0,219,161,.08);
+      border-color: rgba(214, 179, 106, 0.75);
+      background: rgba(255, 255, 255, 0.09);
     }
 
-    .hint {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #68717d;
-    }
-
-    button {
+    .submit-btn {
       width: 100%;
+      min-height: 54px;
+      margin-top: 5px;
       border: 0;
-      border-radius: 13px;
-      padding: 14px;
-      font-size: 14px;
+      border-radius: 15px;
+      background: #d6b36a;
+      color: #071412;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
+      transition:
+        transform 0.2s ease,
+        opacity 0.2s ease;
     }
 
-    .register-btn {
-      background: linear-gradient(135deg,#00e0a4,#00b983);
-      color: #03140f;
-      margin-top: 5px;
+    .submit-btn:active {
+      transform: scale(0.98);
     }
 
-    button:disabled {
-      opacity: .55;
+    .submit-btn:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     .message {
       display: none;
-      padding: 12px 13px;
-      border-radius: 12px;
       margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
       font-size: 13px;
       line-height: 1.5;
     }
@@ -149,27 +177,27 @@
     }
 
     .message.error {
-      background: rgba(255,75,95,.09);
-      border: 1px solid rgba(255,75,95,.20);
-      color: #ff9ba7;
+      background: rgba(220, 70, 70, 0.12);
+      border: 1px solid rgba(220, 70, 70, 0.25);
+      color: #ffb5b5;
     }
 
     .message.success {
-      background: rgba(0,224,164,.08);
-      border: 1px solid rgba(0,224,164,.20);
-      color: #71f3cb;
+      background: rgba(70, 190, 120, 0.12);
+      border: 1px solid rgba(70, 190, 120, 0.25);
+      color: #a9f0c7;
     }
 
-    .verify-screen {
+    .verification-card {
       display: none;
       text-align: center;
     }
 
-    .verify-screen.show {
+    .verification-card.show {
       display: block;
     }
 
-    .verify-icon {
+    .verification-icon {
       width: 76px;
       height: 76px;
       margin: 0 auto 18px;
@@ -177,367 +205,435 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(0,224,164,.10);
-      border: 1px solid rgba(0,224,164,.22);
-      font-size: 34px;
+      background: rgba(70, 190, 120, 0.12);
+      border: 1px solid rgba(70, 190, 120, 0.25);
+      color: #a9f0c7;
+      font-size: 30px;
     }
 
-    .verify-screen h2 {
-      font-size: 22px;
+    .verification-card h2 {
+      font-size: 24px;
       margin-bottom: 10px;
     }
 
-    .verify-screen p {
-      color: #9099a5;
-      font-size: 13px;
+    .verification-card p {
+      color: rgba(255, 255, 255, 0.65);
       line-height: 1.7;
-      margin-bottom: 18px;
+      font-size: 14px;
+      margin-bottom: 12px;
     }
 
-    .email-highlight {
-      color: #00dfa4;
-      font-weight: 800;
+    .registered-email {
+      display: inline-block;
+      max-width: 100%;
+      margin: 4px 0 20px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #d6b36a;
+      font-size: 13px;
       word-break: break-word;
     }
 
-    .tip {
-      padding: 14px;
+    .resend-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid rgba(214, 179, 106, 0.45);
       border-radius: 13px;
-      background: #0c1016;
-      border: 1px solid rgba(255,255,255,.06);
-      text-align: left;
-      color: #8f98a4;
-      font-size: 12px;
-      line-height: 1.6;
-      margin-bottom: 17px;
-    }
-
-    .login-btn {
-      background: #171d25;
-      color: #00dfa4;
-      border: 1px solid rgba(0,223,164,.15);
-    }
-
-    .bottom {
-      text-align: center;
-      margin-top: 20px;
-      color: #727b87;
-      font-size: 12px;
-    }
-
-    .bottom a {
-      color: #00dca2;
-      text-decoration: none;
+      background: transparent;
+      color: #d6b36a;
       font-weight: 700;
+      cursor: pointer;
     }
 
-    .security {
-      margin-top: 20px;
-      padding-top: 17px;
-      border-top: 1px solid rgba(255,255,255,.06);
+    .resend-btn:disabled {
+      opacity: 0.55;
+    }
+
+    .links {
+      margin-top: 21px;
       text-align: center;
-      color: #69727d;
+    }
+
+    .links a {
+      color: #d6b36a;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      color: rgba(255, 255, 255, 0.35);
       font-size: 11px;
-      line-height: 1.5;
     }
+  </style>
+</head>
 
-    @media(max-width:480px) {
-      .card {
-        padding: 22px;
-        border-radius: 21px;
-      }
-    }
-  </style></head><body><div class="container">  <div class="brand">
-    <div class="logo">R</div>
-    <h1>RHS SMM Panel</h1>
-    <p>Professional social media services</p>
-  </div>  <div class="card"><!-- REGISTER FORM -->
+<body>
 
-<div id="registerSection">
+  <main class="page">
 
-  <div class="title">Create your account</div>
+    <section class="register-card">
 
-  <div class="subtitle">
-    Register with your real email address. Email verification is required
-    before you can use the panel.
-  </div>
+      <div id="registerSection">
 
-  <div id="message" class="message"></div>
+        <div class="brand">
+          <div class="logo">RHS</div>
 
-  <form id="registerForm">
+          <h1>Create Account</h1>
 
-    <div class="field">
-      <label for="name">FULL NAME</label>
-      <input
-        id="name"
-        type="text"
-        autocomplete="name"
-        placeholder="Enter your full name"
-        required
-      >
-    </div>
+          <p>
+            Join RHS SMM Panel and start managing your services.
+          </p>
+        </div>
 
-    <div class="field">
-      <label for="email">EMAIL ADDRESS</label>
-      <input
-        id="email"
-        type="email"
-        autocomplete="email"
-        placeholder="Enter your Gmail or email"
-        required
-      >
-      <div class="hint">
-        Use an email address you can access.
+        <div id="message" class="message"></div>
+
+        <form id="registerForm">
+
+          <div class="form-group">
+            <label for="name">Full Name</label>
+
+            <input
+              id="name"
+              type="text"
+              name="name"
+              autocomplete="name"
+              placeholder="Enter your full name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+
+            <input
+              id="email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="Enter your email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+
+            <input
+              id="password"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="Minimum 6 characters"
+              minlength="6"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+
+            <input
+              id="confirmPassword"
+              type="password"
+              name="confirmPassword"
+              autocomplete="new-password"
+              placeholder="Re-enter your password"
+              minlength="6"
+              required
+            >
+          </div>
+
+          <button
+            id="registerBtn"
+            class="submit-btn"
+            type="submit"
+          >
+            Create Account
+          </button>
+
+        </form>
+
+        <div class="links">
+          <a href="/login.html">
+            Already have an account? Login
+          </a>
+        </div>
+
       </div>
-    </div>
 
-    <div class="field">
-      <label for="password">PASSWORD</label>
-      <input
-        id="password"
-        type="password"
-        autocomplete="new-password"
-        placeholder="Create a password"
-        minlength="6"
-        required
+      <div
+        id="verificationSection"
+        class="verification-card"
       >
-    </div>
 
-    <div class="field">
-      <label for="confirmPassword">CONFIRM PASSWORD</label>
-      <input
-        id="confirmPassword"
-        type="password"
-        autocomplete="new-password"
-        placeholder="Enter password again"
-        minlength="6"
-        required
-      >
-    </div>
+        <div class="verification-icon">
+          ✓
+        </div>
 
-    <button
-      id="registerBtn"
-      class="register-btn"
-      type="submit"
-    >
-      Create Account
-    </button>
+        <h2>Check Your Email</h2>
 
-  </form>
+        <p>
+          Your account has been created successfully.
+          Please check your email and click the verification
+          link before logging in.
+        </p>
 
-  <div class="security">
-    By creating an account, you agree to use the panel responsibly.
-    Your email is used for verification, password recovery and
-    important account notifications.
-  </div>
+        <div
+          id="registeredEmail"
+          class="registered-email"
+        ></div>
 
-</div>
+        <div
+          id="verificationMessage"
+          class="message"
+        ></div>
 
+        <button
+          id="resendBtn"
+          class="resend-btn"
+          type="button"
+        >
+          Resend Verification Email
+        </button>
 
-<!-- EMAIL VERIFICATION SCREEN -->
+        <div class="links">
+          <a href="/login.html">
+            Back to Login
+          </a>
+        </div>
 
-<div id="verifyScreen" class="verify-screen">
+      </div>
 
-  <div class="verify-icon">✉</div>
+      <div class="footer">
+        RHS SMM Panel
+      </div>
 
-  <h2>Check your email</h2>
+    </section>
 
-  <p>
-    Your account has been created successfully.
-    We sent a verification link to:
-    <br><br>
-    <span id="registeredEmail" class="email-highlight"></span>
-  </p>
+  </main>
 
-  <div class="tip">
-    <strong>What to do next?</strong><br>
-    Open your email inbox and click the verification button.
-    After your email is verified, return here and log in normally.
-    <br><br>
-    If you don't see the email, check your <strong>Spam</strong> or
-    <strong>Promotions</strong> folder.
-  </div>
+  <script>
+    const registerForm =
+      document.getElementById("registerForm");
 
-  <button
-    id="resendBtn"
-    class="login-btn"
-    type="button"
-  >
-    Resend Verification Email
-  </button>
+    const registerBtn =
+      document.getElementById("registerBtn");
 
-</div>
+    const message =
+      document.getElementById("message");
 
-  </div>  <div class="bottom">
-    Already have an account?
-    <a href="login.html">Login</a>
-  </div></div><script>
+    const registerSection =
+      document.getElementById("registerSection");
 
-  const registerForm = document.getElementById("registerForm");
-  const registerBtn = document.getElementById("registerBtn");
+    const verificationSection =
+      document.getElementById("verificationSection");
 
-  const message = document.getElementById("message");
+    const registeredEmail =
+      document.getElementById("registeredEmail");
 
-  const registerSection = document.getElementById("registerSection");
-  const verifyScreen = document.getElementById("verifyScreen");
+    const verificationMessage =
+      document.getElementById("verificationMessage");
 
-  const registeredEmail = document.getElementById("registeredEmail");
-  const resendBtn = document.getElementById("resendBtn");
+    const resendBtn =
+      document.getElementById("resendBtn");
 
-  let lastRegisteredEmail = "";
+    let registeredEmailValue = "";
 
-
-  function showMessage(text, type = "error") {
-    message.textContent = text;
-    message.className = "message show " + type;
-  }
-
-
-  registerForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    message.className = "message";
-    message.textContent = "";
-
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const confirmPassword =
-      document.getElementById("confirmPassword").value;
-
-
-    if (!name || !email || !password || !confirmPassword) {
-      showMessage("Please complete all fields.");
-      return;
+    function showMessage(text, type = "error") {
+      message.textContent = text;
+      message.className = "message show " + type;
     }
 
-
-    if (password.length < 6) {
-      showMessage("Password must be at least 6 characters.");
-      return;
+    function showVerificationMessage(
+      text,
+      type = "success"
+    ) {
+      verificationMessage.textContent = text;
+      verificationMessage.className =
+        "message show " + type;
     }
 
+    registerForm.addEventListener(
+      "submit",
+      async event => {
+        event.preventDefault();
 
-    if (password !== confirmPassword) {
-      showMessage("Passwords do not match.");
-      return;
-    }
+        message.className = "message";
+        message.textContent = "";
 
+        const name =
+          document.getElementById("name").value.trim();
 
-    registerBtn.disabled = true;
-    registerBtn.textContent = "Creating Account...";
+        const email =
+          document.getElementById("email").value.trim();
 
+        const password =
+          document.getElementById("password").value;
 
-    try {
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
 
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          password
-        })
-      });
-
-
-      const data = await response.json().catch(() => ({}));
-
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Registration failed."
-        );
-      }
-
-
-      lastRegisteredEmail = email;
-
-      registeredEmail.textContent = email;
-
-      registerSection.style.display = "none";
-      verifyScreen.classList.add("show");
-
-
-    } catch (error) {
-
-      showMessage(
-        error.message || "Unable to create account."
-      );
-
-    } finally {
-
-      registerBtn.disabled = false;
-      registerBtn.textContent = "Create Account";
-
-    }
-
-  });
-
-
-  resendBtn.addEventListener("click", async () => {
-
-    if (!lastRegisteredEmail) {
-      return;
-    }
-
-    resendBtn.disabled = true;
-    resendBtn.textContent = "Sending...";
-
-
-    try {
-
-      const response = await fetch(
-        "/api/auth/resend-verification",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            email: lastRegisteredEmail
-          })
+        if (!name || !email || !password || !confirmPassword) {
+          showMessage("Please fill in all fields.");
+          return;
         }
-      );
 
+        if (password.length < 6) {
+          showMessage(
+            "Password must be at least 6 characters."
+          );
+          return;
+        }
 
-      const data = await response.json().catch(() => ({}));
+        if (password !== confirmPassword) {
+          showMessage(
+            "Passwords do not match."
+          );
+          return;
+        }
 
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Creating Account...";
 
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Could not resend email."
-        );
+        try {
+          const response = await fetch(
+            "/api/auth/register",
+            {
+              method: "POST",
+              headers: {
+                "content-type": "application/json"
+              },
+              body: JSON.stringify({
+                name,
+                email,
+                password
+              })
+            }
+          );
+
+          const data =
+            await response.json().catch(() => ({}));
+
+          if (!response.ok || data.ok === false) {
+            throw new Error(
+              data.error ||
+              data.message ||
+              "Registration failed. Please try again."
+            );
+          }
+
+          registeredEmailValue = email;
+
+          localStorage.setItem(
+            "lastRegisteredEmail",
+            email
+          );
+
+          registeredEmail.textContent = email;
+
+          registerSection.style.display = "none";
+          verificationSection.classList.add("show");
+
+          showVerificationMessage(
+            data.message ||
+            "Verification email sent successfully.",
+            "success"
+          );
+
+        } catch (error) {
+          showMessage(
+            error.message ||
+            "Registration failed. Please try again."
+          );
+        } finally {
+          registerBtn.disabled = false;
+          registerBtn.textContent = "Create Account";
+        }
       }
+    );
 
+    resendBtn.addEventListener(
+      "click",
+      async () => {
+        const email =
+          registeredEmailValue ||
+          localStorage.getItem(
+            "lastRegisteredEmail"
+          );
 
-      resendBtn.textContent = "Email Sent ✓";
+        if (!email) {
+          showVerificationMessage(
+            "Please return to registration and enter your email.",
+            "error"
+          );
+          return;
+        }
 
+        resendBtn.disabled = true;
+        resendBtn.textContent = "Sending...";
 
-      setTimeout(() => {
-        resendBtn.textContent =
-          "Resend Verification Email";
-        resendBtn.disabled = false;
-      }, 3000);
+        try {
+          const response = await fetch(
+            "/api/auth/resend-verification",
+            {
+              method: "POST",
+              headers: {
+                "content-type": "application/json"
+              },
+              body: JSON.stringify({
+                email
+              })
+            }
+          );
 
+          const data =
+            await response.json().catch(() => ({}));
 
-    } catch (error) {
+          if (!response.ok || data.ok === false) {
+            throw new Error(
+              data.error ||
+              data.message ||
+              "Could not resend verification email."
+            );
+          }
 
-      resendBtn.disabled = false;
-      resendBtn.textContent =
-        "Resend Verification Email";
+          showVerificationMessage(
+            data.message ||
+            "A new verification email has been sent.",
+            "success"
+          );
 
-      alert(
-        error.message ||
-        "Could not resend verification email."
-      );
+        } catch (error) {
+          showVerificationMessage(
+            error.message ||
+            "Could not resend verification email.",
+            "error"
+          );
+        } finally {
+          resendBtn.disabled = false;
+          resendBtn.textContent =
+            "Resend Verification Email";
+        }
+      }
+    );
 
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(
+          "/service-worker.js"
+        ).catch(error => {
+          console.error(
+            "RHS PWA registration failed:",
+            error
+          );
+        });
+      });
     }
+  </script>
 
-  });
-
-</script></body>
+</body>
 </html>
