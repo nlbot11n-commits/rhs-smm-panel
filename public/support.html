@@ -6,157 +6,208 @@
 
   <title>Support — RHS SMM</title>
 
+  <meta name="theme-color" content="#0b3b35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/css/style.css">
 
   <style>
+    :root {
+      --green: #0b3b35;
+      --green-dark: #062a26;
+      --gold: #d6b36a;
+      --bg: #f4f7f8;
+      --text: #172033;
+      --muted: #667085;
+      --border: #e5e9ee;
+      --card: #fff;
+    }
+
     * {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      background: #f5f7fb;
-      color: #172033;
+      background: var(--bg);
+      color: var(--text);
       font-family: Arial, sans-serif;
+      padding-bottom: 82px;
     }
 
-    /* NAVIGATION */
-
-    nav.nav {
-      min-height: 64px;
-      background: #ffffff;
-      border-bottom: 1px solid #e7eaf0;
-      box-shadow: 0 3px 15px rgba(0,0,0,.04);
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .nav-inner {
-      width: min(100% - 28px, 1100px);
+    .header-inner {
+      width: min(100% - 28px, 760px);
       min-height: 64px;
       margin: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 15px;
+      gap: 12px;
     }
 
-    .nav-inner b {
-      font-size: 20px;
-      font-weight: 800;
-      color: #111827;
-      white-space: nowrap;
-    }
-
-    .nav-links {
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .nav-links a {
-      text-decoration: none;
-      color: #4b5563;
-      font-size: 13px;
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--green);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .brand-title {
+      color: var(--green);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
       font-weight: 600;
-      padding: 8px 10px;
-      border-radius: 9px;
-      transition: .18s ease;
     }
 
-    .nav-links a:hover {
-      background: #f1f5f9;
-      color: #111827;
-    }
-
-    /* PAGE */
-
-    .container {
-      width: min(100% - 28px, 900px);
-      margin: auto;
-      padding: 30px 0 50px;
-    }
-
-    .hero {
-      margin-bottom: 22px;
-    }
-
-    .hero h1 {
-      margin: 0 0 7px;
-      font-size: 30px;
+    .logout-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid #e1e5ea;
+      border-radius: 11px;
+      background: #fff;
+      color: #475467;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: -.5px;
+      cursor: pointer;
     }
 
-    .hero p {
+    .page {
+      width: min(100% - 28px, 760px);
+      margin: auto;
+      padding: 22px 0 25px;
+    }
+
+    .page-heading {
+      margin-bottom: 17px;
+    }
+
+    .page-heading h1 {
       margin: 0;
-      color: #667085;
-      font-size: 14px;
-      line-height: 1.6;
+      color: var(--green);
+      font-size: 26px;
+      font-weight: 900;
     }
 
-    /* PANELS */
+    .page-heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .support-banner {
+      margin-bottom: 15px;
+      padding: 17px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(11,59,53,.15);
+    }
+
+    .support-banner-title {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .support-banner-text {
+      margin-top: 5px;
+      color: rgba(255,255,255,.72);
+      font-size: 11px;
+      line-height: 1.5;
+    }
 
     .panel {
-      background: #ffffff;
-      border: 1px solid #e7eaf0;
-      border-radius: 18px;
-      padding: 23px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 25px rgba(16,24,40,.05);
+      margin-bottom: 15px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      box-shadow: 0 7px 24px rgba(16,24,40,.045);
     }
 
     .panel h2 {
-      margin: 0 0 6px;
+      margin: 0;
       color: #111827;
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
     }
 
-    .panel > h2 + p {
-      color: #667085;
+    .panel-description {
+      margin: 6px 0 17px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
     }
-
-    /* FORM */
 
     #ticketForm {
-      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .form-group {
-      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .form-group label {
-      display: block;
-      margin-bottom: 7px;
       color: #344054;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .form-group input,
     .form-group textarea {
-      display: block;
       width: 100%;
       border: 1px solid #d9dee7;
-      border-radius: 11px;
-      background: #ffffff;
+      border-radius: 12px;
+      background: #fff;
       color: #111827;
       font-family: inherit;
       font-size: 14px;
       outline: none;
-      transition: .18s ease;
     }
 
     .form-group input {
       min-height: 48px;
-      padding: 12px 14px;
+      padding: 12px 13px;
     }
 
     .form-group textarea {
-      min-height: 145px;
-      padding: 13px 14px;
+      min-height: 135px;
+      padding: 13px;
       resize: vertical;
       line-height: 1.55;
     }
@@ -168,59 +219,59 @@
 
     .form-group input:focus,
     .form-group textarea:focus {
-      border-color: #667085;
-      box-shadow: 0 0 0 3px rgba(102,112,133,.10);
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(11,59,53,.08);
     }
 
-    .btn {
-      min-height: 48px;
-      padding: 0 20px;
+    .submit-btn {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 3px;
       border: 0;
-      border-radius: 11px;
-      background: #111827;
-      color: #ffffff;
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      transition: .18s ease;
+      box-shadow: 0 7px 18px rgba(11,59,53,.13);
     }
 
-    .btn:hover {
-      background: #000000;
-      transform: translateY(-1px);
+    .submit-btn:active {
+      transform: scale(.985);
     }
 
     #ticketMessage {
-      margin-top: 14px;
+      margin-top: 12px;
       min-height: 20px;
-      font-size: 13px;
-      font-weight: 700;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
       line-height: 1.5;
     }
 
-    /* TICKET HISTORY */
-
     #ticketsList {
-      margin-top: 18px;
+      margin-top: 5px;
     }
 
     #ticketsList > p {
-      color: #667085;
-      font-size: 13px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     /*
-      The existing app.js creates ticket cards/content.
-      These styles make common ticket elements look cleaner
-      without changing the underlying ticket system.
+      Existing app.js creates the ticket content.
+      These styles improve its appearance without changing
+      the ticket functionality.
     */
 
     #ticketsList .card {
-      margin-bottom: 12px;
-      padding: 17px;
-      border: 1px solid #e5e7eb;
+      margin-bottom: 10px;
+      padding: 15px;
+      border: 1px solid #e5e9ee;
       border-radius: 14px;
-      background: #fafbfc;
+      background: #f9fafb;
     }
 
     #ticketsList h3,
@@ -230,57 +281,96 @@
     }
 
     #ticketsList p {
+      color: #475467;
       line-height: 1.55;
     }
 
     #ticketsList button {
+      min-height: 38px;
       border: 0;
-      border-radius: 9px;
-      padding: 9px 13px;
-      background: #111827;
-      color: #ffffff;
-      font-weight: 700;
+      border-radius: 10px;
+      padding: 0 13px;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    /* MOBILE */
+    .bottom-nav {
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: min(calc(100% - 20px), 520px);
+      height: 64px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 5px;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid #e3e8ec;
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(16,24,40,.13);
+    }
 
-    @media (max-width: 760px) {
+    .bottom-nav a {
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #7a8492;
+      text-decoration: none;
+      border-radius: 15px;
+      font-size: 9px;
+      font-weight: 800;
+    }
 
-      .nav-inner {
-        padding: 11px 0;
-        align-items: flex-start;
+    .bottom-nav a span:first-child {
+      font-size: 18px;
+      line-height: 18px;
+    }
+
+    .bottom-nav a.active {
+      background: #eaf1ef;
+      color: var(--green);
+    }
+
+    @media (min-width: 701px) {
+      .bottom-nav {
+        display: none;
       }
 
-      .nav-links {
-        gap: 2px;
+      body {
+        padding-bottom: 25px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        width: min(100% - 20px, 760px);
+        padding-top: 18px;
       }
 
-      .nav-links a {
-        font-size: 11px;
-        padding: 7px 7px;
+      .header-inner {
+        width: min(100% - 20px, 760px);
       }
 
-      .container {
-        width: min(100% - 20px, 900px);
-        padding-top: 22px;
+      .brand-subtitle {
+        display: none;
       }
 
-      .hero h1 {
-        font-size: 25px;
+      .page-heading h1 {
+        font-size: 24px;
       }
 
       .panel {
-        padding: 18px;
-        border-radius: 15px;
-      }
-
-      .panel h2 {
-        font-size: 18px;
-      }
-
-      .btn {
-        width: 100%;
+        padding: 16px;
+        border-radius: 17px;
       }
     }
   </style>
@@ -288,60 +378,69 @@
 
 <body>
 
-  <nav class="nav">
+  <header class="app-header">
 
-    <div class="nav-inner">
+    <div class="header-inner">
 
-      <b>RHS SMM</b>
+      <div class="brand">
 
-      <div class="nav-links">
+        <div class="brand-icon">
+          R
+        </div>
 
-        <a href="/dashboard.html">
-          Dashboard
-        </a>
+        <div>
+          <div class="brand-title">
+            RHS SMM
+          </div>
 
-        <a href="/services.html">
-          Services
-        </a>
-
-        <a href="/orders.html">
-          Orders
-        </a>
-
-        <a href="/funds.html">
-          Add Funds
-        </a>
-
-        <a href="/profile.html">
-          Profile
-        </a>
-
-        <a href="/support.html">
-          Support
-        </a>
-
-        <a href="#" id="logoutBtn">
-          Logout
-        </a>
+          <div class="brand-subtitle">
+            Social Media Marketing Panel
+          </div>
+        </div>
 
       </div>
 
+
+      <button
+        id="logoutBtn"
+        class="logout-btn"
+        type="button"
+      >
+        Logout
+      </button>
+
     </div>
 
-  </nav>
+  </header>
 
 
-  <main class="container">
+  <main class="page">
 
-    <section class="hero">
+    <div class="page-heading">
 
-      <h1>Support</h1>
+      <h1>
+        Support
+      </h1>
 
       <p>
         Need help? Open a support ticket and our team will review your request.
       </p>
 
-    </section>
+    </div>
+
+
+    <div class="support-banner">
+
+      <div class="support-banner-title">
+        Need assistance?
+      </div>
+
+      <div class="support-banner-text">
+        Explain your issue clearly and include important details such as
+        order ID or transaction ID when necessary.
+      </div>
+
+    </div>
 
 
     <!-- NEW TICKET -->
@@ -352,12 +451,7 @@
         Open a Support Ticket
       </h2>
 
-      <p style="
-        margin:8px 0 0;
-        color:#667085;
-        font-size:13px;
-        line-height:1.5;
-      ">
+      <p class="panel-description">
         Describe your issue clearly so the support team can help you faster.
       </p>
 
@@ -401,7 +495,7 @@
 
         <button
           type="submit"
-          class="btn"
+          class="submit-btn"
         >
           Submit Ticket
         </button>
@@ -422,11 +516,7 @@
         My Support Tickets
       </h2>
 
-      <p style="
-        margin:8px 0 0;
-        color:#667085;
-        font-size:13px;
-      ">
+      <p class="panel-description">
         View your previous support requests and replies here.
       </p>
 
@@ -444,7 +534,59 @@
   </main>
 
 
+  <!-- MOBILE APP NAV -->
+
+  <nav class="bottom-nav">
+
+    <a href="/dashboard.html">
+      <span>⌂</span>
+      <span>Home</span>
+    </a>
+
+    <a href="/services.html">
+      <span>＋</span>
+      <span>Order</span>
+    </a>
+
+    <a href="/orders.html">
+      <span>▣</span>
+      <span>Orders</span>
+    </a>
+
+    <a href="/funds.html">
+      <span>৳</span>
+      <span>Funds</span>
+    </a>
+
+  </nav>
+
+
   <script src="/js/app.js"></script>
+
+
+  <script>
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener(
+        "load",
+        () => {
+
+          navigator.serviceWorker
+            .register("/service-worker.js")
+            .catch(error => {
+
+              console.error(
+                "Service worker registration failed:",
+                error
+              );
+
+            });
+
+        }
+      );
+
+    }
+  </script>
 
 </body>
 </html>
