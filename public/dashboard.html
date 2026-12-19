@@ -2,79 +2,504 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Dashboard — RHS SMM</title>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#0b3b35">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/css/style.css">
+
+  <title>Dashboard — RHS SMM Panel</title>
+
+  <style>
+    html {
+      background: #071412;
+    }
+
+    body {
+      background:
+        radial-gradient(
+          circle at top,
+          rgba(11, 59, 53, 0.55),
+          transparent 40%
+        ),
+        #071412;
+      color: #ffffff;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: 90px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        18px
+        14px;
+      background: rgba(7, 20, 18, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+    }
+
+    .header-inner {
+      max-width: 1050px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b3b35;
+      color: #d6b36a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .brand-text span {
+      display: block;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 10px;
+    }
+
+    .logout-top {
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dashboard-wrap {
+      width: 100%;
+      max-width: 1050px;
+      margin: auto;
+      padding: 24px 18px 30px;
+    }
+
+    .welcome {
+      margin-bottom: 20px;
+    }
+
+    .welcome small {
+      color: rgba(255, 255, 255, 0.48);
+      font-size: 12px;
+    }
+
+    .welcome h1 {
+      margin-top: 5px;
+      font-size: clamp(25px, 6vw, 34px);
+      line-height: 1.2;
+    }
+
+    .balance-card {
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      border-radius: 24px;
+      background:
+        linear-gradient(
+          135deg,
+          #0b3b35,
+          #123f38
+        );
+      border: 1px solid rgba(214, 179, 106, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      margin-bottom: 20px;
+    }
+
+    .balance-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -75px;
+      top: -75px;
+      border-radius: 50%;
+      background: rgba(214, 179, 106, 0.10);
+    }
+
+    .balance-label {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    #balance {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(29px, 8vw, 42px);
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .balance-note {
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.48);
+      font-size: 11px;
+    }
+
+    .section-title {
+      margin: 24px 0 12px;
+      font-size: 17px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .quick-card {
+      min-height: 120px;
+      padding: 17px;
+      border-radius: 19px;
+      text-decoration: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .quick-card:active {
+      transform: scale(0.97);
+    }
+
+    .quick-icon {
+      width: 39px;
+      height: 39px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(214, 179, 106, 0.12);
+      color: #d6b36a;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .quick-card strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .quick-card span {
+      display: block;
+      margin-top: 5px;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .info-card {
+      margin-top: 20px;
+      padding: 19px;
+      border-radius: 19px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .info-card h3 {
+      font-size: 15px;
+      margin-bottom: 7px;
+    }
+
+    .info-card p {
+      color: rgba(255, 255, 255, 0.52);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      padding:
+        8px
+        12px
+        max(8px, env(safe-area-inset-bottom));
+      background: rgba(7, 20, 18, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 650px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .bottom-nav a {
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, 0.48);
+      text-decoration: none;
+      border-radius: 13px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .bottom-nav a.active {
+      color: #d6b36a;
+      background: rgba(214, 179, 106, 0.08);
+    }
+
+    .bottom-nav .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    @media (max-width: 600px) {
+      .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .dashboard-wrap {
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+
+      .quick-grid {
+        gap: 9px;
+      }
+
+      .quick-card {
+        padding: 14px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<nav class="nav">
-  <div class="nav-inner">
+  <header class="app-header">
+    <div class="header-inner">
 
-    <div class="brand" style="color:#d6b36a;margin:0;">
-      RHS <span>SMM PANEL</span>
+      <div class="brand-mini">
+        <div class="brand-icon">RHS</div>
+
+        <div class="brand-text">
+          <strong>RHS SMM Panel</strong>
+          <span>Social Media Marketing</span>
+        </div>
+      </div>
+
+      <button
+        id="logoutBtn"
+        class="logout-top"
+        type="button"
+      >
+        Logout
+      </button>
+
     </div>
+  </header>
 
-    <div class="nav-links">
-      <a href="/dashboard.html">Dashboard</a>
-      <a href="/services.html">New Order</a>
-      <a href="/orders.html">Orders</a>
-      <a href="/funds.html">Add Funds</a>
-      <a href="/profile.html">Profile</a>
-      <a href="/support.html">Support</a>
-      <a href="#" onclick="logout();return false;">Logout</a>
-    </div>
+  <main class="dashboard-wrap">
 
-  </div>
-</nav>
+    <section class="welcome">
+      <small>Welcome back</small>
+      <h1 id="name">Customer</h1>
+    </section>
 
-<main class="container">
+    <section class="balance-card">
 
-  <h1>Dashboard</h1>
+      <div class="balance-label">
+        Available Balance
+      </div>
 
-  <div class="grid">
+      <div id="balance">
+        ৳0.00
+      </div>
 
-    <div class="panel">
-      <small>Balance</small>
-      <div class="balance" id="balance">৳0.00</div>
-    </div>
+      <div class="balance-note">
+        Your current RHS SMM account balance
+      </div>
 
-    <div class="panel">
-      <small>Account</small>
-      <div class="stat" id="name">—</div>
-    </div>
+    </section>
 
-  </div>
+    <h2 class="section-title">
+      Quick Actions
+    </h2>
 
-  <div class="panel" style="margin-top:20px;">
-    <h2>Quick Start</h2>
+    <section class="quick-grid">
 
-    <p style="margin-bottom:18px;">
-      Choose a service, place an order, add funds, or contact support.
-    </p>
+      <a
+        class="quick-card"
+        href="/services.html"
+      >
+        <div class="quick-icon">+</div>
 
-    <div class="actions" style="justify-content:flex-start;">
+        <strong>New Order</strong>
 
-      <a class="btn" href="/services.html">
-        Place an Order
+        <span>
+          Create a new social media order
+        </span>
       </a>
 
-      <a class="btn" href="/funds.html">
-        Add Funds
+      <a
+        class="quick-card"
+        href="/orders.html"
+      >
+        <div class="quick-icon">↗</div>
+
+        <strong>My Orders</strong>
+
+        <span>
+          Check your order status
+        </span>
       </a>
 
-      <a class="btn ghost" href="/support.html">
-        Support
+      <a
+        class="quick-card"
+        href="/funds.html"
+      >
+        <div class="quick-icon">৳</div>
+
+        <strong>Add Funds</strong>
+
+        <span>
+          Add balance to your account
+        </span>
+      </a>
+
+      <a
+        class="quick-card"
+        href="/support.html"
+      >
+        <div class="quick-icon">?</div>
+
+        <strong>Support</strong>
+
+        <span>
+          Contact RHS support
+        </span>
+      </a>
+
+      <a
+        class="quick-card"
+        href="/profile.html"
+      >
+        <div class="quick-icon">●</div>
+
+        <strong>My Profile</strong>
+
+        <span>
+          View your account information
+        </span>
+      </a>
+
+    </section>
+
+    <section class="info-card">
+
+      <h3>RHS SMM Panel</h3>
+
+      <p>
+        Manage your social media marketing orders,
+        account balance and support requests from one
+        simple dashboard.
+      </p>
+
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+
+    <div class="bottom-nav-inner">
+
+      <a
+        href="/dashboard.html"
+        class="active"
+      >
+        <span class="nav-icon">⌂</span>
+        <span>Home</span>
+      </a>
+
+      <a href="/services.html">
+        <span class="nav-icon">+</span>
+        <span>Order</span>
+      </a>
+
+      <a href="/orders.html">
+        <span class="nav-icon">↗</span>
+        <span>Orders</span>
+      </a>
+
+      <a href="/funds.html">
+        <span class="nav-icon">৳</span>
+        <span>Funds</span>
+      </a>
+
+      <a href="/profile.html">
+        <span class="nav-icon">●</span>
+        <span>Profile</span>
       </a>
 
     </div>
 
-  </div>
+  </nav>
 
-</main>
+  <script src="/js/app.js"></script>
 
-<script src="/js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js")
+          .catch(error => {
+            console.error(
+              "RHS PWA registration failed:",
+              error
+            );
+          });
+      });
+    }
+  </script>
 
 </body>
 </html>
